@@ -92,3 +92,7 @@ Para desplegar una instancia independiente del ranking, configura una hoja de Go
 ## Licencia
 
 Consulta el archivo `LICENSE` del repositorio, si existe. En ausencia de una licencia explícita, no se conceden permisos generales de reutilización o redistribución del código.
+
+## Actualización: jugadores centralizados
+
+Esta versión sustituye los perfiles UUID por ID numéricos permanentes. En Google Sheets, crea la pestaña `Jugadores` con columnas `ID`, `NOMBRE`, `ACTIVO` (TRUE/FALSE). No reutilices IDs. Sustituye el script por `Codigo.gs`, ejecuta `setup` y actualiza la implementación web existente. Los nombres se consultan desde la hoja; los récords locales usan una nueva clave v2 y no migran los anteriores. El ranking anterior con UUID no es compatible: exporta una copia antes de actualizar y elimina sus filas de datos si quieres empezar de cero. El selector de récords permite consultar los cuatro periodos mediante tarjetas. La semana usa ISO 8601. Se requiere conexión para cargar jugadores. No hay autenticación ni protección completa contra puntuaciones manipuladas.
