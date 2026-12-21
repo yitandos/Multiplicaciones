@@ -1,7 +1,7 @@
 // players — Multiplicaciones
 import { $ } from './dom.js';
 import { state, persist, storageOK } from './storage.js';
-import { show, home } from './navigation.js';
+import { show } from './navigation.js';
 import { active, stop } from './game.js';
 import { fetchPlayers } from './api.js';
 let players = [];
@@ -15,13 +15,12 @@ function selectPlayer(p) {
 export async function openPlayers(auto = false) {
     show('players');
     $('choosePlayer').disabled = true;
-    $('cancelPlayer').hidden = !player();
     $('playerError').textContent = 'Cargando jugadores…';
     try {
         const out = await fetchPlayers();
         if (!out.ok)
             throw Error(out.error);
-        players = out.players;
+        players = [...out.players].sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base', numeric: true }));
         $('currentPlayer').textContent = player() ? '👤 ' + player().name : '👤 Sin jugador seleccionado';
         const list = $('savedPlayers');
         list.replaceChildren();
@@ -34,7 +33,6 @@ export async function openPlayers(auto = false) {
         if (player())
             list.value = state.current;
         $('choosePlayer').disabled = !players.length;
-        $('cancelPlayer').hidden = !player();
         $('topHome').disabled = !player();
         $('playerError').textContent = players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos.';
         if (auto && player())
@@ -52,7 +50,6 @@ export function initPlayers() {
         stop();
         openPlayers();
     };
-    $('cancelPlayer').onclick = home;
     $('choosePlayer').onclick = () => { const p = players.find(p => String(p.id) === $('savedPlayers').value); if (p)
         selectPlayer(p); };
     $('retryPlayers').onclick = () => openPlayers();

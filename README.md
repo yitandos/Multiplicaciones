@@ -175,3 +175,5 @@ Consulta el archivo `LICENSE` del repositorio, si existe. En ausencia de una lic
 ### Ajustes de interfaz
 
 Cabecera con Cambiar y fila Reiniciar / Tablas / Menú durante las partidas. Práctica y competición utilizan controles y estadísticas de mayor tamaño. El ranking reserva espacio para tres cifras en aciertos y fallos, con desplazamiento horizontal si es necesario.
+
+La lista de jugadores se ordena alfabéticamente (español). Cambiar y Menú comparten dimensiones; Menú está disponible en todas las pantallas salvo la selección de jugadores, que no incluye Volver.
