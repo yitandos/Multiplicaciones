@@ -1,15 +1,77 @@
 // api — Multiplicaciones
-import { API } from './config.js?v=20261221.6';
-export async function fetchPlayers() {
-    const response = await fetch(API + '?action=players&_=' + Date.now(), { cache: 'no-store', redirect: 'follow', credentials: 'omit' });
-    if (!response.ok) throw Error('HTTP ' + response.status);
-    return response.json();
+import { API } from './config.js?v=20261221.7';
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+function endpoint(params) {
+    return API + '?' + new URLSearchParams({ ...params, _:String(Date.now()) });
 }
-export async function fetchRanking(duration, period) { return (await fetch(API + '?action=ranking&duration=' + duration + '&period=' + period + '&_=' + Date.now())).json(); }
-export async function submitResult(data) { return (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(data), redirect: 'follow' })).json(); }
+async function request(url, options = {}, timeout = 20000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+        const response = await fetch(url, {
+            redirect:'follow',
+            credentials:'omit',
+            ...options,
+            signal:controller.signal
+        });
+        if (options.mode === 'no-cors') return null; // No confirma la escritura.
+        if (!response.ok) throw Error('HTTP ' + response.status);
+        try { return await response.json(); }
+        catch { throw Error('La API no devolvió JSON. Comprueba la implementación de Apps Script.'); }
+    } catch (error) {
+        if (error.name === 'AbortError') throw Error('La API tardó demasiado en responder.');
+        throw error;
+    } finally { clearTimeout(timer); }
+}
+function query(params, timeout) {
+    return request(endpoint(params), { cache:'no-store' }, timeout);
+}
+function post(data, mode = 'cors') {
+    // POST simple: evita la solicitud OPTIONS previa y las credenciales de otro origen.
+    return request(API, {
+        method:'POST', mode,
+        headers:{ 'Content-Type':'text/plain;charset=UTF-8' },
+        body:JSON.stringify(data)
+    });
+}
+export function fetchPlayers() { return query({ action:'players' }); }
+export function fetchRanking(duration, period) { return query({ action:'ranking', duration, period }); }
+export function fetchRecords(playerId, period) { return query({ action:'records', playerId, period }); }
+export function createPlayer(name) { return post({ action:'createPlayer', name }); }
 
-export async function fetchRecords(playerId, period) { return (await fetch(API + '?action=records&playerId=' + encodeURIComponent(playerId) + '&period=' + encodeURIComponent(period) + '&_=' + Date.now())).json(); }
+export function newSubmissionId() {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('');
+}
+async function receipt(id, delays) {
+    for (const delay of delays) {
+        if (delay) await wait(delay);
+        try {
+            const out = await query({ action:'receipt', submissionId:id }, 9000);
+            if (out.ok && out.found && out.result?.submissionId === id) return out.result;
+            // Una implementación antigua contesta a la acción desconocida sin found.
+            if (out.ok && typeof out.found !== 'boolean') return null;
+        } catch { /* Pérdida temporal de conexión; volver a consultar. */ }
+    }
+    return null;
+}
+export async function submitResult(data) {
+    const payload = { ...data, action:'submitResult' };
+    // La primera opción es el POST normal. Si la escritura se efectuó pero
+    // Safari bloqueó la respuesta redirigida, consultar el acuse por GET.
+    let firstError;
+    try { return await post(payload); }
+    catch (error) { firstError = error; }
+    const accepted = await receipt(payload.submissionId, [0, 700]);
+    if (accepted) return accepted;
 
-export async function createPlayer(name) {
-    return submitResult({ action: 'createPlayer', name });
+    // Un único reenvío opaco con el MISMO ID. El backend devuelve el acuse
+    // previamente guardado si ya había procesado la misión.
+    try { await post(payload, 'no-cors'); }
+    catch { /* No considerar guardado hasta recibir confirmación. */ }
+    const confirmed = await receipt(payload.submissionId, [0, 1000, 1800]);
+    if (confirmed) return confirmed;
+    throw Error('No llegó la confirmación del servidor. ' + (firstError?.message || 'Revisa la conexión y la versión de Apps Script.'));
 }

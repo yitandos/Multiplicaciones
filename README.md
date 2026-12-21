@@ -7,8 +7,8 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 ## Modalidades
 
 - **📖 Consultar tablas:** repaso de las tablas del 0 al 10.
-- **✏️ Entrenamiento:** multiplicaciones sin límite de tiempo, puntuación y porcentaje de acierto.
-- **🏆 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
+- **✏️ Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
+- **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
 
 | Desafío | Duración |
 | --- | ---: |
@@ -16,11 +16,11 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 | Gran desafío | 3 minutos |
 | Desafío épico | 5 minutos |
 
-La misión empieza con una cuenta atrás de 3 segundos que no consume tiempo de juego. Durante la misión se muestran el cronómetro y la puntuación; al finalizar aparece el título, la barra de niveles y los resultados personales y globales.
+La misión empieza con una cuenta atrás de 3 segundos sin botón de cancelar que no consume tiempo de juego. Durante la misión se muestran el cronómetro y la puntuación; al finalizar aparece el título, la barra de niveles y los resultados personales y globales.
 
 ## Puntuación v2
 
-La dificultad y la ocurrencia de cada tabla son independientes. Las tablas del 1 al 10 tienen la misma ocurrencia, y el selector muestra la dificultad de cada una.
+La dificultad y la ocurrencia de cada tabla son independientes. Las tablas del 1 al 10 tienen la misma ocurrencia, y el selector muestra la dificultad de cada una con cinco estrellas (las rellenas indican el nivel).
 
 | Tabla | Dificultad (sobre 5) | Peso de ocurrencia |
 | ---: | ---: | ---: |
@@ -118,7 +118,7 @@ Las preguntas se eligen con `crypto.getRandomValues`, usando los pesos de ocurre
 | Modalidad | Avance tras acierto | Avance tras fallo |
 | --- | ---: | ---: |
 | Entrenamiento | 1 s | 3 s |
-| Misión Especial | 150 ms | 650 ms |
+| Misión Especial | 150 ms | 800 ms |
 
 ## Arquitectura
 
@@ -141,6 +141,7 @@ js/config.js           Configuración común
 js/scoring.js          Dificultad, ocurrencia y cálculo de puntos
 js/dom.js              Acceso al DOM
 js/navigation.js       Navegación
+js/viewport.js         Ajuste del juego al área visible con teclado móvil
 js/tables.js           Tablas y generación aleatoria
 js/game.js             Motor compartido
 js/practice.js         Configuración de entrenamiento
@@ -151,11 +152,17 @@ js/storage.js          Último jugador seleccionado
 js/periods.js          Periodos y fechas
 js/records.js          Récords personales
 js/ranking.js          Ranking global
-js/api.js              Comunicación HTTP
+js/api.js              Comunicación HTTP y recuperación de confirmaciones
 backend/Codigo.gs      Backend de Apps Script
 ```
 
-## Actualizar desde la versión anterior
+## Actualizar desde la versión de puntuación v2
+
+Si ya tienes las pestañas `Ranking_v2` y `Records_v2`, no necesitas ejecutar `setup` de nuevo. Sustituye el código de Apps Script, guarda, publica una nueva versión de la implementación existente y sube los archivos del frontend a GitHub. Se conservan jugadores y marcas.
+
+La acción `?action=health` debe devolver `scoreVersion: 2` y `receiptVersion: 1`. Si falla la confirmación de una misión, comprueba el motivo que aparece en el juego y las ejecuciones de Apps Script. No se debe interpretar una respuesta opaca de red como un guardado confirmado.
+
+## Actualizar desde la versión anterior al sistema de puntos
 
 **Importante: el nuevo sistema de puntuación no es compatible con los rankings antiguos.** La actualización conserva las pestañas anteriores `Ranking` y `Records`, pero las nuevas puntuaciones comienzan desde cero en `Ranking_v2` y `Records_v2`. No se elimina ni se migra el histórico anterior. Se mantiene la pestaña `Jugadores` y todos sus IDs.
 
@@ -184,7 +191,7 @@ Para probar localmente ejecuta `python -m http.server 8000` desde la carpeta y a
 - La API no utiliza autenticación. Cualquier persona con acceso puede seleccionar jugadores activos, consultar sus marcas y crear nuevos alias. Usa alias, especialmente para menores; evita nombres completos y otros datos personales.
 - No hay protección completa frente a suplantación, altas masivas o aciertos manipulados desde un cliente modificado. La validación y el cálculo de puntos en servidor no sustituyen a la autenticación.
 - Los nombres, las fechas de alta de jugadores activos y los resultados clasificados son accesibles a través de la API.
-- Se necesita conexión a Internet para cargar jugadores y guardar resultados. No existe cola local de reintentos.
+- Se necesita conexión a Internet para cargar jugadores y guardar resultados. Si el navegador pierde la respuesta de guardado, el juego consulta el acuse por GET y, si falta, reenvía una vez la misma misión. El backend usa un ID de envío y un acuse temporal en caché para evitar duplicados. Si no puede confirmarse, el botón Reintentar guardado reutiliza el ID mientras se conserva la pantalla de resultado. No hay cola persistente de partidas.
 - El almacenamiento local conserva exclusivamente el último ID de jugador seleccionado; los récords están en Google Sheets.
 
 ## Licencia
@@ -193,4 +200,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261221.6`. El parámetro `v` de main.html y las importaciones internas JS debe actualizarse conjuntamente cuando se publiquen cambios.
+`20261221.7` para los módulos JavaScript y estilos base; `20261221.8` para `css/responsive.css`. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

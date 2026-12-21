@@ -1,18 +1,19 @@
 // game — Multiplicaciones
-import { $ } from './dom.js?v=20261221.6';
-import { show } from './navigation.js?v=20261221.6';
-import { boxes, update, randomQuestion } from './tables.js?v=20261221.6';
-import { finalGraph, celebration, titleColor } from './titles.js?v=20261221.6';
-import { publishResult } from './ranking.js?v=20261221.6';
-import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261221.6';
-import { feedback as practiceFeedback } from './practice.js?v=20261221.6';
-import { score, SCORE_VERSION } from './scoring.js?v=20261221.6';
+import { $ } from './dom.js?v=20261221.7';
+import { show } from './navigation.js?v=20261221.7';
+import { boxes, update, randomQuestion } from './tables.js?v=20261221.7';
+import { finalGraph, celebration, titleColor } from './titles.js?v=20261221.7';
+import { publishResult } from './ranking.js?v=20261221.7';
+import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261221.7';
+import { feedback as practiceFeedback } from './practice.js?v=20261221.7';
+import { focusAnswer } from './viewport.js?v=20261221.7';
+import { score, SCORE_VERSION } from './scoring.js?v=20261221.7';
 let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = 60, locked = false, active = false, selected = [], lastAnswer = '';
 export function stop() { active = false; locked = true; clearTimeout(feedbackTimer); clearInterval(clockTimer); clearInterval(countdownTimer); }
 function setup(m) {
     stop();
     mode = m;
-    $('setupTitle').textContent = m === 'competition' ? '🏆 Misión Especial' : '✏️ Entrenamiento';
+    $('setupTitle').textContent = m === 'competition' ? '🚀 Misión Especial' : '✏️ Entrenamiento';
     $('duration').hidden = m !== 'competition';
     $('rankingHint').hidden = m !== 'competition';
     show('setup');
@@ -20,7 +21,9 @@ function setup(m) {
 }
 function stats() {
     $('liveScore').textContent = score(g, selected);
-    $('rate').textContent = g + e ? Math.round(100 * g / (g + e)) + '%' : '—';
+    $('good').textContent = g;
+    $('bad').textContent = e;
+    $('grade').textContent = (g + e ? 10 * g / (g + e) : 0).toFixed(1).replace('.', ',');
 }
 function expired() { return mode === 'competition' && Date.now() >= deadline; }
 function tick() {
@@ -60,7 +63,7 @@ function next() {
     $('answer').value = '';
     $('check').removeAttribute('aria-disabled');
     locked = false;
-    if (document.activeElement !== $('answer')) $('answer').focus({ preventScroll: true });
+    focusAnswer();
 }
 function start() {
     stop();
@@ -80,11 +83,11 @@ function beginGame() {
     active = true;
     locked = false;
     show('game');
-    $('gameTitle').textContent = mode === 'competition' ? '🏆 Misión Especial' : '✏️ Entrenamiento';
+    $('gameTitle').textContent = mode === 'competition' ? '🚀 Misión Especial' : '✏️ Entrenamiento';
     $('clock').hidden = mode !== 'competition';
     $('medals').hidden = true;
-    document.querySelector('#game .stats').hidden = false;
-    $('rateBox').hidden = mode === 'competition';
+    $('missionStats').hidden = mode !== 'competition';
+    $('trainingStats').hidden = mode === 'competition';
     stats();
     if (mode === 'competition') {
         deadline = Date.now() + seconds * 1000;
@@ -123,7 +126,7 @@ export function initGame() {
             e++;
         stats();
         $('question').innerHTML = `<span>${a} × ${b} =</span><span class="${ok ? 'ok' : 'bad'}">${a * b} ${ok ? '✓' : '✗'}</span>`;
-        if (document.activeElement !== $('answer')) $('answer').focus({ preventScroll: true });
+        focusAnswer();
         $('check').setAttribute('aria-disabled', 'true');
         feedbackTimer = setTimeout(next, (mode === 'competition' ? competitionFeedback : practiceFeedback)[ok ? 'correct' : 'incorrect']);
     });

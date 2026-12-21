@@ -1,7 +1,7 @@
 // tables — Multiplicaciones
-import { $ } from './dom.js?v=20261221.6';
-import { show } from './navigation.js?v=20261221.6';
-import { TABLES, DIFFICULTY, OCCURRENCE } from './scoring.js?v=20261221.6';
+import { $ } from './dom.js?v=20261221.7';
+import { show } from './navigation.js?v=20261221.7';
+import { TABLES, DIFFICULTY, OCCURRENCE } from './scoring.js?v=20261221.7';
 
 function randomInt(n) {
     const buf = new Uint32Array(1), limit = Math.floor(4294967296 / n) * n;
@@ -51,7 +51,16 @@ export function initTables() {
         number.textContent = n;
         const difficulty = document.createElement('small');
         difficulty.className = 'table-difficulty';
-        difficulty.textContent = `Dif. ${DIFFICULTY[n]}/5`;
+        const level = DIFFICULTY[n];
+        difficulty.setAttribute('role', 'img');
+        difficulty.setAttribute('aria-label', `Dificultad ${level} de 5`);
+        difficulty.title = `Dificultad ${level} de 5`;
+        const filled = document.createElement('span'), empty = document.createElement('span');
+        filled.className = 'stars-filled';
+        empty.className = 'stars-empty';
+        filled.textContent = '★'.repeat(level);
+        empty.textContent = '☆'.repeat(5 - level);
+        difficulty.append(filled, empty);
         label.append(input, number, difficulty);
         $('choices').insertBefore(label, $('choices').querySelector('.selection-actions'));
     }

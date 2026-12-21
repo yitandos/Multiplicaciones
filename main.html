@@ -6,8 +6,8 @@
   <title>
    Multiplicaciones
   </title>
-  <link rel="stylesheet" href="./css/styles.css?v=20261221.6"/>
-  <link rel="stylesheet" href="./css/responsive.css?v=20261221.6"/>
+  <link rel="stylesheet" href="./css/styles.css?v=20261221.7"/>
+  <link rel="stylesheet" href="./css/responsive.css?v=20261221.8"/>
  </head>
  <body>
   <main>
@@ -42,7 +42,7 @@
      ✏️ Entrenamiento
     </button>
     <button class="competition" id="compete">
-     🏆 Misión Especial
+     🚀 Misión Especial
     </button>
     <button id="rankingButton">
      🥇 Ranking
@@ -158,8 +158,20 @@
     <h2 id="setupTitle">
     </h2>
     <div id="rankingHint" class="mission-hint" hidden>
-     <p><strong>Título:</strong> consigue aciertos contrarreloj.</p>
-     <p><strong>Ranking:</strong> suma puntos según la dificultad y un 10% por cada tabla adicional.</p>
+     <p><strong>Objetivo:</strong> consigue el mayor número de puntos.</p>
+     <p><strong>Ranking:</strong> ¡si eres de los mejores, entras!</p>
+     <div class="points-rules">
+      <div class="points-rule">
+       <strong>Más tablas</strong>
+       <span class="points-arrow" aria-hidden="true">→</span>
+       <strong class="points-reward">Más puntos</strong>
+      </div>
+      <div class="points-rule">
+       <strong>Más dificultad</strong>
+       <span class="points-arrow" aria-hidden="true">→</span>
+       <strong class="points-reward">Más puntos</strong>
+      </div>
+     </div>
     </div>
     <p>
      Selecciona las tablas
@@ -194,10 +206,9 @@
     </button>
    </section>
    <section hidden id="countdown">
-    <h2>🏆 ¡Prepárate!</h2>
+    <h2>🚀 ¡Prepárate!</h2>
     <p>La misión empieza en…</p>
     <div id="countdownNumber" role="status" aria-live="polite">3</div>
-    <button class="secondary" data-home>Cancelar</button>
    </section>
    <section hidden="" id="game">
     <h2 id="gameTitle">
@@ -205,24 +216,20 @@
     <div hidden="" id="clock" role="timer">
      00:00
     </div>
-    <div class="stats">
-     <div>
-      Puntuación
-      <strong id="liveScore">0</strong>
-     </div>
-     <div id="rateBox">
-      Éxito
-      <strong id="rate">
-       —
-      </strong>
-     </div>
+    <div class="stats" id="missionStats" hidden>
+     <div>Puntuación <strong id="liveScore">0</strong></div>
+    </div>
+    <div class="stats" id="trainingStats" hidden>
+     <div>Aciertos <strong id="good">0</strong></div>
+     <div>Fallos <strong id="bad">0</strong></div>
+     <div>Nota <strong id="grade">0,0</strong></div>
     </div>
     <div hidden="" id="medals">
     </div>
     <div aria-live="polite" id="question" role="status">
     </div>
     <form id="form">
-     <input aria-label="Resultado" autocomplete="off" enterkeyhint="go" id="answer" inputmode="numeric" pattern="[0-9]+" placeholder="?" required="" type="text"/>
+     <input aria-label="Resultado" autocomplete="off" enterkeyhint="go" id="answer" inputmode="numeric" autocorrect="off" autocapitalize="off" spellcheck="false" pattern="[0-9]+" placeholder="?" required="" type="text"/>
      <button id="check">
       Comprobar
      </button>
@@ -251,6 +258,7 @@
     </p>
     <p class="result-notice" id="globalResult" role="status">
     </p>
+    <button class="secondary" id="retrySave" hidden>Reintentar guardado</button>
     <button class="secondary" id="resultRank">
      Ver ranking
     </button>
@@ -275,7 +283,7 @@
     if (!document.getElementById('startupStatus').hidden) window.gameStartupError(String(event.reason));
   });
  </script>
- <script type="module" src="./js/app.js?v=20261221.6" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
+ <script type="module" src="./js/app.js?v=20261221.7" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
  <noscript>Activa JavaScript para jugar.</noscript>
  </body>
 </html>

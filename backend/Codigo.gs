@@ -116,6 +116,21 @@ function activeRankingRows(records,players) {
     for(const group of groups.values()) ranking.push(...[...group.values()].sort(compare).slice(0,CONFIG.top));
     return ranking;
 }
+// Acuse temporal de guardado para confirmar un POST cuya respuesta se perdió.
+// No se crea un historial de partidas: la caché caduca y las marcas siguen en Records_v2.
+function validSubmissionId(id) { return typeof id==='string' && /^[a-f0-9]{32}$/.test(id); }
+function getReceipt(id) {
+    if(!validSubmissionId(id)) return null;
+    try {
+        const raw=CacheService.getScriptCache().get('mission:'+id);
+        return raw ? JSON.parse(raw) : null;
+    } catch(error) { console.warn('No se pudo leer el acuse: '+error.message); return null; }
+}
+function rememberReceipt(id,result) {
+    if(!validSubmissionId(id)) return;
+    try { CacheService.getScriptCache().put('mission:'+id,JSON.stringify(result),result.ok?21600:120); }
+    catch(error) { console.warn('No se pudo guardar el acuse: '+error.message); }
+}
 function json(value) { return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON); }
 function locked(fn) {
     const lock=LockService.getScriptLock();
@@ -126,6 +141,11 @@ function locked(fn) {
 function doGet(e) {
     try {
         const q=e.parameter || {};
+        if(q.action==='receipt') {
+            if(!validSubmissionId(q.submissionId)) throw Error('Identificador de misión inválido');
+            const result=getReceipt(q.submissionId);
+            return json({ok:true,scoreVersion:SCORE_VERSION,found:!!result,result});
+        }
         if(q.action==='players') return json({ok:true,players:listPlayers().filter(p=>p.active).map(({id,name,createdAt})=>({id,name,createdAt}))});
         if(q.action==='records') return locked(()=>{
             const players=listPlayers(), id=Number(q.playerId), period=q.period;
@@ -136,7 +156,7 @@ function doGet(e) {
             const records=rows.filter(r=>Number(r[0])===id&&r[8]===period).map(r=>({duration:Number(r[3]),tableCount:r[4],score:r[10],correct:r[6],errors:r[7],date:new Date(r[2]).toISOString()}));
             return json({ok:true,scoreVersion:SCORE_VERSION,period,periodKey:keys[period],records});
         });
-        if(q.action!=='ranking') return json({ok:true,scoreVersion:SCORE_VERSION});
+        if(q.action!=='ranking') return json({ok:true,scoreVersion:SCORE_VERSION,receiptVersion:1});
         const duration=Number(q.duration), period=q.period;
         if(!DURATIONS.includes(duration)||!PERIODS.includes(period)) throw Error('Parámetros inválidos');
         return locked(()=>{
@@ -154,12 +174,19 @@ function doGet(e) {
 }
 // API de resultados
 function doPost(e) {
+    let submissionId=null;
     try {
         const data=JSON.parse(e.postData.contents);
+        if(data.submissionId!==undefined) {
+            if(!validSubmissionId(data.submissionId)) throw Error('Identificador de misión inválido');
+            submissionId=data.submissionId;
+        }
         return locked(()=>{
             if(data.action==='createPlayer') return json(createPlayer(data.name));
             if(data.action && data.action!=='submitResult') throw Error('Acción inválida');
             if(data.scoreVersion!==SCORE_VERSION) throw Error('Actualiza el juego antes de enviar resultados');
+            const previousReceipt=getReceipt(submissionId);
+            if(previousReceipt && previousReceipt.ok) return json(previousReceipt);
             const players=listPlayers(), player=players.find(p=>p.id===Number(data.playerId)&&p.active);
             const {duration,correct,errors}=data;
             const tables=Array.isArray(data.tables)?[...new Set(data.tables)].sort((a,b)=>a-b):[];
@@ -187,7 +214,14 @@ function doPost(e) {
             }
             saveRows(recordSheet,records);
             saveRows(sheet,rows);
-            return json({ok:true,scoreVersion:SCORE_VERSION,score:points,results,personal});
+            SpreadsheetApp.flush();
+            const result={ok:true,scoreVersion:SCORE_VERSION,score:points,results,personal,submissionId};
+            rememberReceipt(submissionId,result);
+            return json(result);
         });
-    } catch(error) { return json({ok:false,error:String(error.message)}); }
+    } catch(error) {
+        const result={ok:false,error:String(error.message),submissionId};
+        if(!getReceipt(submissionId)?.ok) rememberReceipt(submissionId,result);
+        return json(result);
+    }
 }

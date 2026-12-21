@@ -1,10 +1,10 @@
 // players — Multiplicaciones
-import { $ } from './dom.js?v=20261221.6';
-import { state, persist, storageOK } from './storage.js?v=20261221.6';
-import { show } from './navigation.js?v=20261221.6';
-import { active, stop } from './game.js?v=20261221.6';
-import { fetchPlayers, createPlayer } from './api.js?v=20261221.6';
-import { TIMEZONE } from './config.js?v=20261221.6';
+import { $ } from './dom.js?v=20261221.7';
+import { state, persist, storageOK } from './storage.js?v=20261221.7';
+import { show } from './navigation.js?v=20261221.7';
+import { active, stop } from './game.js?v=20261221.7';
+import { fetchPlayers, createPlayer } from './api.js?v=20261221.7';
+import { TIMEZONE } from './config.js?v=20261221.7';
 
 let players = [], requestToken = 0, creating = false, loading = false;
 export const player = () => players.find(p => String(p.id) === String(state.current));

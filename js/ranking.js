@@ -1,26 +1,34 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261221.6';
-import { show } from './navigation.js?v=20261221.6';
-import { player } from './players.js?v=20261221.6';
-import { seconds } from './game.js?v=20261221.6';
-import { periods, TIMEZONE } from './config.js?v=20261221.6';
-import { periodLabel } from './periods.js?v=20261221.6';
-import { SCORE_VERSION, score } from './scoring.js?v=20261221.6';
-import { fetchRanking, submitResult } from './api.js?v=20261221.6';
-let resultToken = 0;
-export async function publishResult(result) {
-    const token = ++resultToken, p = player();
-    if (!p)
-        return;
-    const data = { playerId: p.id, ...result };
+import { $ } from './dom.js?v=20261221.7';
+import { show } from './navigation.js?v=20261221.7';
+import { player } from './players.js?v=20261221.7';
+import { seconds } from './game.js?v=20261221.7';
+import { periods, TIMEZONE } from './config.js?v=20261221.7';
+import { periodLabel } from './periods.js?v=20261221.7';
+import { SCORE_VERSION, score } from './scoring.js?v=20261221.7';
+import { fetchRanking, submitResult, newSubmissionId } from './api.js?v=20261221.7';
+let resultToken = 0, pendingResult = null;
+export function publishResult(result) {
+    const p = player();
+    if (!p) return;
+    pendingResult = { playerId:p.id, ...result, submissionId:newSubmissionId() };
+    return savePendingResult();
+}
+async function savePendingResult() {
+    if (!pendingResult) return;
+    const token = ++resultToken, data = pendingResult;
+    $('retrySave').hidden = true;
+    $('retrySave').disabled = true;
     $('personalResult').textContent = 'Guardando récord personal…';
     $('globalResult').textContent = 'Consultando ranking global…';
     try {
         const out = await submitResult(data);
-        if (!out.ok || out.scoreVersion !== SCORE_VERSION || out.score !== score(result.correct, result.tables))
-            throw Error(out.error || 'La API de puntuación no coincide con esta versión del juego');
-        if (token !== resultToken)
-            return;
+        if (!out.ok) throw Error(out.error || 'El servidor rechazó la misión.');
+        if (out.scoreVersion !== SCORE_VERSION || out.score !== score(data.correct, data.tables))
+            throw Error('La puntuación de la API no coincide. Actualiza Apps Script y GitHub Pages.');
+        if (!out.personal || !out.results) throw Error('La API no devolvió los datos de récord y ranking.');
+        if (token !== resultToken) return;
+        pendingResult = null;
         const entries = Object.entries(periods);
         const improved = entries.filter(([id]) => out.personal?.[id] === true).map(([,label]) => label);
         const existing = entries.filter(([id]) => out.personal?.[id] === false).map(([,label]) => label);
@@ -40,7 +48,9 @@ export async function publishResult(result) {
     catch (err) {
         if (token === resultToken) {
             $('personalResult').textContent = 'No se pudo confirmar el récord personal.';
-            $('globalResult').textContent = 'No se pudo confirmar el ranking global.';
+            $('globalResult').textContent = 'No se pudo confirmar el ranking global.\nMotivo: ' + (err.message || String(err));
+            $('retrySave').hidden = false;
+            $('retrySave').disabled = false;
         }
         console.error(err);
     }
@@ -84,6 +94,7 @@ async function loadRanking() {
 }
 function openRanking() { show('ranking'); loadRanking(); }
 export function initRanking() {
+    $('retrySave').onclick = () => savePendingResult();
     $('rankingButton').onclick = openRanking;
     $('resultRank').onclick = () => { $('rankDuration').value = String(seconds); openRanking(); };
     $('refreshRank').onclick = loadRanking;

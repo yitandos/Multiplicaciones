@@ -1,7 +1,8 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261221.6';
-import { player } from './players.js?v=20261221.6';
-import { stop } from './game.js?v=20261221.6';
+import { $ } from './dom.js?v=20261221.7';
+import { player } from './players.js?v=20261221.7';
+import { setGameViewport, initViewport } from './viewport.js?v=20261221.7';
+import { stop } from './game.js?v=20261221.7';
 export function show(id) {
     for (const s of document.querySelectorAll('main>section'))
         s.hidden = s.id !== id;
@@ -11,6 +12,7 @@ export function show(id) {
     $('topHome').hidden = id === 'players';
     $('topHome').disabled = !player();
     $('gameActions').hidden = id !== 'game';
+    setGameViewport(id === 'game');
 }
 export function home() {
     if (!player())
@@ -18,4 +20,4 @@ export function home() {
     stop();
     show('menu');
 }
-export function initNavigation() { document.querySelectorAll("[data-home]").forEach(x => x.onclick = home); }
+export function initNavigation() { initViewport(); document.querySelectorAll("[data-home]").forEach(x => x.onclick = home); }

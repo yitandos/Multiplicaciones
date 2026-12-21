@@ -121,3 +121,82 @@
 .ranktable th:nth-child(4),.ranktable td:nth-child(4) { min-width:58px; font-weight:800; }
 .ranktable td:nth-child(4) { color:#15803d; }
 #finalGraph .rankbar i { font-size:clamp(6px,1.65vw,9px); }
+
+/* Indicador de dificultad: cinco estrellas, sin texto ni cifras visibles. */
+#choices .table-difficulty { display:flex; justify-content:center; gap:0; font-size:clamp(10px,2.65vw,14px); line-height:1.15; letter-spacing:0; }
+#choices .stars-filled { color:#b45309; }
+#choices .stars-empty { color:#64748b; }
+/* Reglas de puntuación: compactas, alineadas y fáciles de leer. */
+.points-rules {
+    display:grid;
+    gap:4px;
+    margin-top:8px;
+}
+.points-rule {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);
+    gap:4px;
+    align-items:center;
+    padding:4px 6px;
+    background:#fff;
+    border:1px solid #e0e7ff;
+    border-radius:8px;
+    color:#334155;
+    font-size:clamp(11px,3.3vw,13px);
+    line-height:1.25;
+}
+.points-arrow { color:#7c3aed; text-align:center; font-size:17px; font-weight:800; }
+.points-reward {
+    display:block;
+    padding:5px 3px;
+    text-align:center;
+    color:#4338ca;
+    background:#e0e7ff;
+    border-radius:6px;
+}
+#trainingStats #good { color:#15803d; }
+#trainingStats #bad { color:#b91c1c; }
+#trainingStats #grade { color:#4338ca; font-variant-numeric:tabular-nums; }
+#trainingStats > div { flex:1; }
+
+/* Bloquear el desplazamiento del documento durante la partida.
+   La altura procede de VisualViewport para que el teclado no empuje el juego.
+   El panel solo permite scroll interno si la pantalla es excepcionalmente baja. */
+html.game-locked { overflow:hidden; overscroll-behavior:none; }
+body.playing {
+    position:fixed;
+    top:var(--game-top,0px);
+    left:var(--game-left,0px);
+    width:var(--game-width,100%);
+    height:var(--game-height,100dvh);
+    min-height:0;
+    box-sizing:border-box;
+    overflow:hidden;
+    overscroll-behavior:none;
+    padding-block:8px;
+}
+.playing main {
+    max-height:100%;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    overflow-anchor:none;
+    scrollbar-width:none;
+}
+.playing main::-webkit-scrollbar { display:none; }
+.playing #form input { scroll-margin:0; font-size:32px; }
+.playing.compact-game { padding-block:4px; }
+.playing.compact-game main { padding-block:8px; }
+.playing.compact-game .playerline { margin-bottom:5px; }
+.playing.compact-game #gameTitle { font-size:18px; margin:4px 0; }
+.playing.compact-game #clock { font-size:28px; margin:3px 0 5px; }
+.playing.compact-game #question { margin:7px 0; font-size:clamp(25px,8vw,40px); }
+.playing.compact-game .stats { line-height:1.15; font-size:13px; }
+.playing.compact-game .stats strong { font-size:25px; }
+.playing.compact-game #form #answer,.playing.compact-game #form #check { height:47px; }
+.playing.tiny-game main { padding-block:4px; }
+.playing.tiny-game .navigation { margin-bottom:3px; }
+.playing.tiny-game .navigation button,.playing.tiny-game #switchPlayer { height:30px; min-height:30px; padding-block:2px; }
+.playing.tiny-game #gameTitle { font-size:16px; }
+.playing.tiny-game #clock { font-size:24px; }
+.playing.tiny-game #question { margin:4px 0; }
+.playing.tiny-game #form #answer,.playing.tiny-game #form #check { height:39px; }
