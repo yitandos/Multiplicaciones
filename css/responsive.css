@@ -1,0 +1,23 @@
+@media (max-width:480px) {
+    body { padding-inline:8px; }
+    main { padding-inline:14px; }
+    .ranking-view main { padding-inline:6px; }
+    .ranktable { font-size:12px; }
+    .ranktable th,.ranktable td { padding-inline:3px; }
+}
+/* Controles comunes: misma tipografía y altura en todas las pantallas. */
+.playerline button, .navigation button, .selection-actions button {
+    font-size:14px;
+    min-height:36px;
+    padding:8px 10px;
+    line-height:20px;
+}
+.selection-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+    margin-bottom:8px;
+}
+#gameActions { display:contents; }
+#gameActions button, .selection-actions button { margin:0; }
+.navigation button { flex:1; min-width:0; white-space:nowrap; padding-inline:4px; }

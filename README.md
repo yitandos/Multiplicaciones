@@ -103,9 +103,33 @@ La solución aparece en verde con un símbolo de acierto o en rojo con un símbo
 | API | Google Apps Script |
 | Datos globales | Google Sheets |
 
-El frontend se encuentra en un único archivo HTML (`multi.html`, o `index.html` si se publica como página de entrada). No requiere frameworks, librerías externas ni compilación.
+El frontend utiliza módulos ES nativos, con HTML, CSS y JavaScript separados. `main.html` es la página del juego; `index.html` redirige a ella para mantener la URL raíz de GitHub Pages. No requiere frameworks, librerías externas ni compilación.
 
 La API utiliza HTTP GET para consultar jugadores y clasificaciones y HTTP POST para registrar resultados.
+
+### Estructura del proyecto
+
+```text
+main.html              Página del juego
+index.html             Entrada de GitHub Pages
+css/                   Estilos y adaptación móvil
+js/app.js              Inicialización
+js/config.js           Configuración común
+js/dom.js              Acceso al DOM
+js/navigation.js       Navegación
+js/tables.js           Tablas y generación aleatoria
+js/game.js             Motor compartido
+js/practice.js         Configuración de práctica
+js/competition.js      Temporización de competición
+js/titles.js           Títulos y escala gráfica
+js/players.js          Gestión de jugadores
+js/storage.js          Persistencia local
+js/periods.js          Periodos y fechas
+js/records.js          Récords personales
+js/ranking.js          Ranking global
+js/api.js              Comunicación HTTP
+backend/Codigo.gs      Backend existente
+```
 
 ## Instalación y despliegue
 
@@ -117,15 +141,15 @@ Para probarlo localmente, ejecuta desde la carpeta del proyecto:
 python -m http.server 8000
 ```
 
-Abre `http://localhost:8000/multi.html` (o `/` si el archivo se llama `index.html`). Para publicar en GitHub Pages, configura la rama de publicación y utiliza `index.html` como página de entrada.
+Abre `http://localhost:8000/main.html` (o `/`). Para publicar en GitHub Pages, configura la rama de publicación y sube todos los archivos y carpetas conservando su estructura. No abras el HTML mediante `file://`: los módulos requieren un servidor HTTP.
 
 ### Backend
 
 1. Crea una hoja de Google Sheets y abre Extensiones → Apps Script.
-2. Copia el contenido de `Codigo.gs` y ejecuta la función `setup`.
+2. Copia el contenido de `backend/Codigo.gs` y ejecuta la función `setup`.
 3. Rellena la pestaña `Jugadores` con las columnas `ID`, `NOMBRE` y `ACTIVO`.
 4. Implementa el script como aplicación web, ejecutada como propietario y accesible para los usuarios del juego.
-5. Configura la URL de la implementación en la constante `API` del HTML.
+5. Configura la URL de la implementación en la constante `API` de `js/config.js`.
 
 Ejemplo de jugadores (nombres ficticios):
 

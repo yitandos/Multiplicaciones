@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   Multiplicaciones
+  </title>
+  <link rel="stylesheet" href="./css/styles.css"/>
+  <link rel="stylesheet" href="./css/responsive.css"/>
+ </head>
+ <body>
+  <main>
+   <h1>
+    ¡Máster de las tablas!
+   </h1>
+    <div class="playerline" id="playerHeader">
+     <strong id="currentPlayer">
+      👤 Sin jugador seleccionado
+     </strong>
+     <button class="secondary" id="switchPlayer">
+      Cambiar jugador
+     </button>
+    </div>
+   <nav class="navigation" aria-label="Navegación">
+    <button class="secondary" id="topHome" data-home hidden>Menú</button>
+    <div id="gameActions" hidden>
+     <button class="secondary" id="reset">Reiniciar</button>
+     <button class="secondary" id="change">Cambiar tablas</button>
+    </div>
+   </nav>
+   <section id="menu">
+    <p>
+     Elige una modalidad
+    </p>
+    <button class="consult" id="consult">
+     📖 Consultar tablas
+    </button>
+    <button id="practice">
+     ✏️ Práctica
+    </button>
+    <button class="competition" id="compete">
+     🏆 Competición
+    </button>
+    <button id="rankingButton">
+     🥇 Ranking
+    </button>
+    <button class="secondary" id="recordsButton">
+     ⭐ Mis récords
+    </button>
+   </section>
+   <section hidden="" id="players">
+    <h2>
+     ¿Quién va a jugar?
+    </h2>
+    <p class="hint">
+     Selecciona tu nombre de la lista de jugadores.
+    </p>
+    <select aria-label="Jugadores disponibles" id="savedPlayers">
+    </select>
+    <button id="choosePlayer">
+     Elegir jugador
+    </button>
+    <p id="playerError" role="status">
+    </p>
+    <button class="secondary" id="retryPlayers">
+     Actualizar
+    </button>
+    <button class="secondary" id="cancelPlayer">
+     Volver
+    </button>
+   </section>
+   <section hidden="" id="ranking">
+    <h2>
+     🏆 Ranking global
+    </h2>
+    <div class="rankselect">
+     <select aria-label="Duración" id="rankDuration">
+      <option value="60">
+       1 min
+      </option>
+      <option value="180">
+       3 min
+      </option>
+      <option value="300">
+       5 min
+      </option>
+     </select>
+     <select aria-label="Periodo" id="rankPeriod">
+      <option value="day">
+       Hoy
+      </option>
+      <option value="week">
+       Semana
+      </option>
+      <option value="month">
+       Mes
+      </option>
+      <option value="all">
+       Histórico
+      </option>
+     </select>
+    </div>
+    <p id="rankStatus" role="status">
+    </p>
+    <div class="rankscroll" id="rankContent">
+    </div>
+    <button class="secondary" id="refreshRank">
+     Actualizar
+    </button>
+   </section>
+   <section hidden="" id="records">
+    <h2>
+     ⭐ Mis récords
+    </h2>
+    <div class="rankselect">
+     <select aria-label="Periodo" id="recordPeriod">
+      <option value="all">
+       Histórico
+      </option>
+      <option value="day">
+       Hoy
+      </option>
+      <option value="week">
+       Semana
+      </option>
+      <option value="month">
+       Mes
+      </option>
+     </select>
+    </div>
+    <div id="recordContent">
+    </div>
+   </section>
+   <section hidden="" id="lookup">
+    <h2>
+     Consultar tablas
+    </h2>
+    <div class="lookup-layout">
+     <div>
+      <h2 id="tableTitle"></h2>
+      <div id="tableRows"></div>
+     </div>
+     <div>
+      <h2>Elegir tabla</h2>
+      <div class="choices" id="tableChoices"></div>
+     </div>
+    </div>
+   </section>
+   <section hidden="" id="setup">
+    <h2 id="setupTitle">
+    </h2>
+    <p class="hint" id="rankingHint" hidden>
+     Más tablas, mayor prioridad en el ranking. Aciertos contrarreloj.
+    </p>
+    <p>
+     Selecciona las tablas
+    </p>
+    <div class="choices" id="choices">
+    </div>
+    <div class="selection-actions">
+     <button class="secondary" id="all">Todas</button>
+     <button class="secondary" id="none">Ninguna</button>
+    </div>
+    <div hidden="" id="duration">
+     <h2>
+      Tiempo de competición
+     </h2>
+     <div class="times">
+      <label>
+       <input checked="" name="time" type="radio" value="60"/>
+       🚀 Misión rápida (1 min)
+      </label>
+      <label>
+       <input name="time" type="radio" value="180"/>
+       ⚔️ Gran desafío (3 min)
+      </label>
+      <label>
+       <input name="time" type="radio" value="300"/>
+       🔥 Desafío épico (5 min)
+      </label>
+     </div>
+    </div>
+    <button id="start">
+     Empezar
+    </button>
+   </section>
+   <section hidden id="countdown">
+    <h2>🏆 ¡Prepárate!</h2>
+    <p>La competición empieza en…</p>
+    <div id="countdownNumber" role="status" aria-live="polite">3</div>
+    <button class="secondary" data-home>Cancelar</button>
+   </section>
+   <section hidden="" id="game">
+    <h2 id="gameTitle">
+    </h2>
+    <div hidden="" id="clock" role="timer">
+     00:00
+    </div>
+    <div class="stats">
+     <div>
+      Aciertos
+      <strong id="good">
+       0
+      </strong>
+     </div>
+     <div>
+      Errores
+      <strong id="bad">
+       0
+      </strong>
+     </div>
+     <div id="rateBox">
+      Éxito
+      <strong id="rate">
+       —
+      </strong>
+     </div>
+    </div>
+    <div hidden="" id="medals">
+    </div>
+    <div aria-live="polite" id="question" role="status">
+    </div>
+    <form id="form">
+     <input aria-label="Resultado" autocomplete="off" enterkeyhint="go" id="answer" inputmode="numeric" pattern="[0-9]+" placeholder="?" required="" type="text"/>
+     <button id="check">
+      Comprobar
+     </button>
+    </form>
+
+   </section>
+   <section hidden="" id="result">
+    <h2>
+     🏁 ¡Tiempo terminado!
+    </h2>
+    <div style="font-size:36px;font-weight:800">
+     00:00
+    </div>
+    <div id="finalScore">
+    </div>
+    <strong>
+     Aciertos
+    </strong>
+    <h2 id="finalMedal">
+    </h2>
+    <div aria-label="Posición en la escala de rangos" id="finalGraph">
+    </div>
+    <p id="summary">
+    </p>
+    <p class="hint" id="resultTables">
+    </p>
+    <p id="personalResult">
+    </p>
+    <p id="globalResult" role="status">
+    </p>
+    <button class="secondary" id="resultRank">
+     Ver ranking
+    </button>
+    <button id="again">
+     Volver a competir
+    </button>
+    <button class="secondary" id="options">
+     Cambiar configuración
+    </button>
+   </section>
+  </main>
+  <script type="module" src="./js/app.js"></script>
+ </body>
+</html>
