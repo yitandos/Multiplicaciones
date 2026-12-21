@@ -46,7 +46,7 @@ Cambiar el nombre de un jugador manteniendo su ID conserva sus récords y su ide
 
 Tarjetas visuales independientes para las competiciones de 1, 3 y 5 minutos, con aciertos, fallos, número de tablas y título conseguido.
 
-Se pueden consultar los récords diarios, semanales, mensuales e históricos. Se almacenan localmente por ID de jugador y no se sincronizan entre dispositivos. Borrar los datos del sitio o utilizar determinados modos de navegación privada puede provocar su pérdida.
+Se pueden consultar los récords diarios, semanales, mensuales e históricos. Se almacenan en la pestaña `Records` de Google Sheets por ID de jugador y se sincronizan entre dispositivos. Cada jugador conserva hasta 12 marcas, independientemente del Top 20. No se migran los récords locales anteriores.
 
 ## 🥇 Ranking global
 
@@ -103,9 +103,33 @@ La solución aparece en verde con un símbolo de acierto o en rojo con un símbo
 | API | Google Apps Script |
 | Datos globales | Google Sheets |
 
-El frontend se encuentra en un único archivo HTML (`multi.html`, o `index.html` si se publica como página de entrada). No requiere frameworks, librerías externas ni compilación.
+El frontend utiliza módulos ES nativos, con HTML, CSS y JavaScript separados. `main.html` es la página del juego; `index.html` redirige a ella para mantener la URL raíz de GitHub Pages. No requiere frameworks, librerías externas ni compilación.
 
 La API utiliza HTTP GET para consultar jugadores y clasificaciones y HTTP POST para registrar resultados.
+
+### Estructura del proyecto
+
+```text
+main.html              Página del juego
+index.html             Entrada de GitHub Pages
+css/                   Estilos y adaptación móvil
+js/app.js              Inicialización
+js/config.js           Configuración común
+js/dom.js              Acceso al DOM
+js/navigation.js       Navegación
+js/tables.js           Tablas y generación aleatoria
+js/game.js             Motor compartido
+js/practice.js         Configuración de práctica
+js/competition.js      Temporización de competición
+js/titles.js           Títulos y escala gráfica
+js/players.js          Gestión de jugadores
+js/storage.js          Último jugador seleccionado (persistencia local)
+js/periods.js          Periodos y fechas
+js/records.js          Récords personales
+js/ranking.js          Ranking global
+js/api.js              Comunicación HTTP
+backend/Codigo.gs      Backend existente
+```
 
 ## Instalación y despliegue
 
@@ -117,15 +141,15 @@ Para probarlo localmente, ejecuta desde la carpeta del proyecto:
 python -m http.server 8000
 ```
 
-Abre `http://localhost:8000/multi.html` (o `/` si el archivo se llama `index.html`). Para publicar en GitHub Pages, configura la rama de publicación y utiliza `index.html` como página de entrada.
+Abre `http://localhost:8000/main.html` (o `/`). Para publicar en GitHub Pages, configura la rama de publicación y sube todos los archivos y carpetas conservando su estructura. No abras el HTML mediante `file://`: los módulos requieren un servidor HTTP.
 
 ### Backend
 
 1. Crea una hoja de Google Sheets y abre Extensiones → Apps Script.
-2. Copia el contenido de `Codigo.gs` y ejecuta la función `setup`.
+2. Copia el contenido de `backend/Codigo.gs` y ejecuta la función `setup`.
 3. Rellena la pestaña `Jugadores` con las columnas `ID`, `NOMBRE` y `ACTIVO`.
 4. Implementa el script como aplicación web, ejecutada como propietario y accesible para los usuarios del juego.
-5. Configura la URL de la implementación en la constante `API` del HTML.
+5. Configura la URL de la implementación en la constante `API` de `js/config.js`.
 
 Ejemplo de jugadores (nombres ficticios):
 
@@ -134,16 +158,36 @@ Ejemplo de jugadores (nombres ficticios):
 | 1 | Jugador 1 | TRUE |
 | 2 | Jugador 2 | TRUE |
 
-La pestaña `Ranking` se crea con `setup`. No es necesario publicar la hoja de cálculo. Para actualizar una implementación existente conservando su URL, edítala y selecciona una nueva versión.
+Las pestañas `Ranking` y `Records` se crean con `setup`. No es necesario publicar la hoja de cálculo. Para actualizar una implementación existente conservando su URL, edítala y selecciona una nueva versión.
 
 ## Privacidad y limitaciones
 
 - La API no utiliza autenticación: cualquier usuario con acceso al juego puede seleccionar un jugador activo. Utiliza alias, especialmente para menores, ya que los nombres activos y los resultados clasificados son accesibles a través de la API.
 - La validación del servidor no garantiza protección completa frente a puntuaciones manipuladas.
 - Se necesita conexión a Internet para cargar inicialmente los jugadores y consultar o publicar resultados globales.
-- Si falla el envío de un resultado, el récord personal puede conservarse localmente, pero no se garantiza su publicación posterior.
+- Si falla el envío de un resultado, no se puede confirmar su almacenamiento en Records ni Ranking. No hay cola local de reintentos.
 - Los perfiles antiguos basados en UUID no se migran automáticamente al sistema de IDs numéricos.
 
 ## Licencia
 
 Consulta el archivo `LICENSE` del repositorio, si existe. En ausencia de una licencia explícita, no se conceden permisos generales de reutilización o redistribución del código.
+
+### Ajustes de interfaz
+
+Cabecera con Cambiar y fila Reiniciar / Tablas / Menú durante las partidas. Práctica y competición utilizan controles y estadísticas de mayor tamaño. El ranking reserva espacio para tres cifras en aciertos y fallos, con desplazamiento horizontal si es necesario.
+
+La lista de jugadores se ordena alfabéticamente (español). Cambiar y Menú comparten dimensiones; Menú está disponible en todas las pantallas salvo la selección de jugadores, que no incluye Volver.
+
+
+### Recursos versionados
+Versión de recursos: `20261221.2`. Al publicar cambios, actualizar el parámetro `v` en main.html y en todas las importaciones internas JS. Se conserva el backend y los datos.
+
+### Actualización de interfaz 20261221.4
+Entrenamiento y Misión Especial; resultado con iconos de rango, Héroe azul, flecha dentro del rango, avisos por periodo y botones uniformes. Sin cambios en el backend.
+
+### Actualización 20261221.4
+
+Botones Repetir Misión Especial y Configurar Misión Especial, fondo violeta para Superhéroe y posiciones sin punto (1º, 2º, etc.).
+
+### Actualización 20261221.5
+Resultados: separar periodos nuevos y existentes de récords y ranking. Cronómetro más compacto y evitar reenfocar la respuesta cuando ya tiene el foco. Sin cambios de backend.

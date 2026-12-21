@@ -1,0 +1,430 @@
+* {
+    box-sizing:border-box}
+body {
+    font-family:system-ui,sans-serif;
+    background:#eff6ff;
+    color:#172554;
+    margin:0;
+    min-height:100vh;
+    min-height:100dvh;
+    display:grid;
+    place-items:center;
+    padding:16px}
+main {
+    background:white;
+    border-radius:24px;
+    padding:24px;
+    width:min(100%,460px);
+    text-align:center;
+    box-shadow:0 8px 32px #17255418}
+h1 {
+    font-size:26px;
+    margin-top:0}
+h2 {
+    font-size:22px}
+button {
+    border:0;
+    border-radius:12px;
+    background:#2563eb;
+    color:white;
+    font-size:20px;
+    font-weight:700;
+    padding:14px;
+    width:100%;
+    margin-top:12px;
+    cursor:pointer;
+    touch-action:manipulation}
+button:disabled,button[aria-disabled=true] {
+    opacity:.45}
+.secondary {
+    background:#e2e8f0;
+    color:#334155;
+    font-size:16px}
+.competition {
+    background:#7c3aed}
+.consult {
+    background:#087e76}
+[hidden] {
+    display:none!important}
+.choices {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin:16px 0}
+.choices label,.choices button {
+    display:grid;
+    place-items:center;
+    gap:4px;
+    border:1px solid #93c5fd;
+    border-radius:12px;
+    padding:10px;
+    font-size:23px;
+    font-weight:700;
+    background:white;
+    color:#172554;
+    margin:0}
+.choices input {
+    width:24px;
+    height:24px;
+    accent-color:#2563eb}
+.choices label:has(input:checked),.choices button[aria-pressed=true] {
+    background:#dbeafe;
+    border-color:#2563eb}
+.stats {
+    display:flex;
+    justify-content:space-around;
+    gap:8px;
+    font-size:14px}
+.stats strong {
+    display:block;
+    font-size:26px}
+#question {
+    font-size:clamp(36px,10vw,58px);
+    font-weight:800;
+    margin:20px 0 0}
+#answer {
+    width:100%;
+    font-size:36px;
+    text-align:center;
+    padding:12px;
+    border:2px solid #93c5fd;
+    border-radius:12px}
+#feedback {
+    min-height:60px;
+    font-size:22px;
+    font-weight:bold;
+    padding:10px 0}
+.ok {
+    color:#15803d}
+.bad {
+    color:#b91c1c}
+#clock {
+    font-size:44px;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+    margin:8px 0 16px;
+    color:#7c3aed}
+#clock.urgent {
+    color:#b91c1c}
+.times {
+    display:flex;
+    gap:8px}
+.times label {
+    flex:1;
+    padding:12px 4px;
+    border:1px solid #c4b5fd;
+    border-radius:12px;
+    font-weight:700}
+.times label:has(input:checked) {
+    background:#ede9fe}
+.times input {
+    accent-color:#7c3aed}
+#tableRows {
+    display:grid;
+    gap:5px;
+    margin:16px 0;
+    font-size:23px;
+    font-variant-numeric:tabular-nums}
+#tableRows div {
+    padding:7px;
+    background:#f1f5f9;
+    border-radius:8px}
+#finalScore {
+    font-size:68px;
+    font-weight:800;
+    color:#15803d;
+    margin:8px}
+.hint {
+    color:#475569;
+    font-size:14px}
+
+.playing {
+    display:block;
+    padding:4px 8px;
+    min-height:0}
+.playing main {
+    margin:0 auto;
+    padding:8px 12px;
+    border-radius:14px}
+.playing main>h1 {
+    display:none}
+#gameTitle {
+    font-size:15px;
+    margin:0 0 2px}
+#clock {
+    font-size:28px;
+    line-height:1;
+    margin:2px 0 4px}
+.stats {
+    font-size:11px;
+    line-height:1.1}
+.stats strong {
+    font-size:19px}
+#question {
+    font-size:clamp(28px,8vw,42px);
+    line-height:1.15;
+    margin:6px 0;
+    white-space:nowrap}
+#answer {
+    font-size:26px;
+    padding:4px;
+    height:42px}
+#check {
+    margin:4px 0 0;
+    padding:7px;
+    font-size:17px}
+#game>.secondary {
+    display:inline-block;
+    width:auto;
+    font-size:11px;
+    padding:5px 8px;
+    margin:5px 1px 0}
+.targets {
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    font-weight:700;
+    margin:4px 0 2px}
+.earned {
+    color:#15803d}
+.track {
+    height:5px;
+    background:#e2e8f0;
+    border-radius:5px;
+    overflow:hidden}
+.track i {
+    display:block;
+    height:100%;
+    background:#7c3aed}
+.medalstatus {
+    font-size:11px;
+    line-height:1.2;
+    margin-top:2px}
+.playing #form {
+    margin:0}
+ 
+#question {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.22em;
+    flex-wrap:nowrap;
+    white-space:nowrap;
+    font-size:clamp(22px,7vw,38px)}
+#question>span {
+    display:inline-block;
+    white-space:nowrap;
+    flex-shrink:0}
+ #question {
+    display:block!important;
+    white-space:nowrap!important;
+    font-size:clamp(20px,7vw,34px);
+    line-height:1.2}
+#question .ok,#question .bad {
+    display:inline!important;
+    white-space:nowrap!important}
+ .rankbar {
+    display:flex;
+    height:24px;
+    border-radius:6px;
+    overflow:hidden}
+.rankbar i {
+    display:block}
+.rankwrap {
+    position:relative;
+    margin:36px 0 8px}
+.rankarrow {
+    position:absolute;
+    top:-28px;
+    transform:translateX(-50%);
+    font-size:25px;
+    line-height:28px;
+    color:#172554}
+.ranklabels {
+    display:flex;
+    font-size:10px;
+    font-weight:700;
+    margin-bottom:16px}
+.ranklabels span {
+    text-align:center;
+    white-space:nowrap}
+.times {
+    flex-direction:column}
+.times label {
+    padding:10px;
+    text-align:left}
+.ranklabels {
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:6px 12px;
+    font-size:12px;
+    margin-top:8px}
+.ranklabels span {
+    display:inline-flex;
+    align-items:center;
+    gap:4px}
+.ranklabels i {
+    width:10px;
+    height:10px;
+    border-radius:3px;
+    display:inline-block}
+ .rankbar {
+    height:30px;
+    overflow:visible;
+    border-radius:6px;
+    gap:0}
+.rankbar i {
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    text-align:center;
+    box-sizing:border-box;
+    flex-shrink:0;
+    font-style:normal;
+    font-size:clamp(6px,1.65vw,9px);
+    font-weight:800;
+    color:#172554;
+    white-space:nowrap;
+    min-width:0}
+.rankbar i:first-child {
+    border-radius:6px 0 0 6px}
+.rankbar i:last-child {
+    border-radius:0 6px 6px 0}
+.rankwrap {
+    margin-bottom:20px}
+ #question {
+    display:flex!important;
+    justify-content:center;
+    align-items:baseline;
+    gap:.22em;
+    flex-wrap:nowrap!important}
+#question span {
+    display:inline!important;
+    flex:none}
+ #lookup h2 {
+    font-size:19px;
+    margin:12px 0}
+#lookup .choices {
+    gap:6px;
+    margin:10px 0}
+#lookup .choices button {
+    font-size:19px;
+    padding:7px}
+#tableRows {
+    font-size:19px;
+    gap:3px;
+    margin:10px 0}
+#tableRows div {
+    padding:4px 8px;
+    line-height:1.3}
+ 
+/* Respuesta y comprobación en una sola fila (práctica y competición). */
+#form {
+    display:grid;
+    grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+    gap:8px;
+    align-items:center}
+#form #answer,#form #check {
+    width:100%;
+    min-width:0;
+    height:48px;
+    margin:0}
+#form #check {
+    padding:0 6px;
+    font-size:clamp(14px,4vw,17px)}
+
+.playerline {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px}
+.playerline { margin-bottom:12px; }
+.playerline strong { min-width:0; overflow-wrap:anywhere; }
+.playing .playerline { margin-bottom:4px; }
+
+#countdownNumber { font-size:76px; font-weight:800; color:#7c3aed; margin:20px 0; }
+.playerline button {
+    width:auto;
+    margin:0;
+    padding:8px;
+    font-size:14px}
+.rankselect {
+    display:flex;
+    gap:8px;
+    margin:12px 0}
+.rankselect select,#playerName,#savedPlayers {
+    width:100%;
+    padding:10px;
+    border:1px solid #93c5fd;
+    border-radius:8px;
+    font-size:16px;
+    background:white;
+    color:#172554}
+.ranktable {
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px}
+.ranktable th,.ranktable td {
+    padding:7px 3px;
+    border-bottom:1px solid #e2e8f0;
+    overflow-wrap:anywhere}
+.ranktable td:nth-child(2) {
+    text-align:left}
+.ranktable tr.mine {
+    background:#dbeafe}
+#rankingButton {
+    background:#b45309}
+#globalResult,#personalResult {
+    font-size:14px;
+    white-space:pre-line}
+.rankscroll {
+    overflow-x:auto}
+
+.recordgrid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px}
+.recordcard {
+    border:1px solid #bfdbfe;
+    border-radius:14px;
+    padding:10px 4px;
+    background:#f8fafc;
+    font-size:12px;
+    overflow-wrap:anywhere}
+.recordscore {
+    font-size:36px;
+    font-weight:800;
+    color:#15803d}
+.recordcard p {
+    line-height:1.6}
+.level0 {
+    color:#64748b}
+.level1 {
+    color:#a16207}
+.level2 {
+    color:#475569}
+.level3 {
+    color:#a16207}
+.level4 {
+    color:#087e76}
+
+/* Navegación común y distribución compacta para móviles. */
+.navigation { display:flex; gap:6px; margin-bottom:8px; }
+.navigation:has(> #topHome[hidden]):has(> #gameActions[hidden]) { display:none; }
+#topHome { margin:0; flex:1; min-width:0; }
+.playing #topHome { margin:0; }
+#game > .secondary { font-size:14px; padding:8px 10px; margin:6px 2px 0; }
+.lookup-layout { display:grid; grid-template-columns:minmax(0, 65fr) minmax(0, 35fr); gap:12px; align-items:start; }
+#lookup .lookup-layout h2 { margin:0 0 8px; font-size:17px; }
+#lookup #tableChoices { grid-template-columns:minmax(0,1fr); grid-template-rows:none; grid-auto-flow:row; gap:3px; margin:0; max-width:64px; margin-inline:auto; }
+#lookup #tableChoices button { min-height:30px; padding:2px 0; font-size:16px; border-radius:8px; }
+#lookup #tableRows { margin:0; }
+#lookup #tableRows div { white-space:nowrap; padding:4px 2px; font-size:clamp(15px,4.5vw,19px); }
+body.ranking-view { padding-inline:6px; }
+.ranking-view main { width:min(100%,560px); padding-inline:12px; }
+.rankscroll { max-width:100%; overflow-x:auto; }
+.ranktable { min-width:350px; table-layout:auto; }
+.ranktable th,.ranktable td { white-space:nowrap; overflow-wrap:normal; padding:7px 4px; }
+.ranktable td:nth-child(2) { white-space:normal; overflow-wrap:anywhere; min-width:70px; }
