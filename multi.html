@@ -351,8 +351,8 @@ button:disabled,button[aria-disabled=true] {
     gap:8px}
 .playerline { margin-bottom:12px; }
 .playerline strong { min-width:0; overflow-wrap:anywhere; }
-.playing .playerline { margin-bottom:4px; font-size:13px; }
-.playing .playerline button { padding:4px 8px; font-size:12px; }
+.playing .playerline { margin-bottom:4px; }
+
 #countdownNumber { font-size:76px; font-weight:800; color:#7c3aed; margin:20px 0; }
 .playerline button {
     width:auto;
@@ -420,13 +420,15 @@ button:disabled,button[aria-disabled=true] {
     color:#087e76}
 
 /* Navegación común y distribución compacta para móviles. */
-#topHome { margin:0 0 8px; padding:8px 12px; font-size:14px; }
-.playing #topHome { padding:5px 10px; margin-bottom:4px; }
+.navigation { display:flex; gap:6px; margin-bottom:8px; }
+.navigation:has(> #topHome[hidden]):has(> #gameActions[hidden]) { display:none; }
+#topHome { margin:0; flex:1; min-width:0; }
+.playing #topHome { margin:0; }
 #game > .secondary { font-size:14px; padding:8px 10px; margin:6px 2px 0; }
 .lookup-layout { display:grid; grid-template-columns:minmax(0, 65fr) minmax(0, 35fr); gap:12px; align-items:start; }
 #lookup .lookup-layout h2 { margin:0 0 8px; font-size:17px; }
-#lookup #tableChoices { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; margin:0; max-width:92px; margin-inline:auto; }
-#lookup #tableChoices button { min-height:36px; padding:4px 0; font-size:16px; border-radius:8px; }
+#lookup #tableChoices { grid-template-columns:minmax(0,1fr); grid-template-rows:none; grid-auto-flow:row; gap:3px; margin:0; max-width:64px; margin-inline:auto; }
+#lookup #tableChoices button { min-height:30px; padding:2px 0; font-size:16px; border-radius:8px; }
 #lookup #tableRows { margin:0; }
 #lookup #tableRows div { white-space:nowrap; padding:4px 2px; font-size:clamp(15px,4.5vw,19px); }
 body.ranking-view { padding-inline:6px; }
@@ -442,12 +444,28 @@ body.ranking-view { padding-inline:6px; }
     .ranktable { font-size:12px; }
     .ranktable th,.ranktable td { padding-inline:3px; }
 }
+/* Controles comunes: misma tipografía y altura en todas las pantallas. */
+.playerline button, .navigation button, .selection-actions button {
+    font-size:14px;
+    min-height:36px;
+    padding:8px 10px;
+    line-height:20px;
+}
+.selection-actions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+    margin-bottom:8px;
+}
+#gameActions { display:contents; }
+#gameActions button, .selection-actions button { margin:0; }
+.navigation button { flex:1; min-width:0; white-space:nowrap; padding-inline:4px; }
   </style>
  </head>
  <body>
   <main>
    <h1>
-    ¡Practica las tablas!
+    ¡Máster de las tablas!
    </h1>
     <div class="playerline" id="playerHeader">
      <strong id="currentPlayer">
@@ -457,7 +475,13 @@ body.ranking-view { padding-inline:6px; }
       Cambiar jugador
      </button>
     </div>
-   <button class="secondary" id="topHome" data-home hidden>← Menú principal</button>
+   <nav class="navigation" aria-label="Navegación">
+    <button class="secondary" id="topHome" data-home hidden>Menú</button>
+    <div id="gameActions" hidden>
+     <button class="secondary" id="reset">Reiniciar</button>
+     <button class="secondary" id="change">Cambiar tablas</button>
+    </div>
+   </nav>
    <section id="menu">
     <p>
      Elige una modalidad
@@ -580,19 +604,17 @@ body.ranking-view { padding-inline:6px; }
     <h2 id="setupTitle">
     </h2>
     <p class="hint" id="rankingHint" hidden>
-     🏆 Cuantas más tablas selecciones, mayor prioridad tendrás en el ranking.
+     Más tablas, mayor prioridad en el ranking. Aciertos contrarreloj.
     </p>
     <p>
      Selecciona las tablas
     </p>
     <div class="choices" id="choices">
     </div>
-    <button class="secondary" id="all">
-     Seleccionar todas
-    </button>
-    <button class="secondary" id="none">
-     Deseleccionar todas
-    </button>
+    <div class="selection-actions">
+     <button class="secondary" id="all">Todas</button>
+     <button class="secondary" id="none">Ninguna</button>
+    </div>
     <div hidden="" id="duration">
      <h2>
       Tiempo de competición
@@ -658,15 +680,7 @@ body.ranking-view { padding-inline:6px; }
       Comprobar
      </button>
     </form>
-    <button class="secondary" id="reset">
-     Reiniciar
-    </button>
-    <button class="secondary" id="change">
-     Cambiar tablas
-    </button>
-    <button class="secondary" data-home="">
-     Menú principal
-    </button>
+
    </section>
    <section hidden="" id="result">
     <h2>
@@ -710,7 +724,8 @@ const weight=n=>n===0?.25:n===1||n===10?.5:1;
 function show(id){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;
 document.body.classList.toggle('playing',id==='game');
  document.body.classList.toggle('ranking-view',id==='ranking');
- $('topHome').hidden=id==='menu'||(id==='players'&&!player());}
+ $('topHome').hidden=id==='menu'||(id==='players'&&!player());
+ $('gameActions').hidden=id!=='game';}
 function stop(){active=false;locked=true;clearTimeout(feedbackTimer);clearInterval(clockTimer);clearInterval(countdownTimer)}
 function home(){if(!player())return;stop();
 show('menu')}document.querySelectorAll('[data-home]').forEach(x=>x.onclick=home);
