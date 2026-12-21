@@ -1,6 +1,6 @@
 // tables — Multiplicaciones
-import { $ } from './dom.js';
-import { show } from './navigation.js';
+import { $ } from './dom.js?v=20261221.2';
+import { show } from './navigation.js?v=20261221.2';
 const weight = n => n === 0 ? .25 : n === 1 || n === 10 ? .5 : 1;
 function randomInt(n) {
     const buf = new Uint32Array(1), limit = Math.floor(4294967296 / n) * n;

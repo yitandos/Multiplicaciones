@@ -1,6 +1,6 @@
 // titles — Multiplicaciones
-import { $ } from './dom.js';
-import { THRESHOLDS } from './config.js';
+import { $ } from './dom.js?v=20261221.2';
+import { THRESHOLDS } from './config.js?v=20261221.2';
 export function goals(seconds) { return THRESHOLDS[seconds] || THRESHOLDS[60]; }
 export function medal(g, seconds) {
     const [bronze, silver, gold, platinum] = goals(seconds);

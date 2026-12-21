@@ -1,9 +1,9 @@
 // players — Multiplicaciones
-import { $ } from './dom.js';
-import { state, persist, storageOK } from './storage.js';
-import { show } from './navigation.js';
-import { active, stop } from './game.js';
-import { fetchPlayers } from './api.js';
+import { $ } from './dom.js?v=20261221.2';
+import { state, persist, storageOK } from './storage.js?v=20261221.2';
+import { show } from './navigation.js?v=20261221.2';
+import { active, stop } from './game.js?v=20261221.2';
+import { fetchPlayers } from './api.js?v=20261221.2';
 let players = [];
 export const player = () => players.find(p => String(p.id) === String(state.current));
 function selectPlayer(p) {
@@ -20,18 +20,23 @@ export async function openPlayers(auto = false) {
         const out = await fetchPlayers();
         if (!out.ok)
             throw Error(out.error);
+        if (!Array.isArray(out.players)) throw Error('Respuesta de jugadores inválida');
         players = [...out.players].sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base', numeric: true }));
         $('currentPlayer').textContent = player() ? '👤 ' + player().name : '👤 Sin jugador seleccionado';
         const list = $('savedPlayers');
-        list.replaceChildren();
+        list.textContent = '';
         for (const p of players) {
             const option = document.createElement('option');
             option.value = String(p.id);
             option.textContent = p.name;
             list.append(option);
         }
-        if (player())
+        if (player()) {
             list.value = state.current;
+        } else if (state.current !== null) {
+            state.current = null;
+            persist();
+        }
         $('choosePlayer').disabled = !players.length;
         $('topHome').disabled = !player();
         $('playerError').textContent = players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos.';
@@ -39,7 +44,7 @@ export async function openPlayers(auto = false) {
             selectPlayer(player());
     }
     catch (error) {
-        $('playerError').textContent = 'No se pudo cargar la lista. Pulsa Actualizar.';
+        $('playerError').textContent = 'No se pudo cargar la lista: ' + (error.message || String(error)) + '. Pulsa Actualizar.';
         console.error(error);
     }
 }

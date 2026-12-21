@@ -1,11 +1,11 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js';
-import { show } from './navigation.js';
-import { player } from './players.js';
-import { seconds } from './game.js';
-import { periods, TIMEZONE } from './config.js';
-import { periodLabel } from './periods.js';
-import { fetchRanking, submitResult } from './api.js';
+import { $ } from './dom.js?v=20261221.2';
+import { show } from './navigation.js?v=20261221.2';
+import { player } from './players.js?v=20261221.2';
+import { seconds } from './game.js?v=20261221.2';
+import { periods, TIMEZONE } from './config.js?v=20261221.2';
+import { periodLabel } from './periods.js?v=20261221.2';
+import { fetchRanking, submitResult } from './api.js?v=20261221.2';
 let resultToken = 0;
 export async function publishResult(result) {
     const token = ++resultToken, p = player();

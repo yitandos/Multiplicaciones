@@ -6,11 +6,12 @@
   <title>
    Multiplicaciones
   </title>
-  <link rel="stylesheet" href="./css/styles.css"/>
-  <link rel="stylesheet" href="./css/responsive.css"/>
+  <link rel="stylesheet" href="./css/styles.css?v=20261221.2"/>
+  <link rel="stylesheet" href="./css/responsive.css?v=20261221.2"/>
  </head>
  <body>
   <main>
+   <p id="startupStatus" role="alert">Iniciando el juego…</p>
    <h1>
     ¡Máster de las tablas!
    </h1>
@@ -30,7 +31,7 @@
     </div>
     <button class="secondary" id="topHome" data-home>Menú</button>
    </nav>
-   <section id="menu">
+   <section hidden id="menu">
     <p>
      Elige una modalidad
     </p>
@@ -263,6 +264,20 @@
     </button>
    </section>
   </main>
-  <script type="module" src="./js/app.js"></script>
+  <script>
+  window.gameStartupError = function(message) {
+    var status = document.getElementById('startupStatus');
+    status.hidden = false;
+    status.textContent = 'Error al iniciar el juego: ' + message;
+  };
+  window.addEventListener('error', function(event) {
+    if (!document.getElementById('startupStatus').hidden) window.gameStartupError(event.message || 'No se pudo cargar un recurso');
+  }, true);
+  window.addEventListener('unhandledrejection', function(event) {
+    if (!document.getElementById('startupStatus').hidden) window.gameStartupError(String(event.reason));
+  });
+ </script>
+ <script type="module" src="./js/app.js?v=20261221.2" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
+ <noscript>Activa JavaScript para jugar.</noscript>
  </body>
 </html>
