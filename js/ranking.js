@@ -1,11 +1,12 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261221.5';
-import { show } from './navigation.js?v=20261221.5';
-import { player } from './players.js?v=20261221.5';
-import { seconds } from './game.js?v=20261221.5';
-import { periods, TIMEZONE } from './config.js?v=20261221.5';
-import { periodLabel } from './periods.js?v=20261221.5';
-import { fetchRanking, submitResult } from './api.js?v=20261221.5';
+import { $ } from './dom.js?v=20261221.6';
+import { show } from './navigation.js?v=20261221.6';
+import { player } from './players.js?v=20261221.6';
+import { seconds } from './game.js?v=20261221.6';
+import { periods, TIMEZONE } from './config.js?v=20261221.6';
+import { periodLabel } from './periods.js?v=20261221.6';
+import { SCORE_VERSION, score } from './scoring.js?v=20261221.6';
+import { fetchRanking, submitResult } from './api.js?v=20261221.6';
 let resultToken = 0;
 export async function publishResult(result) {
     const token = ++resultToken, p = player();
@@ -16,8 +17,8 @@ export async function publishResult(result) {
     $('globalResult').textContent = 'Consultando ranking global…';
     try {
         const out = await submitResult(data);
-        if (!out.ok)
-            throw Error(out.error || 'Error de API');
+        if (!out.ok || out.scoreVersion !== SCORE_VERSION || out.score !== score(result.correct, result.tables))
+            throw Error(out.error || 'La API de puntuación no coincide con esta versión del juego');
         if (token !== resultToken)
             return;
         const entries = Object.entries(periods);
@@ -68,12 +69,12 @@ async function loadRanking() {
     $('rankContent').replaceChildren();
     try {
         const out = await fetchRanking(d, p);
-        if (!out.ok)
-            throw Error(out.error);
+        if (!out.ok || out.scoreVersion !== SCORE_VERSION)
+            throw Error(out.error || 'Backend pendiente de actualizar');
         if (token !== rankToken)
             return;
         $('rankStatus').textContent = periodLabel(p, out.periodKey) + (out.ranking.length ? '' : ' · Todavía no hay resultados');
-        $('rankContent').append(makeTable(['Pos.', 'Jugador', 'Tablas', '✓', '✗', 'Fecha y hora'], out.ranking.map(x => [x.position, x.name, x.tableCount, x.correct, x.errors, new Date(x.date).toLocaleString('es-ES', { timeZone: TIMEZONE, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', year: '2-digit' })])));
+        $('rankContent').append(makeTable(['Pos.', 'Jugador', 'Tablas', 'Puntos', 'Fecha y hora'], out.ranking.map(x => [x.position, x.name, x.tableCount, x.score, new Date(x.date).toLocaleString('es-ES', { timeZone: TIMEZONE, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', year: '2-digit' })])));
     }
     catch (err) {
         if (token === rankToken)

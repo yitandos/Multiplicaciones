@@ -1,10 +1,12 @@
 // records — Multiplicaciones
-import { $ } from './dom.js?v=20261221.5';
-import { fetchRecords } from './api.js?v=20261221.5';
-import { player } from './players.js?v=20261221.5';
-import { show } from './navigation.js?v=20261221.5';
-import { periodLabel } from './periods.js?v=20261221.5';
-import { DURATIONS, THRESHOLDS } from './config.js?v=20261221.5';
+import { $ } from './dom.js?v=20261221.6';
+import { fetchRecords } from './api.js?v=20261221.6';
+import { player } from './players.js?v=20261221.6';
+import { show } from './navigation.js?v=20261221.6';
+import { periodLabel } from './periods.js?v=20261221.6';
+import { DURATIONS } from './config.js?v=20261221.6';
+import { SCORE_VERSION } from './scoring.js?v=20261221.6';
+import { level, TITLES } from './titles.js?v=20261221.6';
 let requestToken = 0;
 async function renderRecords() {
     const p = player(), period = $('recordPeriod').value, token = ++requestToken;
@@ -13,27 +15,25 @@ async function renderRecords() {
     if (!p) return;
     try {
         const out = await fetchRecords(p.id, period);
-        if (!out.ok || !Array.isArray(out.records)) throw Error(out.error || 'API no actualizada');
+        if (!out.ok || out.scoreVersion !== SCORE_VERSION || !Array.isArray(out.records)) throw Error(out.error || 'API no actualizada');
         if (token !== requestToken || player()?.id !== p.id) return;
         content.replaceChildren();
         const key = out.periodKey;
-    const heading = document.createElement('p');
-    heading.textContent = periodLabel(period, key);
-    content.append(heading);
-    const grid = document.createElement('div');
-    grid.className = 'recordgrid';
-    for (const duration of DURATIONS) {
-        const r = out.records.find(r => r.duration === duration);
-        const card = document.createElement('article');
-        card.className = 'recordcard';
-        const valid = Boolean(r);
-        const thresholds = THRESHOLDS[duration];
-        const level = valid ? thresholds.filter(n => r.correct >= n).length : 0;
-        const names = ['🌱 Aprendiz', '🛡️ Guardián', '🦸 Héroe', '⚡ Superhéroe', '🌟 Leyenda'];
-        card.innerHTML = `<strong>${duration / 60} min</strong>${valid ? `<div class="recordscore">${r.correct}</div><small>Aciertos</small><p>${r.tableCount} tablas<br>${r.errors} fallos</p><strong class="level${level}">${names[level]}</strong>` : '<p>¡Juega tu primera partida!</p>'}`;
-        grid.append(card);
-    }
-    content.append(grid);
+        const heading = document.createElement('p');
+        heading.textContent = periodLabel(period, key);
+        content.append(heading);
+        const grid = document.createElement('div');
+        grid.className = 'recordgrid';
+        for (const duration of DURATIONS) {
+            const r = out.records.find(r => r.duration === duration);
+            const card = document.createElement('article');
+            card.className = 'recordcard';
+            const valid = Boolean(r);
+            const title = TITLES[valid ? level(r.correct, duration) : 0];
+            card.innerHTML = `<strong>${duration / 60} min</strong>${valid ? `<div class="recordscore">${r.score}</div><small>Puntos</small><p>${r.tableCount} tablas</p><strong class="record-title" style="background:${title.color};color:${title.text}">${title.icon} ${title.name}</strong>` : '<p>¡Juega tu primera partida!</p>'}`;
+            grid.append(card);
+        }
+        content.append(grid);
     } catch (error) {
         if (token === requestToken) content.textContent = 'No se pudieron cargar los récords. Pulsa Actualizar.';
         console.error(error);

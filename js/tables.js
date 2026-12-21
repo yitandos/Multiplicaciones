@@ -1,7 +1,8 @@
 // tables — Multiplicaciones
-import { $ } from './dom.js?v=20261221.5';
-import { show } from './navigation.js?v=20261221.5';
-const weight = n => n === 0 ? .25 : n === 1 || n === 10 ? .5 : 1;
+import { $ } from './dom.js?v=20261221.6';
+import { show } from './navigation.js?v=20261221.6';
+import { TABLES, DIFFICULTY, OCCURRENCE } from './scoring.js?v=20261221.6';
+
 function randomInt(n) {
     const buf = new Uint32Array(1), limit = Math.floor(4294967296 / n) * n;
     do {
@@ -10,17 +11,17 @@ function randomInt(n) {
     return buf[0] % n;
 }
 export function randomQuestion(selected) {
-    let a, b;
-    let x = randomInt(selected.reduce((sum, n) => sum + 4 * weight(n), 0));
-    a = selected[selected.length - 1];
+    // Pesos enteros en cuartos; 1 y 10 tienen la misma ocurrencia que las demás.
+    let x = randomInt(selected.reduce((sum, n) => sum + 4 * OCCURRENCE[n], 0));
+    let a = selected[selected.length - 1];
     for (const n of selected) {
-        x -= 4 * weight(n);
-        if (x < 0) {
-            a = n;
-            break;
-        }
+        x -= 4 * OCCURRENCE[n];
+        if (x < 0) { a = n; break; }
     }
-    b = 1 + randomInt(10);
+    // El cero no es seleccionable: como segundo factor pesa 1 frente a 4
+    // de cada factor del 1 al 10 (probabilidad total 1/41).
+    const ticket = randomInt(41);
+    const b = ticket === 0 ? 0 : 1 + Math.floor((ticket - 1) / 4);
     return { a, b };
 }
 function renderTable(n) {
@@ -37,17 +38,24 @@ export const boxes = () => Array.from($('choices').querySelectorAll('input'));
 export function update() {
     const selected = boxes().filter(x => x.checked).length;
     $('start').disabled = selected === 0;
-    $('all').setAttribute('aria-pressed', String(selected === 11));
+    $('all').setAttribute('aria-pressed', String(selected === TABLES.length));
     $('none').setAttribute('aria-pressed', String(selected === 0));
 }
 export function initTables() {
-    for (let n = 0; n <= 10; n++) {
+    for (const n of TABLES) {
         const label = document.createElement('label'), input = document.createElement('input');
         input.type = 'checkbox';
         input.value = n;
         input.checked = false;
-        label.append(input, document.createTextNode(n));
+        const number = document.createElement('span');
+        number.textContent = n;
+        const difficulty = document.createElement('small');
+        difficulty.className = 'table-difficulty';
+        difficulty.textContent = `Dif. ${DIFFICULTY[n]}/5`;
+        label.append(input, number, difficulty);
         $('choices').insertBefore(label, $('choices').querySelector('.selection-actions'));
+    }
+    for (let n = 0; n <= 10; n++) {
         const btn = document.createElement('button');
         btn.textContent = n;
         btn.setAttribute('aria-pressed', 'false');

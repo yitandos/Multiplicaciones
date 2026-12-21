@@ -1,11 +1,12 @@
 // game — Multiplicaciones
-import { $ } from './dom.js?v=20261221.5';
-import { show } from './navigation.js?v=20261221.5';
-import { boxes, update, randomQuestion } from './tables.js?v=20261221.5';
-import { goals, medal, finalGraph, celebration } from './titles.js?v=20261221.5';
-import { publishResult } from './ranking.js?v=20261221.5';
-import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261221.5';
-import { feedback as practiceFeedback } from './practice.js?v=20261221.5';
+import { $ } from './dom.js?v=20261221.6';
+import { show } from './navigation.js?v=20261221.6';
+import { boxes, update, randomQuestion } from './tables.js?v=20261221.6';
+import { finalGraph, celebration, titleColor } from './titles.js?v=20261221.6';
+import { publishResult } from './ranking.js?v=20261221.6';
+import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261221.6';
+import { feedback as practiceFeedback } from './practice.js?v=20261221.6';
+import { score, SCORE_VERSION } from './scoring.js?v=20261221.6';
 let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = 60, locked = false, active = false, selected = [], lastAnswer = '';
 export function stop() { active = false; locked = true; clearTimeout(feedbackTimer); clearInterval(clockTimer); clearInterval(countdownTimer); }
 function setup(m) {
@@ -18,10 +19,7 @@ function setup(m) {
     update();
 }
 function stats() {
-    const [bronze, silver, gold, platinum] = goals(seconds);
-    $('medals').innerHTML = `<div class="targets">${[[bronze, '🛡️'], [silver, '🦸'], [gold, '⚡'], [platinum, '🌟']].map(([n, icon]) => `<span class="${g >= n ? 'earned' : ''}">${icon} ${n}${g >= n ? ' ✓' : ''}</span>`).join('')}</div><div class="track"><i style="width:${Math.min(100, g / platinum * 100)}%"></i></div><div class="medalstatus">${medal(g, seconds)}</div>`;
-    $('good').textContent = g;
-    $('bad').textContent = e;
+    $('liveScore').textContent = score(g, selected);
     $('rate').textContent = g + e ? Math.round(100 * g / (g + e)) + '%' : '—';
 }
 function expired() { return mode === 'competition' && Date.now() >= deadline; }
@@ -40,13 +38,14 @@ function finish() {
     stop();
     $('clock').textContent = '00:00';
     $('answer').blur();
-    $('finalScore').textContent = g;
+    $('finalScore').textContent = score(g, selected);
     $('finalMedal').textContent = celebration(g, seconds);
+    $('finalMedal').style.color = titleColor(g, seconds);
     finalGraph(g, seconds);
-    $('summary').textContent = `${e} errores · ${g + e ? Math.round(100 * g / (g + e)) : 0}% de aciertos · ${seconds / 60} min`;
+    $('summary').textContent = `${g + e ? Math.round(100 * g / (g + e)) : 0}% de acierto · ${seconds / 60} min`;
     $('resultTables').textContent = 'Tablas: ' + selected.join(', ');
     show('result');
-    publishResult({ duration: seconds, tables: [...selected], correct: g, errors: e });
+    publishResult({ scoreVersion: SCORE_VERSION, duration: seconds, tables: [...selected], correct: g, errors: e });
 }
 function next() {
     if (!active)

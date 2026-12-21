@@ -1,14 +1,14 @@
 # 🧮 Multiplicaciones
 
-Juego educativo interactivo para aprender y practicar las tablas de multiplicar del 0 al 10, mejorar el cálculo mental y competir con otros jugadores.
+Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el cálculo mental y competir con otros jugadores.
 
 **[🎮 Jugar online](https://yitandos.github.io/Multiplicaciones/)**
 
-## Modalidades de juego
+## Modalidades
 
-- **📖 Consultar tablas:** visualizar las tablas del 0 al 10.
-- **✏️ Práctica:** resolver multiplicaciones sin límite de tiempo, seleccionando las tablas que se desean practicar.
-- **🏆 Competición:** conseguir el mayor número de aciertos antes de que termine el tiempo.
+- **📖 Consultar tablas:** repaso de las tablas del 0 al 10.
+- **✏️ Entrenamiento:** multiplicaciones sin límite de tiempo, puntuación y porcentaje de acierto.
+- **🏆 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
 
 | Desafío | Duración |
 | --- | ---: |
@@ -16,82 +16,109 @@ Juego educativo interactivo para aprender y practicar las tablas de multiplicar 
 | Gran desafío | 3 minutos |
 | Desafío épico | 5 minutos |
 
-La competición comienza con una cuenta atrás de 3 segundos que no consume tiempo de juego. Durante la partida se muestran el tiempo restante, los aciertos y los fallos. Al finalizar se muestra el porcentaje de acierto, el título conseguido, una barra gráfica de niveles y los resultados personales y globales.
+La misión empieza con una cuenta atrás de 3 segundos que no consume tiempo de juego. Durante la misión se muestran el cronómetro y la puntuación; al finalizar aparece el título, la barra de niveles y los resultados personales y globales.
+
+## Puntuación v2
+
+La dificultad y la ocurrencia de cada tabla son independientes. Las tablas del 1 al 10 tienen la misma ocurrencia, y el selector muestra la dificultad de cada una.
+
+| Tabla | Dificultad (sobre 5) | Peso de ocurrencia |
+| ---: | ---: | ---: |
+| 1 | 2 | 1 |
+| 2 | 3 | 1 |
+| 3 | 5 | 1 |
+| 4 | 5 | 1 |
+| 5 | 4 | 1 |
+| 6 | 5 | 1 |
+| 7 | 5 | 1 |
+| 8 | 5 | 1 |
+| 9 | 5 | 1 |
+| 10 | 2 | 1 |
+
+La tabla del 0 solamente se puede consultar; el cero aparece ocasionalmente como segundo factor de una pregunta (peso 0,25 frente a 1 de cada factor del 1 al 10, aproximadamente un 2,44% de las preguntas).
+
+Para una selección S de n tablas:
+
+1. Media ponderada: **μ(S) = Σ(dificultad × ocurrencia) / Σ(ocurrencia)**.
+2. Media máxima μmax(n): la mayor media ponderada posible entre todas las combinaciones de n tablas.
+3. Dificultad relativa: **μ(S) / μmax(n)**.
+4. Bonificación por variedad: **1 + 0,10 × (n − 1)** (0% con una tabla, 10% con dos, 90% con diez).
+5. **Puntos = redondear(aciertos × 5 × dificultad relativa × bonificación)**.
+
+Se redondea únicamente el resultado acumulado, no cada acierto. Los fallos no restan puntos de manera directa; consumen tiempo y desempatan si dos marcas tienen la misma puntuación. El factor de puntos depende del conjunto seleccionado y no de la tabla concreta que haya salido en una pregunta.
+
+Ejemplos con 20 aciertos:
+
+| Tablas | Puntos |
+| --- | ---: |
+| 1 | 40 |
+| 2 | 60 |
+| 8 | 100 |
+| 1 y 8 | 77 |
+| 7 y 8 | 110 |
+| Todas (1–10) | 190 |
+
+El frontend y el backend calculan los puntos de forma independiente. El servidor no acepta puntos enviados directamente por el navegador; recalcula el resultado con las tablas seleccionadas y el número de aciertos.
 
 ## 🏅 Títulos
 
-Aciertos mínimos necesarios según la duración:
+Los títulos **no dependen de la puntuación**: se mantienen vinculados al número de aciertos de cada misión.
 
-| Título | 1 min | 3 min | 5 min |
-| --- | ---: | ---: | ---: |
-| 🌱 Aprendiz | 0 | 0 | 0 |
-| 🛡️ Guardián | 8 | 22 | 34 |
-| 🦸 Héroe | 12 | 32 | 51 |
-| ⚡ Superhéroe | 15 | 41 | 64 |
-| 🌟 Leyenda | 18 | 49 | 76 |
+| Título | Color | 1 min | 3 min | 5 min |
+| --- | --- | ---: | ---: | ---: |
+| 📖 Aprendiz | Gris pizarra | 0 | 0 | 0 |
+| 🛡️ Guardián | Verde petróleo | 8 | 22 | 34 |
+| 🦸 Héroe | Índigo | 12 | 32 | 51 |
+| ⚡ Superhéroe | Magenta | 15 | 41 | 64 |
+| 🌟 Leyenda | Dorado | 18 | 49 | 76 |
 
-Cada título dispone de un mensaje de celebración al finalizar la competición.
+La barra final muestra los nombres e iconos centrados, con la flecha dentro del rango logrado. No muestra los límites numéricos entre títulos.
 
 ## 👤 Jugadores
 
-- Selección de jugadores activos desde una lista centralizada en Google Sheets.
-- Identificación mediante un ID numérico único y permanente, independiente del navegador y del nombre visible.
-- Nombre del jugador y opción de cambiarlo disponibles en la cabecera de todas las pantallas.
-- El último jugador seleccionado se recuerda mediante `localStorage`.
-- No se permite crear jugadores desde el juego. La lista se administra desde Google Sheets.
-
-Cambiar el nombre de un jugador manteniendo su ID conserva sus récords y su identidad en el ranking. No deben reutilizarse los IDs.
+- Selección de jugadores activos de una lista centralizada en Google Sheets, ordenada alfabéticamente.
+- Alta de nuevos jugadores desde la pantalla de selección mediante un nombre o alias de 2 a 30 caracteres.
+- El servidor asigna un ID numérico único y permanente y la fecha y hora de creación.
+- No se permiten nombres duplicados (ignorando mayúsculas/minúsculas y espacios redundantes), incluidos los de jugadores inactivos.
+- La fecha de creación de un jugador existente no se inventa: se deja vacía si no se conocía.
+- El nombre y el botón Cambiar están en la cabecera. El último jugador elegido se recuerda mediante `localStorage`.
+- El administrador puede cambiar el nombre o desactivar al jugador en la hoja `Jugadores`. No debe reutilizar IDs. Al indicar `ACTIVO = FALSE`, el jugador desaparece de la selección y del ranking; se conservan sus récords vigentes y vuelve a competir con ellos al reactivarse.
 
 ## ⭐ Récords personales
 
-Tarjetas visuales independientes para las competiciones de 1, 3 y 5 minutos, con aciertos, fallos, número de tablas y título conseguido.
-
-Se pueden consultar los récords diarios, semanales, mensuales e históricos. Se almacenan en la pestaña `Records` de Google Sheets por ID de jugador y se sincronizan entre dispositivos. Cada jugador conserva hasta 12 marcas, independientemente del Top 20. No se migran los récords locales anteriores.
+Tarjetas por duración (1, 3 y 5 minutos) con puntos, número de tablas y título logrado. Los récords diarios, semanales, mensuales e históricos se almacenan en `Records_v2` por ID de jugador; se sincronizan entre dispositivos. Cada jugador conserva hasta 12 marcas, independientemente de si entra en el Top 20.
 
 ## 🥇 Ranking global
 
-Top 20 independiente por duración y periodo, compartido entre dispositivos.
+Top 20 independiente por duración y periodo.
 
 | Periodo | Formato de ejemplo | Caducidad |
 | --- | --- | --- |
-| Diario | 20 de diciembre del 2026 | Cada día a medianoche |
-| Semanal | Semana 51 | Cada lunes a medianoche |
+| Diario | 21 de diciembre del 2026 | Cada día a medianoche |
+| Semanal | Semana 52 | Cada lunes a medianoche |
 | Mensual | Diciembre | Primer día de cada mes |
 | Histórico | Todos los tiempos | Sin caducidad automática |
 
-Los periodos utilizan la zona horaria `Europe/Madrid`. La numeración semanal sigue ISO 8601.
+Los periodos usan `Europe/Madrid` y la numeración semanal ISO 8601.
 
-### Criterios de clasificación
+### Clasificación
 
-1. Mayor número de tablas seleccionadas.
-2. Mayor número de aciertos.
-3. Menor número de fallos.
-4. Fecha y hora más antigua en caso de empate.
+1. Mayor puntuación.
+2. Menor número de fallos, en caso de empate.
+3. Fecha y hora más antigua, si persiste el empate.
 
-**Cuantas más tablas se seleccionen, mayor prioridad tendrá el resultado en el ranking.** Este criterio tiene prioridad sobre los aciertos y también se aplica a los récords personales.
+El mismo criterio se aplica a los récords personales. Cada jugador puede ocupar una única posición por duración y periodo. Una marca mejor sustituye a la anterior. Todas las misiones finalizadas optan a los cuatro periodos.
 
-Cada jugador puede ocupar una única posición por duración y periodo. Una marca mejor sustituye a la anterior. Todas las competiciones finalizadas optan a los cuatro rankings.
+Se conservan hasta 240 registros activos en `Ranking_v2`, que se reconstruye desde los récords personales de los jugadores activos en cada consulta de ranking o envío de una misión. Los jugadores inactivos no ocupan puestos del Top 20: sus récords siguen guardados en `Records_v2` (con la caducidad habitual de los periodos temporales). Los periodos caducados se eliminan al consultar o enviar resultados, no mediante una tarea programada.
 
-El backend está diseñado para conservar hasta 240 registros activos (3 duraciones × 4 periodos × 20 posiciones). Los registros caducados se eliminan al consultar el ranking o enviar un resultado, no mediante una tarea programada. No se archivan las clasificaciones de periodos anteriores.
+## Preguntas y corrección
 
-## Generación de preguntas y corrección
-
-Las tablas seleccionadas se eligen aleatoriamente mediante `crypto.getRandomValues`, con las siguientes ponderaciones relativas:
-
-| Tabla | Peso |
-| --- | ---: |
-| 0 | 0,25 |
-| 1 y 10 | 0,5 |
-| 2 a 9 | 1 |
-
-El segundo factor se elige uniformemente entre 1 y 10. Las preguntas pueden repetirse.
-
-La solución aparece en verde con un símbolo de acierto o en rojo con un símbolo de error. Se puede responder mediante el botón Comprobar o la tecla Enter.
+Las preguntas se eligen con `crypto.getRandomValues`, usando los pesos de ocurrencia indicados. Las preguntas pueden repetirse. El resultado correcto aparece en la misma línea de la multiplicación, en verde con ✓ o rojo con ✗. Se responde pulsando Comprobar o Enter.
 
 | Modalidad | Avance tras acierto | Avance tras fallo |
 | --- | ---: | ---: |
-| Práctica | 1 s | 3 s |
-| Competición | 150 ms | 650 ms |
+| Entrenamiento | 1 s | 3 s |
+| Misión Especial | 150 ms | 650 ms |
 
 ## Arquitectura
 
@@ -103,11 +130,7 @@ La solución aparece en verde con un símbolo de acierto o en rojo con un símbo
 | API | Google Apps Script |
 | Datos globales | Google Sheets |
 
-El frontend utiliza módulos ES nativos, con HTML, CSS y JavaScript separados. `main.html` es la página del juego; `index.html` redirige a ella para mantener la URL raíz de GitHub Pages. No requiere frameworks, librerías externas ni compilación.
-
-La API utiliza HTTP GET para consultar jugadores y clasificaciones y HTTP POST para registrar resultados.
-
-### Estructura del proyecto
+El frontend usa módulos ES nativos, sin frameworks ni compilación.
 
 ```text
 main.html              Página del juego
@@ -115,79 +138,59 @@ index.html             Entrada de GitHub Pages
 css/                   Estilos y adaptación móvil
 js/app.js              Inicialización
 js/config.js           Configuración común
+js/scoring.js          Dificultad, ocurrencia y cálculo de puntos
 js/dom.js              Acceso al DOM
 js/navigation.js       Navegación
 js/tables.js           Tablas y generación aleatoria
 js/game.js             Motor compartido
-js/practice.js         Configuración de práctica
-js/competition.js      Temporización de competición
-js/titles.js           Títulos y escala gráfica
-js/players.js          Gestión de jugadores
-js/storage.js          Último jugador seleccionado (persistencia local)
+js/practice.js         Configuración de entrenamiento
+js/competition.js      Temporización de misión
+js/titles.js           Títulos, colores, iconos y escala gráfica
+js/players.js          Selección y alta de jugadores
+js/storage.js          Último jugador seleccionado
 js/periods.js          Periodos y fechas
 js/records.js          Récords personales
 js/ranking.js          Ranking global
 js/api.js              Comunicación HTTP
-backend/Codigo.gs      Backend existente
+backend/Codigo.gs      Backend de Apps Script
 ```
 
-## Instalación y despliegue
+## Actualizar desde la versión anterior
 
-### Frontend
+**Importante: el nuevo sistema de puntuación no es compatible con los rankings antiguos.** La actualización conserva las pestañas anteriores `Ranking` y `Records`, pero las nuevas puntuaciones comienzan desde cero en `Ranking_v2` y `Records_v2`. No se elimina ni se migra el histórico anterior. Se mantiene la pestaña `Jugadores` y todos sus IDs.
 
-Para probarlo localmente, ejecuta desde la carpeta del proyecto:
+1. Abre tu Google Sheets existente → Extensiones → Apps Script.
+2. Sustituye el código del backend por `backend/Codigo.gs` completo.
+3. Guarda y ejecuta la función `setup` **una vez**. Autoriza los permisos si se solicitan. Se añade la columna `FECHA_CREACION` a `Jugadores` y se crean las dos pestañas nuevas.
+4. En Implementar → Gestionar implementaciones, edita la implementación web existente, selecciona **Nueva versión** y pulsa Implementar. Mantén su URL actual.
+5. Sube el frontend actualizado a GitHub conservando las carpetas y espera a que termine el despliegue de Pages. La entrada es `index.html`, que redirige a `main.html`.
+6. Recarga el juego en Safari. Comprueba la lista de jugadores, crea un alias de prueba y finaliza una misión para verificar puntos, récord y ranking.
 
-```bash
-python -m http.server 8000
-```
+El backend rechaza resultados de clientes que todavía utilizan el sistema anterior. Si el juego muestra un aviso de API desactualizada, verifica que publicaste la nueva versión de Apps Script y que GitHub Pages terminó el despliegue.
 
-Abre `http://localhost:8000/main.html` (o `/`). Para publicar en GitHub Pages, configura la rama de publicación y sube todos los archivos y carpetas conservando su estructura. No abras el HTML mediante `file://`: los módulos requieren un servidor HTTP.
+### Instalación desde cero
 
-### Backend
+En una hoja nueva, ejecuta `setup` desde Apps Script y publica como aplicación web ejecutada por su propietario, con acceso para los jugadores. Configura la URL de la implementación en `js/config.js`. Los jugadores pueden darse de alta desde el juego, o crearse manualmente en la pestaña `Jugadores`:
 
-1. Crea una hoja de Google Sheets y abre Extensiones → Apps Script.
-2. Copia el contenido de `backend/Codigo.gs` y ejecuta la función `setup`.
-3. Rellena la pestaña `Jugadores` con las columnas `ID`, `NOMBRE` y `ACTIVO`.
-4. Implementa el script como aplicación web, ejecutada como propietario y accesible para los usuarios del juego.
-5. Configura la URL de la implementación en la constante `API` de `js/config.js`.
+| ID | NOMBRE | ACTIVO | FECHA_CREACION |
+| ---: | --- | --- | --- |
+| 1 | Jugador 1 | TRUE | |
+| 2 | Jugador 2 | TRUE | |
 
-Ejemplo de jugadores (nombres ficticios):
-
-| ID | NOMBRE | ACTIVO |
-| ---: | --- | --- |
-| 1 | Jugador 1 | TRUE |
-| 2 | Jugador 2 | TRUE |
-
-Las pestañas `Ranking` y `Records` se crean con `setup`. No es necesario publicar la hoja de cálculo. Para actualizar una implementación existente conservando su URL, edítala y selecciona una nueva versión.
+Para probar localmente ejecuta `python -m http.server 8000` desde la carpeta y abre `http://localhost:8000/`. No uses `file://` con los módulos ES.
 
 ## Privacidad y limitaciones
 
-- La API no utiliza autenticación: cualquier usuario con acceso al juego puede seleccionar un jugador activo. Utiliza alias, especialmente para menores, ya que los nombres activos y los resultados clasificados son accesibles a través de la API.
-- La validación del servidor no garantiza protección completa frente a puntuaciones manipuladas.
-- Se necesita conexión a Internet para cargar inicialmente los jugadores y consultar o publicar resultados globales.
-- Si falla el envío de un resultado, no se puede confirmar su almacenamiento en Records ni Ranking. No hay cola local de reintentos.
-- Los perfiles antiguos basados en UUID no se migran automáticamente al sistema de IDs numéricos.
+- La API no utiliza autenticación. Cualquier persona con acceso puede seleccionar jugadores activos, consultar sus marcas y crear nuevos alias. Usa alias, especialmente para menores; evita nombres completos y otros datos personales.
+- No hay protección completa frente a suplantación, altas masivas o aciertos manipulados desde un cliente modificado. La validación y el cálculo de puntos en servidor no sustituyen a la autenticación.
+- Los nombres, las fechas de alta de jugadores activos y los resultados clasificados son accesibles a través de la API.
+- Se necesita conexión a Internet para cargar jugadores y guardar resultados. No existe cola local de reintentos.
+- El almacenamiento local conserva exclusivamente el último ID de jugador seleccionado; los récords están en Google Sheets.
 
 ## Licencia
 
-Consulta el archivo `LICENSE` del repositorio, si existe. En ausencia de una licencia explícita, no se conceden permisos generales de reutilización o redistribución del código.
+Consulta el archivo `LICENSE` del repositorio, si existe.
 
-### Ajustes de interfaz
+### Versión de recursos
 
-Cabecera con Cambiar y fila Reiniciar / Tablas / Menú durante las partidas. Práctica y competición utilizan controles y estadísticas de mayor tamaño. El ranking reserva espacio para tres cifras en aciertos y fallos, con desplazamiento horizontal si es necesario.
-
-La lista de jugadores se ordena alfabéticamente (español). Cambiar y Menú comparten dimensiones; Menú está disponible en todas las pantallas salvo la selección de jugadores, que no incluye Volver.
-
-
-### Recursos versionados
-Versión de recursos: `20261221.2`. Al publicar cambios, actualizar el parámetro `v` en main.html y en todas las importaciones internas JS. Se conserva el backend y los datos.
-
-### Actualización de interfaz 20261221.4
-Entrenamiento y Misión Especial; resultado con iconos de rango, Héroe azul, flecha dentro del rango, avisos por periodo y botones uniformes. Sin cambios en el backend.
-
-### Actualización 20261221.4
-
-Botones Repetir Misión Especial y Configurar Misión Especial, fondo violeta para Superhéroe y posiciones sin punto (1º, 2º, etc.).
-
-### Actualización 20261221.5
-Resultados: separar periodos nuevos y existentes de récords y ranking. Cronómetro más compacto y evitar reenfocar la respuesta cuando ya tiene el foco. Sin cambios de backend.
+`20261221.6`. El parámetro `v` de main.html y las importaciones internas JS debe actualizarse conjuntamente cuando se publiquen cambios.

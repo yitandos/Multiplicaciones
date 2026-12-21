@@ -102,3 +102,22 @@
     .playing #gameTitle { margin:4px 0; }
     .playing #question { margin:8px 0; }
 }
+
+/* Puntuación, dificultad y altas de jugadores. */
+#choices label { gap:3px; padding:7px 3px; min-width:0; }
+#choices .table-difficulty { font-size:clamp(9px,2.7vw,12px); font-weight:600; color:#475569; white-space:nowrap; }
+#choices .selection-actions { grid-column:span 2; grid-template-rows:1fr 1fr; }
+.mission-hint { font-size:13px; text-align:left; color:#475569; background:#f1f5f9; padding:8px 10px; border-radius:10px; }
+.mission-hint p { margin:3px 0; line-height:1.35; }
+#liveScore { color:#15803d; font-variant-numeric:tabular-nums; }
+#players #playerCreatedAt { margin:6px 0; }
+#players #playerError { font-size:14px; line-height:1.4; overflow-wrap:anywhere; }
+#createPlayerForm { margin-top:12px; padding:12px; border:1px solid #bfdbfe; border-radius:12px; text-align:left; }
+#createPlayerForm label { display:block; font-size:14px; font-weight:700; margin-bottom:6px; }
+#createPlayerForm button, #players #newPlayer, #players #retryPlayers { font-size:16px; min-height:42px; padding:10px; }
+.record-title { display:block; padding:5px 2px; border-radius:7px; font-size:clamp(9px,2.8vw,12px); line-height:1.4; }
+.recordscore { font-size:clamp(24px,6.6vw,36px); font-variant-numeric:tabular-nums; }
+.ranktable { min-width:330px; }
+.ranktable th:nth-child(4),.ranktable td:nth-child(4) { min-width:58px; font-weight:800; }
+.ranktable td:nth-child(4) { color:#15803d; }
+#finalGraph .rankbar i { font-size:clamp(6px,1.65vw,9px); }

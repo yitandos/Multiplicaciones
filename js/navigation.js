@@ -1,7 +1,7 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261221.5';
-import { player } from './players.js?v=20261221.5';
-import { stop } from './game.js?v=20261221.5';
+import { $ } from './dom.js?v=20261221.6';
+import { player } from './players.js?v=20261221.6';
+import { stop } from './game.js?v=20261221.6';
 export function show(id) {
     for (const s of document.querySelectorAll('main>section'))
         s.hidden = s.id !== id;

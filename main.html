@@ -6,8 +6,8 @@
   <title>
    Multiplicaciones
   </title>
-  <link rel="stylesheet" href="./css/styles.css?v=20261221.5"/>
-  <link rel="stylesheet" href="./css/responsive.css?v=20261221.5"/>
+  <link rel="stylesheet" href="./css/styles.css?v=20261221.6"/>
+  <link rel="stylesheet" href="./css/responsive.css?v=20261221.6"/>
  </head>
  <body>
   <main>
@@ -63,8 +63,15 @@
     <button id="choosePlayer">
      Elegir jugador
     </button>
-    <p id="playerError" role="status">
-    </p>
+    <p id="playerCreatedAt" class="hint" hidden></p>
+    <p id="playerError" role="status"></p>
+    <button class="secondary" id="newPlayer">Crear jugador</button>
+    <form id="createPlayerForm" hidden>
+     <label for="playerName">Nombre o alias</label>
+     <input id="playerName" type="text" maxlength="30" minlength="2" autocomplete="off" placeholder="Tu nombre" required/>
+     <button id="savePlayer" type="submit">Crear y jugar</button>
+     <button id="cancelPlayer" class="secondary" type="button">Cancelar</button>
+    </form>
     <button class="secondary" id="retryPlayers">
      Actualizar
     </button>
@@ -150,9 +157,10 @@
    <section hidden="" id="setup">
     <h2 id="setupTitle">
     </h2>
-    <p class="hint" id="rankingHint" hidden>
-     Más tablas, mayor prioridad en el ranking. Aciertos contrarreloj.
-    </p>
+    <div id="rankingHint" class="mission-hint" hidden>
+     <p><strong>Título:</strong> consigue aciertos contrarreloj.</p>
+     <p><strong>Ranking:</strong> suma puntos según la dificultad y un 10% por cada tabla adicional.</p>
+    </div>
     <p>
      Selecciona las tablas
     </p>
@@ -199,16 +207,8 @@
     </div>
     <div class="stats">
      <div>
-      Aciertos
-      <strong id="good">
-       0
-      </strong>
-     </div>
-     <div>
-      Errores
-      <strong id="bad">
-       0
-      </strong>
+      Puntuación
+      <strong id="liveScore">0</strong>
      </div>
      <div id="rateBox">
       Éxito
@@ -238,9 +238,7 @@
     </div>
     <div id="finalScore">
     </div>
-    <strong>
-     Aciertos
-    </strong>
+    <strong>Puntos</strong>
     <h2 id="finalMedal">
     </h2>
     <div aria-label="Posición en la escala de rangos" id="finalGraph">
@@ -277,7 +275,7 @@
     if (!document.getElementById('startupStatus').hidden) window.gameStartupError(String(event.reason));
   });
  </script>
- <script type="module" src="./js/app.js?v=20261221.5" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
+ <script type="module" src="./js/app.js?v=20261221.6" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
  <noscript>Activa JavaScript para jugar.</noscript>
  </body>
 </html>
