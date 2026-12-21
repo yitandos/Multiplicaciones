@@ -349,6 +349,11 @@ button:disabled,button[aria-disabled=true] {
     align-items:center;
     justify-content:space-between;
     gap:8px}
+.playerline { margin-bottom:12px; }
+.playerline strong { min-width:0; overflow-wrap:anywhere; }
+.playing .playerline { margin-bottom:4px; font-size:13px; }
+.playing .playerline button { padding:4px 8px; font-size:12px; }
+#countdownNumber { font-size:76px; font-weight:800; color:#7c3aed; margin:20px 0; }
 .playerline button {
     width:auto;
     margin:0;
@@ -420,14 +425,15 @@ button:disabled,button[aria-disabled=true] {
    <h1>
     ¡Practica las tablas!
    </h1>
-   <section id="menu">
-    <div class="playerline">
+    <div class="playerline" id="playerHeader">
      <strong id="currentPlayer">
+      👤 Sin jugador seleccionado
      </strong>
      <button class="secondary" id="switchPlayer">
       Cambiar jugador
      </button>
     </div>
+   <section id="menu">
     <p>
      Elige una modalidad
     </p>
@@ -462,7 +468,7 @@ button:disabled,button[aria-disabled=true] {
     <p id="playerError" role="status">
     </p>
     <button class="secondary" id="retryPlayers">
-     Reintentar
+     Actualizar
     </button>
     <button class="secondary" id="cancelPlayer">
      Volver
@@ -553,6 +559,9 @@ button:disabled,button[aria-disabled=true] {
    <section hidden="" id="setup">
     <h2 id="setupTitle">
     </h2>
+    <p class="hint" id="rankingHint" hidden>
+     🏆 Cuantas más tablas selecciones, mayor prioridad tendrás en el ranking.
+    </p>
     <p>
      Selecciona las tablas
     </p>
@@ -582,9 +591,6 @@ button:disabled,button[aria-disabled=true] {
        🔥 Desafío épico (5 min)
       </label>
      </div>
-     <p class="hint">
-      El tiempo sigue corriendo mientras se muestra la solución.
-     </p>
     </div>
     <button id="start">
      Empezar
@@ -592,6 +598,12 @@ button:disabled,button[aria-disabled=true] {
     <button class="secondary" data-home="">
      Menú principal
     </button>
+   </section>
+   <section hidden id="countdown">
+    <h2>🏆 ¡Prepárate!</h2>
+    <p>La competición empieza en…</p>
+    <div id="countdownNumber" role="status" aria-live="polite">3</div>
+    <button class="secondary" data-home>Cancelar</button>
    </section>
    <section hidden="" id="game">
     <h2 id="gameTitle">
@@ -679,11 +691,11 @@ button:disabled,button[aria-disabled=true] {
   </main>
   <script>
    const $=id=>document.getElementById(id);
-let mode='practice',a,b,g=0,e=0,feedbackTimer,clockTimer,deadline=0,seconds=60,locked=false,active=false,selected=[],lastAnswer='';
+let mode='practice',a,b,g=0,e=0,feedbackTimer,clockTimer,countdownTimer,deadline=0,seconds=60,locked=false,active=false,selected=[],lastAnswer='';
 const weight=n=>n===0?.25:n===1||n===10?.5:1;
 function show(id){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;
 document.body.classList.toggle('playing',id==='game')}
-function stop(){active=false;locked=true;clearTimeout(feedbackTimer);clearInterval(clockTimer)}
+function stop(){active=false;locked=true;clearTimeout(feedbackTimer);clearInterval(clockTimer);clearInterval(countdownTimer)}
 function home(){stop();
 show('menu')}document.querySelectorAll('[data-home]').forEach(x=>x.onclick=home);
 for(let n=0;n<=10;n++){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=n;input.checked=false;label.append(input,document.createTextNode(n));
@@ -702,6 +714,7 @@ $('none').onclick=()=>{boxes().forEach(x=>x.checked=false);update()};
 function setup(m){stop();mode=m;
 $('setupTitle').textContent=m==='competition'?'🏆 Competición':'✏️ Práctica';
 $('duration').hidden=m!=='competition';
+$('rankingHint').hidden=m!=='competition';
 show('setup');update()}
 $('practice').onclick=()=>{boxes().forEach(x=>x.checked=false);setup('practice')};
 $('compete').onclick=()=>{boxes().forEach(x=>x.checked=false);setup('competition')};
@@ -747,7 +760,25 @@ $('question').innerHTML=`<span>${a} × ${b} =</span><span>?</span>`;
 $('answer').value='';
 $('check').removeAttribute('aria-disabled');locked=false;
 $('answer').focus({preventScroll:true})}
-function start(){stop();if(!selected.length)return;g=e=0;active=true;locked=false;
+// Cuenta atrás previa: no consume tiempo de competición.
+function start() {
+    stop();
+    if (!selected.length) return;
+    if (mode !== 'competition') { beginGame(); return; }
+    show('countdown');
+    const readyAt = Date.now() + 3000;
+    $('countdownNumber').textContent = '3';
+    countdownTimer = setInterval(() => {
+        const remaining = Math.ceil((readyAt - Date.now()) / 1000);
+        if (remaining <= 0) {
+            clearInterval(countdownTimer);
+            beginGame();
+        } else {
+            $('countdownNumber').textContent = String(remaining);
+        }
+    }, 50);
+}
+function beginGame(){stop();if(!selected.length)return;g=e=0;active=true;locked=false;
 show('game');
 $('gameTitle').textContent=mode==='competition'?'🏆 Competición':'✏️ Práctica';
 $('clock').hidden=mode!=='competition';
@@ -793,6 +824,7 @@ async function openPlayers(auto = false) {
         const out = await response.json();
         if (!out.ok) throw Error(out.error);
         players = out.players;
+        $('currentPlayer').textContent = player() ? '👤 ' + player().name : '👤 Sin jugador seleccionado';
         const list = $('savedPlayers');
         list.replaceChildren();
         for (const p of players) {
@@ -807,11 +839,15 @@ async function openPlayers(auto = false) {
         $('playerError').textContent = players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos.';
         if (auto && player()) selectPlayer(player());
     } catch (error) {
-        $('playerError').textContent = 'No se pudo cargar la lista. Pulsa Reintentar.';
+        $('playerError').textContent = 'No se pudo cargar la lista. Pulsa Actualizar.';
         console.error(error);
     }
 }
-$('switchPlayer').onclick = () => openPlayers();
+$('switchPlayer').onclick = () => {
+    if ((active || !$('countdown').hidden) && !confirm('¿Cambiar de jugador? Se perderá la partida actual.')) return;
+    stop();
+    openPlayers();
+};
 $('cancelPlayer').onclick = home;
 $('choosePlayer').onclick = () => { const p = players.find(p => String(p.id) === $('savedPlayers').value); if(p) selectPlayer(p); };
 $('retryPlayers').onclick = () => openPlayers();
