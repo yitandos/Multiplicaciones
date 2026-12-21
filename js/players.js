@@ -1,9 +1,9 @@
 // players — Multiplicaciones
-import { $ } from './dom.js?v=20261221.2';
-import { state, persist, storageOK } from './storage.js?v=20261221.2';
-import { show } from './navigation.js?v=20261221.2';
-import { active, stop } from './game.js?v=20261221.2';
-import { fetchPlayers } from './api.js?v=20261221.2';
+import { $ } from './dom.js?v=20261221.4';
+import { state, persist, storageOK } from './storage.js?v=20261221.4';
+import { show } from './navigation.js?v=20261221.4';
+import { active, stop } from './game.js?v=20261221.4';
+import { fetchPlayers } from './api.js?v=20261221.4';
 let players = [];
 export const player = () => players.find(p => String(p.id) === String(state.current));
 function selectPlayer(p) {

@@ -181,3 +181,10 @@ La lista de jugadores se ordena alfabéticamente (español). Cambiar y Menú com
 
 ### Recursos versionados
 Versión de recursos: `20261221.2`. Al publicar cambios, actualizar el parámetro `v` en main.html y en todas las importaciones internas JS. Se conserva el backend y los datos.
+
+### Actualización de interfaz 20261221.4
+Entrenamiento y Misión Especial; resultado con iconos de rango, Héroe azul, flecha dentro del rango, avisos por periodo y botones uniformes. Sin cambios en el backend.
+
+### Actualización 20261221.4
+
+Botones Repetir Misión Especial y Configurar Misión Especial, fondo violeta para Superhéroe y posiciones sin punto (1º, 2º, etc.).

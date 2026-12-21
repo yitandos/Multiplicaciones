@@ -6,8 +6,8 @@
   <title>
    Multiplicaciones
   </title>
-  <link rel="stylesheet" href="./css/styles.css?v=20261221.2"/>
-  <link rel="stylesheet" href="./css/responsive.css?v=20261221.2"/>
+  <link rel="stylesheet" href="./css/styles.css?v=20261221.4"/>
+  <link rel="stylesheet" href="./css/responsive.css?v=20261221.4"/>
  </head>
  <body>
   <main>
@@ -39,10 +39,10 @@
      📖 Consultar tablas
     </button>
     <button id="practice">
-     ✏️ Práctica
+     ✏️ Entrenamiento
     </button>
     <button class="competition" id="compete">
-     🏆 Competición
+     🏆 Misión Especial
     </button>
     <button id="rankingButton">
      🥇 Ranking
@@ -164,7 +164,7 @@
     </div>
     <div hidden="" id="duration">
      <h2>
-      Tiempo de competición
+      Duración de la misión
      </h2>
      <div class="times">
       <label>
@@ -187,7 +187,7 @@
    </section>
    <section hidden id="countdown">
     <h2>🏆 ¡Prepárate!</h2>
-    <p>La competición empieza en…</p>
+    <p>La misión empieza en…</p>
     <div id="countdownNumber" role="status" aria-live="polite">3</div>
     <button class="secondary" data-home>Cancelar</button>
    </section>
@@ -249,18 +249,18 @@
     </p>
     <p class="hint" id="resultTables">
     </p>
-    <p id="personalResult">
+    <p class="result-notice" id="personalResult">
     </p>
-    <p id="globalResult" role="status">
+    <p class="result-notice" id="globalResult" role="status">
     </p>
     <button class="secondary" id="resultRank">
      Ver ranking
     </button>
     <button id="again">
-     Volver a competir
+     Repetir Misión Especial
     </button>
     <button class="secondary" id="options">
-     Cambiar configuración
+     Configurar Misión Especial
     </button>
    </section>
   </main>
@@ -277,7 +277,7 @@
     if (!document.getElementById('startupStatus').hidden) window.gameStartupError(String(event.reason));
   });
  </script>
- <script type="module" src="./js/app.js?v=20261221.2" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
+ <script type="module" src="./js/app.js?v=20261221.4" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
  <noscript>Activa JavaScript para jugar.</noscript>
  </body>
 </html>

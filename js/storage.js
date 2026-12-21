@@ -1,5 +1,5 @@
 // storage — Multiplicaciones
-import { KEY } from './config.js?v=20261221.2';
+import { KEY } from './config.js?v=20261221.4';
 export let storageOK = true;
 export let state = { current: null };
 try {

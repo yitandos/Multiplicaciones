@@ -1,11 +1,11 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261221.2';
-import { show } from './navigation.js?v=20261221.2';
-import { player } from './players.js?v=20261221.2';
-import { seconds } from './game.js?v=20261221.2';
-import { periods, TIMEZONE } from './config.js?v=20261221.2';
-import { periodLabel } from './periods.js?v=20261221.2';
-import { fetchRanking, submitResult } from './api.js?v=20261221.2';
+import { $ } from './dom.js?v=20261221.4';
+import { show } from './navigation.js?v=20261221.4';
+import { player } from './players.js?v=20261221.4';
+import { seconds } from './game.js?v=20261221.4';
+import { periods, TIMEZONE } from './config.js?v=20261221.4';
+import { periodLabel } from './periods.js?v=20261221.4';
+import { fetchRanking, submitResult } from './api.js?v=20261221.4';
 let resultToken = 0;
 export async function publishResult(result) {
     const token = ++resultToken, p = player();
@@ -21,11 +21,9 @@ export async function publishResult(result) {
         if (token !== resultToken)
             return;
         const improved = Object.entries(periods).filter(([id]) => out.personal?.[id]).map(([,label]) => label);
-        $('personalResult').textContent = !out.personal ? 'Backend pendiente de actualizar.' : improved.length ? '⭐ Nuevo récord personal: ' + improved.join(', ') : '';
-        $('globalResult').textContent = Object.entries(periods).map(([id, label]) => {
-            const r = out.results[id];
-            return label + ': ' + (r.classified ? (r.updated ? '🏆 ' : '') + r.position + '.º' + (r.updated ? ' (nuevo registro)' : ' (mejor marca)') : 'Fuera del Top 20');
-        }).join('\n');
+        $('personalResult').textContent = !out.personal ? 'Backend pendiente de actualizar.' : improved.length ? '⭐ Nuevo récord personal:\n' + improved.join(' · ') : '';
+        const newRanks = Object.entries(periods).filter(([id]) => out.results?.[id]?.updated).map(([id, label]) => `${label}: ${out.results[id].position}º`);
+        $('globalResult').textContent = newRanks.length ? '🏆 Nuevo puesto en Ranking:\n' + newRanks.join(' · ') : '';
     }
     catch (err) {
         if (token === resultToken) {

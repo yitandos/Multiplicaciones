@@ -1,5 +1,5 @@
 // api — Multiplicaciones
-import { API } from './config.js?v=20261221.2';
+import { API } from './config.js?v=20261221.4';
 export async function fetchPlayers() {
     const response = await fetch(API + '?action=players&_=' + Date.now(), { cache: 'no-store', redirect: 'follow', credentials: 'omit' });
     if (!response.ok) throw Error('HTTP ' + response.status);

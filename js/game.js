@@ -1,17 +1,17 @@
 // game — Multiplicaciones
-import { $ } from './dom.js?v=20261221.2';
-import { show } from './navigation.js?v=20261221.2';
-import { boxes, update, randomQuestion } from './tables.js?v=20261221.2';
-import { goals, medal, finalGraph, celebration } from './titles.js?v=20261221.2';
-import { publishResult } from './ranking.js?v=20261221.2';
-import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261221.2';
-import { feedback as practiceFeedback } from './practice.js?v=20261221.2';
+import { $ } from './dom.js?v=20261221.4';
+import { show } from './navigation.js?v=20261221.4';
+import { boxes, update, randomQuestion } from './tables.js?v=20261221.4';
+import { goals, medal, finalGraph, celebration } from './titles.js?v=20261221.4';
+import { publishResult } from './ranking.js?v=20261221.4';
+import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261221.4';
+import { feedback as practiceFeedback } from './practice.js?v=20261221.4';
 let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = 60, locked = false, active = false, selected = [], lastAnswer = '';
 export function stop() { active = false; locked = true; clearTimeout(feedbackTimer); clearInterval(clockTimer); clearInterval(countdownTimer); }
 function setup(m) {
     stop();
     mode = m;
-    $('setupTitle').textContent = m === 'competition' ? '🏆 Competición' : '✏️ Práctica';
+    $('setupTitle').textContent = m === 'competition' ? '🏆 Misión Especial' : '✏️ Entrenamiento';
     $('duration').hidden = m !== 'competition';
     $('rankingHint').hidden = m !== 'competition';
     show('setup');
@@ -81,7 +81,7 @@ function beginGame() {
     active = true;
     locked = false;
     show('game');
-    $('gameTitle').textContent = mode === 'competition' ? '🏆 Competición' : '✏️ Práctica';
+    $('gameTitle').textContent = mode === 'competition' ? '🏆 Misión Especial' : '✏️ Entrenamiento';
     $('clock').hidden = mode !== 'competition';
     $('medals').hidden = true;
     document.querySelector('#game .stats').hidden = false;

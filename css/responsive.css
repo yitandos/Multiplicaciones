@@ -76,3 +76,13 @@
 @media (max-width:480px) {
     .ranking-view .playerline, .ranking-view .navigation { max-width:calc(100% - 16px); }
 }
+
+/* Resultado de misión y cabecera */
+#currentPlayer { text-align:left; }
+#finalGraph .rankbar { height:48px; }
+#finalGraph .rankbar i { flex-direction:column; gap:3px; font-size:clamp(6px,1.7vw,10px); }
+#finalGraph .rank-icon { font-size:18px; line-height:22px; }
+#finalGraph .rankarrow { font-size:18px; }
+#result .result-notice { white-space:pre-line; line-height:1.55; font-size:15px; font-weight:700; }
+#result .result-notice:empty { display:none; }
+#result > button { font-size:16px; min-height:48px; padding:10px 8px; line-height:22px; margin-top:8px; }
