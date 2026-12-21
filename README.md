@@ -1,45 +1,148 @@
 # 🧮 Multiplicaciones
 
-Juego educativo interactivo para aprender, practicar y mejorar la agilidad mental con las tablas de multiplicar del 0 al 10.
+Juego educativo interactivo para aprender y practicar las tablas de multiplicar del 0 al 10, mejorar el cálculo mental y competir con otros jugadores.
 
-## 🎮 Jugar online
-
-**[Acceder al juego](https://yitandos.github.io/Multiplicaciones/)**
+**[🎮 Jugar online](https://yitandos.github.io/Multiplicaciones/)**
 
 ## Modalidades de juego
 
-- **📖 Consultar tablas:** visualizar las tablas de multiplicar del 0 al 10.
-- **✏️ Práctica:** resolver multiplicaciones sin límite de tiempo, seleccionando las tablas que se desean practicar y recibiendo información inmediata sobre cada respuesta.
-- **🏆 Competición:** conseguir el mayor número de aciertos antes de que termine la cuenta atrás.
+- **📖 Consultar tablas:** visualizar las tablas del 0 al 10.
+- **✏️ Práctica:** resolver multiplicaciones sin límite de tiempo, seleccionando las tablas que se desean practicar.
+- **🏆 Competición:** conseguir el mayor número de aciertos antes de que termine el tiempo.
 
-### Competición
-
-| Modalidad | Duración |
+| Desafío | Duración |
 | --- | ---: |
-| 🚀 Misión rápida | 1 minuto |
-| ⚔️ Gran desafío | 3 minutos |
-| 🔥 Desafío épico | 5 minutos |
+| Misión rápida | 1 minuto |
+| Gran desafío | 3 minutos |
+| Desafío épico | 5 minutos |
 
-Durante la partida se muestran el tiempo restante, los aciertos y los errores. Al finalizar, se muestra el porcentaje de aciertos, el rango conseguido y una barra gráfica de resultados.
+La competición comienza con una cuenta atrás de 3 segundos que no consume tiempo de juego. Durante la partida se muestran el tiempo restante, los aciertos y los fallos. Al finalizar se muestra el porcentaje de acierto, el título conseguido, una barra gráfica de niveles y los resultados personales y globales.
 
-Los rangos disponibles son: 🌱 Aprendiz, 🛡️ Guardián, 🦸 Héroe, ⚡ Superhéroe y 🌟 Leyenda.
+## 🏅 Títulos
 
-## Características
+Aciertos mínimos necesarios según la duración:
 
-- Selección personalizada de las tablas del 0 al 10.
-- Preguntas aleatorias con ponderación: tabla del 0 (0,25), tablas del 1 y del 10 (0,5) y resto de tablas (1).
-- Corrección inmediata y avance automático a la siguiente pregunta.
-- Respuestas mediante el botón Comprobar o la tecla Enter.
-- Interfaz adaptable a ordenadores, móviles y tabletas.
-- Sin registro, instalación ni dependencias externas.
+| Título | 1 min | 3 min | 5 min |
+| --- | ---: | ---: | ---: |
+| 🌱 Aprendiz | 0 | 0 | 0 |
+| 🛡️ Guardián | 8 | 22 | 34 |
+| 🦸 Héroe | 12 | 32 | 51 |
+| ⚡ Superhéroe | 15 | 41 | 64 |
+| 🌟 Leyenda | 18 | 49 | 76 |
 
-## Tecnología
+Cada título dispone de un mensaje de celebración al finalizar la competición.
 
-Desarrollado con HTML5, CSS y JavaScript, sin frameworks ni servidor de aplicaciones. Publicado mediante GitHub Pages.
+## 👤 Jugadores
 
-## Ejecución local
+- Selección de jugadores activos desde una lista centralizada en Google Sheets.
+- Identificación mediante un ID numérico único y permanente, independiente del navegador y del nombre visible.
+- Nombre del jugador y opción de cambiarlo disponibles en la cabecera de todas las pantallas.
+- El último jugador seleccionado se recuerda mediante `localStorage`.
+- No se permite crear jugadores desde el juego. La lista se administra desde Google Sheets.
 
-Descarga el archivo HTML del juego y ábrelo en un navegador moderno. También puedes utilizar un servidor web local.
+Cambiar el nombre de un jugador manteniendo su ID conserva sus récords y su identidad en el ranking. No deben reutilizarse los IDs.
+
+## ⭐ Récords personales
+
+Tarjetas visuales independientes para las competiciones de 1, 3 y 5 minutos, con aciertos, fallos, número de tablas y título conseguido.
+
+Se pueden consultar los récords diarios, semanales, mensuales e históricos. Se almacenan localmente por ID de jugador y no se sincronizan entre dispositivos. Borrar los datos del sitio o utilizar determinados modos de navegación privada puede provocar su pérdida.
+
+## 🥇 Ranking global
+
+Top 20 independiente por duración y periodo, compartido entre dispositivos.
+
+| Periodo | Formato de ejemplo | Caducidad |
+| --- | --- | --- |
+| Diario | 20 de diciembre del 2026 | Cada día a medianoche |
+| Semanal | Semana 51 | Cada lunes a medianoche |
+| Mensual | Diciembre | Primer día de cada mes |
+| Histórico | Todos los tiempos | Sin caducidad automática |
+
+Los periodos utilizan la zona horaria `Europe/Madrid`. La numeración semanal sigue ISO 8601.
+
+### Criterios de clasificación
+
+1. Mayor número de tablas seleccionadas.
+2. Mayor número de aciertos.
+3. Menor número de fallos.
+4. Fecha y hora más antigua en caso de empate.
+
+**Cuantas más tablas se seleccionen, mayor prioridad tendrá el resultado en el ranking.** Este criterio tiene prioridad sobre los aciertos y también se aplica a los récords personales.
+
+Cada jugador puede ocupar una única posición por duración y periodo. Una marca mejor sustituye a la anterior. Todas las competiciones finalizadas optan a los cuatro rankings.
+
+El backend está diseñado para conservar hasta 240 registros activos (3 duraciones × 4 periodos × 20 posiciones). Los registros caducados se eliminan al consultar el ranking o enviar un resultado, no mediante una tarea programada. No se archivan las clasificaciones de periodos anteriores.
+
+## Generación de preguntas y corrección
+
+Las tablas seleccionadas se eligen aleatoriamente mediante `crypto.getRandomValues`, con las siguientes ponderaciones relativas:
+
+| Tabla | Peso |
+| --- | ---: |
+| 0 | 0,25 |
+| 1 y 10 | 0,5 |
+| 2 a 9 | 1 |
+
+El segundo factor se elige uniformemente entre 1 y 10. Las preguntas pueden repetirse.
+
+La solución aparece en verde con un símbolo de acierto o en rojo con un símbolo de error. Se puede responder mediante el botón Comprobar o la tecla Enter.
+
+| Modalidad | Avance tras acierto | Avance tras fallo |
+| --- | ---: | ---: |
+| Práctica | 1 s | 3 s |
+| Competición | 150 ms | 650 ms |
+
+## Arquitectura
+
+| Componente | Tecnología |
+| --- | --- |
+| Interfaz y lógica | HTML5, CSS3 y JavaScript Vanilla |
+| Alojamiento | GitHub Pages |
+| Datos locales | Web Storage API (`localStorage`) |
+| API | Google Apps Script |
+| Datos globales | Google Sheets |
+
+El frontend se encuentra en un único archivo HTML (`multi.html`, o `index.html` si se publica como página de entrada). No requiere frameworks, librerías externas ni compilación.
+
+La API utiliza HTTP GET para consultar jugadores y clasificaciones y HTTP POST para registrar resultados.
+
+## Instalación y despliegue
+
+### Frontend
+
+Para probarlo localmente, ejecuta desde la carpeta del proyecto:
+
+```bash
+python -m http.server 8000
+```
+
+Abre `http://localhost:8000/multi.html` (o `/` si el archivo se llama `index.html`). Para publicar en GitHub Pages, configura la rama de publicación y utiliza `index.html` como página de entrada.
+
+### Backend
+
+1. Crea una hoja de Google Sheets y abre Extensiones → Apps Script.
+2. Copia el contenido de `Codigo.gs` y ejecuta la función `setup`.
+3. Rellena la pestaña `Jugadores` con las columnas `ID`, `NOMBRE` y `ACTIVO`.
+4. Implementa el script como aplicación web, ejecutada como propietario y accesible para los usuarios del juego.
+5. Configura la URL de la implementación en la constante `API` del HTML.
+
+Ejemplo de jugadores (nombres ficticios):
+
+| ID | NOMBRE | ACTIVO |
+| ---: | --- | --- |
+| 1 | Jugador 1 | TRUE |
+| 2 | Jugador 2 | TRUE |
+
+La pestaña `Ranking` se crea con `setup`. No es necesario publicar la hoja de cálculo. Para actualizar una implementación existente conservando su URL, edítala y selecciona una nueva versión.
+
+## Privacidad y limitaciones
+
+- La API no utiliza autenticación: cualquier usuario con acceso al juego puede seleccionar un jugador activo. Utiliza alias, especialmente para menores, ya que los nombres activos y los resultados clasificados son accesibles a través de la API.
+- La validación del servidor no garantiza protección completa frente a puntuaciones manipuladas.
+- Se necesita conexión a Internet para cargar inicialmente los jugadores y consultar o publicar resultados globales.
+- Si falla el envío de un resultado, el récord personal puede conservarse localmente, pero no se garantiza su publicación posterior.
+- Los perfiles antiguos basados en UUID no se migran automáticamente al sistema de IDs numéricos.
 
 ## Licencia
 
