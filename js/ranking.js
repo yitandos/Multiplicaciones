@@ -1,11 +1,11 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261221.4';
-import { show } from './navigation.js?v=20261221.4';
-import { player } from './players.js?v=20261221.4';
-import { seconds } from './game.js?v=20261221.4';
-import { periods, TIMEZONE } from './config.js?v=20261221.4';
-import { periodLabel } from './periods.js?v=20261221.4';
-import { fetchRanking, submitResult } from './api.js?v=20261221.4';
+import { $ } from './dom.js?v=20261221.5';
+import { show } from './navigation.js?v=20261221.5';
+import { player } from './players.js?v=20261221.5';
+import { seconds } from './game.js?v=20261221.5';
+import { periods, TIMEZONE } from './config.js?v=20261221.5';
+import { periodLabel } from './periods.js?v=20261221.5';
+import { fetchRanking, submitResult } from './api.js?v=20261221.5';
 let resultToken = 0;
 export async function publishResult(result) {
     const token = ++resultToken, p = player();
@@ -20,10 +20,21 @@ export async function publishResult(result) {
             throw Error(out.error || 'Error de API');
         if (token !== resultToken)
             return;
-        const improved = Object.entries(periods).filter(([id]) => out.personal?.[id]).map(([,label]) => label);
-        $('personalResult').textContent = !out.personal ? 'Backend pendiente de actualizar.' : improved.length ? '⭐ Nuevo récord personal:\n' + improved.join(' · ') : '';
-        const newRanks = Object.entries(periods).filter(([id]) => out.results?.[id]?.updated).map(([id, label]) => `${label}: ${out.results[id].position}º`);
-        $('globalResult').textContent = newRanks.length ? '🏆 Nuevo puesto en Ranking:\n' + newRanks.join(' · ') : '';
+        const entries = Object.entries(periods);
+        const improved = entries.filter(([id]) => out.personal?.[id] === true).map(([,label]) => label);
+        const existing = entries.filter(([id]) => out.personal?.[id] === false).map(([,label]) => label);
+        $('personalResult').textContent = !out.personal ? 'Backend pendiente de actualizar.' : [
+            improved.length ? '⭐ Nuevo récord personal:\n' + improved.join(' · ') : '',
+            existing.length ? '⭐ Récord personal:\n' + existing.join(' · ') : ''
+        ].filter(Boolean).join('\n\n');
+        const ranks = entries.filter(([id]) => out.results?.[id]?.classified && out.results[id].position > 0);
+        const format = ([id,label]) => `${label}: ${out.results[id].position}º`;
+        const newRanks = ranks.filter(([id]) => out.results[id].updated).map(format);
+        const oldRanks = ranks.filter(([id]) => !out.results[id].updated).map(format);
+        $('globalResult').textContent = [
+            newRanks.length ? '🏆 Nuevo puesto en Ranking:\n' + newRanks.join(' · ') : '',
+            oldRanks.length ? '🏆 Puesto en Ranking:\n' + oldRanks.join(' · ') : ''
+        ].filter(Boolean).join('\n\n');
     }
     catch (err) {
         if (token === resultToken) {

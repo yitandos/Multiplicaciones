@@ -86,3 +86,19 @@
 #result .result-notice { white-space:pre-line; line-height:1.55; font-size:15px; font-weight:700; }
 #result .result-notice:empty { display:none; }
 #result > button { font-size:16px; min-height:48px; padding:10px 8px; line-height:22px; margin-top:8px; }
+
+/* Reducir desplazamientos durante la misión, especialmente con teclado iOS. */
+.playing #clock { font-size:36px; margin:4px 0 8px; font-variant-numeric:tabular-nums; }
+.playing #gameTitle { margin:8px 0 6px; }
+.playing #question { margin:12px 0; }
+.playing { overflow-anchor:none; }
+@media (max-width:480px) {
+    .playing main { padding-block:8px; }
+    .playing .playerline { margin-bottom:6px; }
+    .playing #clock { font-size:32px; }
+}
+@media (max-height:500px) {
+    .playing #clock { font-size:28px; margin:3px 0 5px; }
+    .playing #gameTitle { margin:4px 0; }
+    .playing #question { margin:8px 0; }
+}

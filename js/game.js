@@ -1,11 +1,11 @@
 // game — Multiplicaciones
-import { $ } from './dom.js?v=20261221.4';
-import { show } from './navigation.js?v=20261221.4';
-import { boxes, update, randomQuestion } from './tables.js?v=20261221.4';
-import { goals, medal, finalGraph, celebration } from './titles.js?v=20261221.4';
-import { publishResult } from './ranking.js?v=20261221.4';
-import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261221.4';
-import { feedback as practiceFeedback } from './practice.js?v=20261221.4';
+import { $ } from './dom.js?v=20261221.5';
+import { show } from './navigation.js?v=20261221.5';
+import { boxes, update, randomQuestion } from './tables.js?v=20261221.5';
+import { goals, medal, finalGraph, celebration } from './titles.js?v=20261221.5';
+import { publishResult } from './ranking.js?v=20261221.5';
+import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261221.5';
+import { feedback as practiceFeedback } from './practice.js?v=20261221.5';
 let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = 60, locked = false, active = false, selected = [], lastAnswer = '';
 export function stop() { active = false; locked = true; clearTimeout(feedbackTimer); clearInterval(clockTimer); clearInterval(countdownTimer); }
 function setup(m) {
@@ -61,7 +61,7 @@ function next() {
     $('answer').value = '';
     $('check').removeAttribute('aria-disabled');
     locked = false;
-    $('answer').focus({ preventScroll: true });
+    if (document.activeElement !== $('answer')) $('answer').focus({ preventScroll: true });
 }
 function start() {
     stop();
@@ -124,7 +124,7 @@ export function initGame() {
             e++;
         stats();
         $('question').innerHTML = `<span>${a} × ${b} =</span><span class="${ok ? 'ok' : 'bad'}">${a * b} ${ok ? '✓' : '✗'}</span>`;
-        $('answer').focus({ preventScroll: true });
+        if (document.activeElement !== $('answer')) $('answer').focus({ preventScroll: true });
         $('check').setAttribute('aria-disabled', 'true');
         feedbackTimer = setTimeout(next, (mode === 'competition' ? competitionFeedback : practiceFeedback)[ok ? 'correct' : 'incorrect']);
     });

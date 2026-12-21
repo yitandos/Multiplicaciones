@@ -188,3 +188,6 @@ Entrenamiento y Misión Especial; resultado con iconos de rango, Héroe azul, fl
 ### Actualización 20261221.4
 
 Botones Repetir Misión Especial y Configurar Misión Especial, fondo violeta para Superhéroe y posiciones sin punto (1º, 2º, etc.).
+
+### Actualización 20261221.5
+Resultados: separar periodos nuevos y existentes de récords y ranking. Cronómetro más compacto y evitar reenfocar la respuesta cuando ya tiene el foco. Sin cambios de backend.
