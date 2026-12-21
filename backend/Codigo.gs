@@ -1,5 +1,5 @@
 // Configuración y preparación de Google Sheets
-const CONFIG = {sheet:'Ranking', players:'Jugadores', timezone:'Europe/Madrid', top:20};
+const CONFIG = {sheet:'Ranking', players:'Jugadores', records:'Records', timezone:'Europe/Madrid', top:20};
 const PERIODS = ['day','week','month','all'];
 const DURATIONS = [60,180,300];
 const HEADERS = ['ID_JUGADOR','NOMBRE','FECHA_HORA','DURACION','NUM_TABLAS','TABLAS','ACIERTOS','FALLOS','PERIODO','CLAVE_PERIODO'];
@@ -7,12 +7,14 @@ function setup() {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID',ss.getId());
     ss.setSpreadsheetTimeZone(CONFIG.timezone);
-    const rank = ss.getSheetByName(CONFIG.sheet) || ss.insertSheet(CONFIG.sheet);
+    for (const name of [CONFIG.sheet, CONFIG.records]) {
+    const rank = ss.getSheetByName(name) || ss.insertSheet(name);
     rank.getRange(1,1,1,10).setValues([HEADERS]);
     rank.setFrozenRows(1);
     rank.getRange('C2:C').setNumberFormat('yyyy-mm-dd hh:mm:ss');
     rank.getRange('F2:F').setNumberFormat('@');
     rank.getRange('J2:J').setNumberFormat('@');
+    }
     const players = ss.getSheetByName(CONFIG.players) || ss.insertSheet(CONFIG.players);
     players.getRange(1,1,1,3).setValues([['ID','NOMBRE','ACTIVO']]);
     players.setFrozenRows(1);
@@ -63,6 +65,15 @@ function doGet(e) {
     try {
         const q=e.parameter || {};
         if(q.action==='players') return json({ok:true,players:listPlayers().filter(p=>p.active).map(({id,name})=>({id,name}))});
+        if(q.action==='records') return locked(()=>{
+            const players=listPlayers(), id=Number(q.playerId), period=q.period;
+            if(!players.some(p=>p.id===id&&p.active)||!PERIODS.includes(period)) throw Error('Parámetros inválidos');
+            const sheet=spreadsheet().getSheetByName(CONFIG.records), keys=periodKeys(new Date());
+            const rows=readRows(sheet,keys,players);
+            saveRows(sheet,rows);
+            const records=rows.filter(r=>Number(r[0])===id&&r[8]===period).map(r=>({duration:Number(r[3]),tableCount:r[4],correct:r[6],errors:r[7],date:new Date(r[2]).toISOString()}));
+            return json({ok:true,period,periodKey:keys[period],records});
+        });
         if(q.action!=='ranking') return json({ok:true});
         const duration=Number(q.duration), period=q.period;
         if(!DURATIONS.includes(duration)||!PERIODS.includes(period)) throw Error('Parámetros inválidos');
@@ -86,11 +97,18 @@ function doPost(e) {
             if(!player||!DURATIONS.includes(duration)||!tables.length||tables.some(n=>!Number.isInteger(n)||n<0||n>10)||!Number.isInteger(correct)||!Number.isInteger(errors)||correct<0||errors<0||correct+errors>Math.ceil(duration/.15)+1) throw Error('Resultado inválido');
             const now=new Date(), keys=periodKeys(now), sheet=spreadsheet().getSheetByName(CONFIG.sheet);
             let rows=readRows(sheet,keys,players);
+            const recordSheet=spreadsheet().getSheetByName(CONFIG.records);
+            let records=readRows(recordSheet,keys,players);
+            const personal={};
             const results={};
             for(const period of PERIODS) {
                 let group=rows.filter(r=>Number(r[3])===duration&&r[8]===period);
                 rows=rows.filter(r=>!(Number(r[3])===duration&&r[8]===period));
                 const candidate=[player.id,player.name,now,duration,tables.length,tables.join(','),correct,errors,period,keys[period]];
+                const matches=r=>Number(r[0])===player.id&&Number(r[3])===duration&&r[8]===period;
+                const personalPrevious=records.find(matches);
+                personal[period]=!personalPrevious||compare(candidate,personalPrevious)<0;
+                if(personal[period]) records=records.filter(r=>!matches(r)).concat([candidate]);
                 const previous=group.find(r=>Number(r[0])===player.id);
                 const improved=!previous||compare(candidate,previous)<0;
                 if(improved) group=group.filter(r=>Number(r[0])!==player.id).concat([candidate]);
@@ -100,7 +118,8 @@ function doPost(e) {
                 rows.push(...group);
             }
             saveRows(sheet,rows);
-            return json({ok:true,results});
+            saveRows(recordSheet,records);
+            return json({ok:true,results,personal});
         });
     } catch(error) { return json({ok:false,error:String(error.message)}); }
 }

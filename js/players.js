@@ -8,7 +8,6 @@ let players = [];
 export const player = () => players.find(p => String(p.id) === String(state.current));
 function selectPlayer(p) {
     state.current = String(p.id);
-    state.records[state.current] ||= {};
     persist();
     $('currentPlayer').textContent = '👤 ' + p.name;
     show('menu');
@@ -36,7 +35,7 @@ export async function openPlayers(auto = false) {
             list.value = state.current;
         $('choosePlayer').disabled = !players.length;
         $('cancelPlayer').hidden = !player();
-        $('topHome').hidden = !player();
+        $('topHome').disabled = !player();
         $('playerError').textContent = players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos.';
         if (auto && player())
             selectPlayer(player());

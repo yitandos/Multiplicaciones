@@ -5,7 +5,6 @@ import { player } from './players.js';
 import { seconds } from './game.js';
 import { periods, TIMEZONE } from './config.js';
 import { periodLabel } from './periods.js';
-import { savePersonal } from './records.js';
 import { fetchRanking, submitResult } from './api.js';
 let resultToken = 0;
 export async function publishResult(result) {
@@ -13,7 +12,7 @@ export async function publishResult(result) {
     if (!p)
         return;
     const data = { playerId: p.id, ...result };
-    savePersonal(data);
+    $('personalResult').textContent = 'Guardando récord personal…';
     $('globalResult').textContent = 'Consultando ranking global…';
     try {
         const out = await submitResult(data);
@@ -21,14 +20,18 @@ export async function publishResult(result) {
             throw Error(out.error || 'Error de API');
         if (token !== resultToken)
             return;
+        const improved = Object.entries(periods).filter(([id]) => out.personal?.[id]).map(([,label]) => label);
+        $('personalResult').textContent = !out.personal ? 'Backend pendiente de actualizar.' : improved.length ? '⭐ Nuevo récord personal: ' + improved.join(', ') : '';
         $('globalResult').textContent = Object.entries(periods).map(([id, label]) => {
             const r = out.results[id];
             return label + ': ' + (r.classified ? (r.updated ? '🏆 ' : '') + r.position + '.º' + (r.updated ? ' (nuevo registro)' : ' (mejor marca)') : 'Fuera del Top 20');
         }).join('\n');
     }
     catch (err) {
-        if (token === resultToken)
-            $('globalResult').textContent = 'No se pudo confirmar el ranking global. Tu récord local se conserva si el navegador permite guardarlo.';
+        if (token === resultToken) {
+            $('personalResult').textContent = 'No se pudo confirmar el récord personal.';
+            $('globalResult').textContent = 'No se pudo confirmar el ranking global.';
+        }
         console.error(err);
     }
 }

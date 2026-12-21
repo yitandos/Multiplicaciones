@@ -34,7 +34,12 @@ function renderTable(n) {
     }
 }
 export const boxes = () => Array.from($('choices').querySelectorAll('input'));
-export function update() { $('start').disabled = !boxes().some(x => x.checked); }
+export function update() {
+    const selected = boxes().filter(x => x.checked).length;
+    $('start').disabled = selected === 0;
+    $('all').setAttribute('aria-pressed', String(selected === 11));
+    $('none').setAttribute('aria-pressed', String(selected === 0));
+}
 export function initTables() {
     for (let n = 0; n <= 10; n++) {
         const label = document.createElement('label'), input = document.createElement('input');
@@ -42,7 +47,7 @@ export function initTables() {
         input.value = n;
         input.checked = false;
         label.append(input, document.createTextNode(n));
-        $('choices').append(label);
+        $('choices').insertBefore(label, $('choices').querySelector('.selection-actions'));
         const btn = document.createElement('button');
         btn.textContent = n;
         btn.setAttribute('aria-pressed', 'false');

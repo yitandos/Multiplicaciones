@@ -46,7 +46,7 @@ Cambiar el nombre de un jugador manteniendo su ID conserva sus récords y su ide
 
 Tarjetas visuales independientes para las competiciones de 1, 3 y 5 minutos, con aciertos, fallos, número de tablas y título conseguido.
 
-Se pueden consultar los récords diarios, semanales, mensuales e históricos. Se almacenan localmente por ID de jugador y no se sincronizan entre dispositivos. Borrar los datos del sitio o utilizar determinados modos de navegación privada puede provocar su pérdida.
+Se pueden consultar los récords diarios, semanales, mensuales e históricos. Se almacenan en la pestaña `Records` de Google Sheets por ID de jugador y se sincronizan entre dispositivos. Cada jugador conserva hasta 12 marcas, independientemente del Top 20. No se migran los récords locales anteriores.
 
 ## 🥇 Ranking global
 
@@ -123,7 +123,7 @@ js/practice.js         Configuración de práctica
 js/competition.js      Temporización de competición
 js/titles.js           Títulos y escala gráfica
 js/players.js          Gestión de jugadores
-js/storage.js          Persistencia local
+js/storage.js          Último jugador seleccionado (persistencia local)
 js/periods.js          Periodos y fechas
 js/records.js          Récords personales
 js/ranking.js          Ranking global
@@ -158,14 +158,14 @@ Ejemplo de jugadores (nombres ficticios):
 | 1 | Jugador 1 | TRUE |
 | 2 | Jugador 2 | TRUE |
 
-La pestaña `Ranking` se crea con `setup`. No es necesario publicar la hoja de cálculo. Para actualizar una implementación existente conservando su URL, edítala y selecciona una nueva versión.
+Las pestañas `Ranking` y `Records` se crean con `setup`. No es necesario publicar la hoja de cálculo. Para actualizar una implementación existente conservando su URL, edítala y selecciona una nueva versión.
 
 ## Privacidad y limitaciones
 
 - La API no utiliza autenticación: cualquier usuario con acceso al juego puede seleccionar un jugador activo. Utiliza alias, especialmente para menores, ya que los nombres activos y los resultados clasificados son accesibles a través de la API.
 - La validación del servidor no garantiza protección completa frente a puntuaciones manipuladas.
 - Se necesita conexión a Internet para cargar inicialmente los jugadores y consultar o publicar resultados globales.
-- Si falla el envío de un resultado, el récord personal puede conservarse localmente, pero no se garantiza su publicación posterior.
+- Si falla el envío de un resultado, no se puede confirmar su almacenamiento en Records ni Ranking. No hay cola local de reintentos.
 - Los perfiles antiguos basados en UUID no se migran automáticamente al sistema de IDs numéricos.
 
 ## Licencia

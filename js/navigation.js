@@ -7,7 +7,7 @@ export function show(id) {
         s.hidden = s.id !== id;
     document.body.classList.toggle('playing', id === 'game');
     document.body.classList.toggle('ranking-view', id === 'ranking');
-    $('topHome').hidden = id === 'menu' || (id === 'players' && !player());
+    $('topHome').disabled = !player();
     $('gameActions').hidden = id !== 'game';
 }
 export function home() {

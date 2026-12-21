@@ -21,3 +21,12 @@
 #gameActions { display:contents; }
 #gameActions button, .selection-actions button { margin:0; }
 .navigation button { flex:1; min-width:0; white-space:nowrap; padding-inline:4px; }
+
+/* Cabecera estable y acciones en la duodécima casilla. */
+.player-controls { display:grid; gap:4px; flex:0 0 132px; }
+.playerline .player-controls button { width:132px; height:36px; min-height:36px; margin:0; padding:4px; font-size:14px; line-height:20px; white-space:nowrap; }
+.playerline strong { font-size:16px; }
+.navigation:has(> #gameActions[hidden]) { display:none; }
+#choices { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#choices .selection-actions { display:grid; grid-template-columns:1fr; grid-template-rows:1fr 1fr; gap:3px; margin:0; min-width:0; }
+#choices .selection-actions button { min-height:0; padding:2px; font-size:clamp(10px,3vw,14px); line-height:1.15; border-radius:8px; }
