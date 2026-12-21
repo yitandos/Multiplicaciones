@@ -171,3 +171,7 @@ Las pestañas `Ranking` y `Records` se crean con `setup`. No es necesario public
 ## Licencia
 
 Consulta el archivo `LICENSE` del repositorio, si existe. En ausencia de una licencia explícita, no se conceden permisos generales de reutilización o redistribución del código.
+
+### Ajustes de interfaz
+
+Cabecera con Cambiar y fila Reiniciar / Tablas / Menú durante las partidas. Práctica y competición utilizan controles y estadísticas de mayor tamaño. El ranking reserva espacio para tres cifras en aciertos y fallos, con desplazamiento horizontal si es necesario.
