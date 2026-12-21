@@ -1,7 +1,7 @@
-// Puntuación v2 — mantener estos valores sincronizados con backend/Codigo.gs.
-export const SCORE_VERSION = 2;
+// Puntuación v3 — mantener estos valores sincronizados con backend/Codigo.gs.
+export const SCORE_VERSION = 3;
 export const TABLES = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-export const DIFFICULTY = Object.freeze({1:2, 2:3, 3:5, 4:5, 5:4, 6:5, 7:5, 8:5, 9:5, 10:2});
+export const DIFFICULTY = Object.freeze({1:2, 2:3, 3:4, 4:4, 5:3, 6:5, 7:5, 8:5, 9:5, 10:2});
 export const OCCURRENCE = Object.freeze({1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1, 8:1, 9:1, 10:1});
 export const BONUS = 0.10;
 const MAX_VALUE = Math.max(...TABLES.map(n => DIFFICULTY[n]));

@@ -7,7 +7,7 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 ## Modalidades
 
 - **📖 Consultar tablas:** repaso de las tablas del 0 al 10.
-- **✏️ Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
+- **🧠 Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
 
 | Desafío | Duración |
@@ -16,9 +16,9 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 | Gran desafío | 3 minutos |
 | Desafío épico | 5 minutos |
 
-La misión empieza con una cuenta atrás de 3 segundos sin botón de cancelar que no consume tiempo de juego. Durante la misión se muestran el cronómetro y la puntuación; al finalizar aparece el título, la barra de niveles y los resultados personales y globales.
+La misión empieza con una cuenta atrás de 3 segundos sin botón de cancelar que no consume tiempo de juego. Durante la misión se muestran el cronómetro, los puntos y los aciertos; al finalizar aparecen los puntos, los aciertos, el título, la barra de niveles y una tabla con el récord personal (en puntos) y puesto de ranking actual para cada periodo.
 
-## Puntuación v2
+## Puntuación v3
 
 La dificultad y la ocurrencia de cada tabla son independientes. Las tablas del 1 al 10 tienen la misma ocurrencia, y el selector muestra la dificultad de cada una con cinco estrellas (las rellenas indican el nivel).
 
@@ -26,9 +26,9 @@ La dificultad y la ocurrencia de cada tabla son independientes. Las tablas del 1
 | ---: | ---: | ---: |
 | 1 | 2 | 1 |
 | 2 | 3 | 1 |
-| 3 | 5 | 1 |
-| 4 | 5 | 1 |
-| 5 | 4 | 1 |
+| 3 | 4 | 1 |
+| 4 | 4 | 1 |
+| 5 | 3 | 1 |
 | 6 | 5 | 1 |
 | 7 | 5 | 1 |
 | 8 | 5 | 1 |
@@ -53,6 +53,8 @@ Ejemplos con 20 aciertos:
 | --- | ---: |
 | 1 | 40 |
 | 2 | 60 |
+| 3 | 80 |
+| 5 | 60 |
 | 8 | 100 |
 | 1 y 8 | 77 |
 | 7 y 8 | 110 |
@@ -62,15 +64,15 @@ El frontend y el backend calculan los puntos de forma independiente. El servidor
 
 ## 🏅 Títulos
 
-Los títulos **no dependen de la puntuación**: se mantienen vinculados al número de aciertos de cada misión.
+Los títulos **no dependen de la puntuación**: se mantienen vinculados al número de aciertos de cada misión. Los umbrales de 3 y 5 minutos son los de 1 minuto multiplicados por 3 y por 5 respectivamente.
 
 | Título | Color | 1 min | 3 min | 5 min |
 | --- | --- | ---: | ---: | ---: |
 | 📖 Aprendiz | Gris pizarra | 0 | 0 | 0 |
-| 🛡️ Guardián | Verde petróleo | 8 | 22 | 34 |
-| 🦸 Héroe | Índigo | 12 | 32 | 51 |
-| ⚡ Superhéroe | Magenta | 15 | 41 | 64 |
-| 🌟 Leyenda | Dorado | 18 | 49 | 76 |
+| 🛡️ Guardián | Verde petróleo | 8 | 24 | 40 |
+| 🦸 Héroe | Índigo | 12 | 36 | 60 |
+| ⚡ Superhéroe | Magenta | 15 | 45 | 75 |
+| 🌟 Leyenda | Dorado | 18 | 54 | 90 |
 
 La barra final muestra los nombres e iconos centrados, con la flecha dentro del rango logrado. No muestra los límites numéricos entre títulos.
 
@@ -80,13 +82,13 @@ La barra final muestra los nombres e iconos centrados, con la flecha dentro del 
 - Alta de nuevos jugadores desde la pantalla de selección mediante un nombre o alias de 2 a 30 caracteres.
 - El servidor asigna un ID numérico único y permanente y la fecha y hora de creación.
 - No se permiten nombres duplicados (ignorando mayúsculas/minúsculas y espacios redundantes), incluidos los de jugadores inactivos.
-- La fecha de creación de un jugador existente no se inventa: se deja vacía si no se conocía.
+- La fecha de creación se conserva en Google Sheets, pero no se muestra en la pantalla de selección. Para jugadores antiguos queda vacía si no se conocía.
 - El nombre y el botón Cambiar están en la cabecera. El último jugador elegido se recuerda mediante `localStorage`.
 - El administrador puede cambiar el nombre o desactivar al jugador en la hoja `Jugadores`. No debe reutilizar IDs. Al indicar `ACTIVO = FALSE`, el jugador desaparece de la selección y del ranking; se conservan sus récords vigentes y vuelve a competir con ellos al reactivarse.
 
 ## ⭐ Récords personales
 
-Tarjetas por duración (1, 3 y 5 minutos) con puntos, número de tablas y título logrado. Los récords diarios, semanales, mensuales e históricos se almacenan en `Records_v2` por ID de jugador; se sincronizan entre dispositivos. Cada jugador conserva hasta 12 marcas, independientemente de si entra en el Top 20.
+Tarjetas por duración (1, 3 y 5 minutos) con puntos y número de tablas, sin título. Los récords diarios, semanales, mensuales e históricos se almacenan en `Records_v2` por ID de jugador; se sincronizan entre dispositivos. Cada jugador conserva hasta 12 marcas, independientemente de si entra en el Top 20. Al terminar una misión se muestran los puntos de la mejor marca y el puesto actual en cada periodo, aunque esa misión no haya superado el récord. Se destaca un nuevo récord o un nuevo puesto cuando corresponde; si no está clasificado, se muestra Fuera del Top 20.
 
 ## 🥇 Ranking global
 
@@ -107,7 +109,7 @@ Los periodos usan `Europe/Madrid` y la numeración semanal ISO 8601.
 2. Menor número de fallos, en caso de empate.
 3. Fecha y hora más antigua, si persiste el empate.
 
-El mismo criterio se aplica a los récords personales. Cada jugador puede ocupar una única posición por duración y periodo. Una marca mejor sustituye a la anterior. Todas las misiones finalizadas optan a los cuatro periodos.
+El mismo criterio se aplica a los récords personales. La bonificación aumenta con el número de tablas, aunque el valor medio de la selección también influye en la puntuación final. Cada jugador puede ocupar una única posición por duración y periodo. Una marca mejor sustituye a la anterior. Todas las misiones finalizadas optan a los cuatro periodos.
 
 Se conservan hasta 240 registros activos en `Ranking_v2`, que se reconstruye desde los récords personales de los jugadores activos en cada consulta de ranking o envío de una misión. Los jugadores inactivos no ocupan puestos del Top 20: sus récords siguen guardados en `Records_v2` (con la caducidad habitual de los periodos temporales). Los periodos caducados se eliminan al consultar o enviar resultados, no mediante una tarea programada.
 
@@ -158,9 +160,13 @@ backend/Codigo.gs      Backend de Apps Script
 
 ## Actualizar desde la versión de puntuación v2
 
-Si ya tienes las pestañas `Ranking_v2` y `Records_v2`, no necesitas ejecutar `setup` de nuevo. Sustituye el código de Apps Script, guarda, publica una nueva versión de la implementación existente y sube los archivos del frontend a GitHub. Se conservan jugadores y marcas.
+Si ya tienes las pestañas `Ranking_v2` y `Records_v2`, no necesitas ejecutar `setup` de nuevo. Sustituye el código de Apps Script, guarda, publica una nueva versión de la implementación existente y sube los archivos del frontend a GitHub. Se conservan los mismos jugadores, IDs, hojas, fechas, aciertos, fallos y tablas de las marcas vigentes.
 
-La acción `?action=health` debe devolver `scoreVersion: 2` y `receiptVersion: 1`. Si falla la confirmación de una misión, comprueba el motivo que aparece en el juego y las ejecuciones de Apps Script. No se debe interpretar una respuesta opaca de red como un guardado confirmado.
+La versión 3 cambia la dificultad de las tablas 3, 4 y 5. El servidor recalcula la columna `PUNTOS` de las marcas guardadas a partir de sus tablas y aciertos; reconstruye el ranking con la nueva escala. Es posible ejecutar `recalcularPuntuaciones` manualmente desde Apps Script para actualizar ambas hojas de inmediato. No es obligatorio: las consultas y las nuevas misiones aplican la escala automáticamente. Es recomendable realizar una copia de seguridad de la hoja antes de la actualización.
+
+Como solo se conserva la mejor marca de cada jugador, duración y periodo, no se puede recuperar una partida descartada que hubiese pasado a ser mejor bajo la nueva escala. El versionado impide guardar resultados de clientes que todavía usan la escala v2.
+
+La acción `?action=health` debe devolver `scoreVersion: 3` y `receiptVersion: 1`. Si falla la confirmación de una misión, comprueba el motivo que aparece en el juego y las ejecuciones de Apps Script. No se debe interpretar una respuesta opaca de red como un guardado confirmado.
 
 ## Actualizar desde la versión anterior al sistema de puntos
 
@@ -200,4 +206,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261221.7` para los módulos JavaScript y estilos base; `20261221.8` para `css/responsive.css`. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261221.9` para los módulos JavaScript y estilos base; `20261221.10` para `css/responsive.css`. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

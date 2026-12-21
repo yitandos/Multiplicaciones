@@ -3,5 +3,9 @@ export const API = 'https://script.google.com/macros/s/AKfycby-E52GLlqrcVfQgsCPK
 export const KEY = 'multiplicaciones.profiles.v2';
 export const periods = { day: 'Hoy', week: 'Semana', month: 'Mes', all: 'Histórico' };
 export const DURATIONS = [60, 180, 300];
-export const THRESHOLDS = { 60: [8, 12, 15, 18], 180: [22, 32, 41, 49], 300: [34, 51, 64, 76] };
+// Los umbrales de cada duración se derivan de la misión de un minuto.
+const ONE_MINUTE_THRESHOLDS = [8, 12, 15, 18];
+export const THRESHOLDS = Object.freeze(Object.fromEntries(DURATIONS.map(duration => [
+    duration, Object.freeze(ONE_MINUTE_THRESHOLDS.map(n => n * duration / 60))
+])));
 export const TIMEZONE = "Europe/Madrid";

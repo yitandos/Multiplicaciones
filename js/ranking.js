@@ -1,12 +1,12 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261221.7';
-import { show } from './navigation.js?v=20261221.7';
-import { player } from './players.js?v=20261221.7';
-import { seconds } from './game.js?v=20261221.7';
-import { periods, TIMEZONE } from './config.js?v=20261221.7';
-import { periodLabel } from './periods.js?v=20261221.7';
-import { SCORE_VERSION, score } from './scoring.js?v=20261221.7';
-import { fetchRanking, submitResult, newSubmissionId } from './api.js?v=20261221.7';
+import { $ } from './dom.js?v=20261221.9';
+import { show } from './navigation.js?v=20261221.9';
+import { player } from './players.js?v=20261221.9';
+import { seconds } from './game.js?v=20261221.9';
+import { periods, TIMEZONE } from './config.js?v=20261221.9';
+import { periodLabel } from './periods.js?v=20261221.9';
+import { SCORE_VERSION, score } from './scoring.js?v=20261221.9';
+import { fetchRanking, submitResult, newSubmissionId } from './api.js?v=20261221.9';
 let resultToken = 0, pendingResult = null;
 export function publishResult(result) {
     const p = player();
@@ -18,6 +18,8 @@ async function savePendingResult() {
     if (!pendingResult) return;
     const token = ++resultToken, data = pendingResult;
     $('retrySave').hidden = true;
+    $('missionStanding').hidden = true;
+    $('missionStanding').replaceChildren();
     $('retrySave').disabled = true;
     $('personalResult').textContent = 'Guardando récord personal…';
     $('globalResult').textContent = 'Consultando ranking global…';
@@ -26,24 +28,16 @@ async function savePendingResult() {
         if (!out.ok) throw Error(out.error || 'El servidor rechazó la misión.');
         if (out.scoreVersion !== SCORE_VERSION || out.score !== score(data.correct, data.tables))
             throw Error('La puntuación de la API no coincide. Actualiza Apps Script y GitHub Pages.');
-        if (!out.personal || !out.results) throw Error('La API no devolvió los datos de récord y ranking.');
-        if (token !== resultToken) return;
-        pendingResult = null;
         const entries = Object.entries(periods);
-        const improved = entries.filter(([id]) => out.personal?.[id] === true).map(([,label]) => label);
-        const existing = entries.filter(([id]) => out.personal?.[id] === false).map(([,label]) => label);
-        $('personalResult').textContent = !out.personal ? 'Backend pendiente de actualizar.' : [
-            improved.length ? '⭐ Nuevo récord personal:\n' + improved.join(' · ') : '',
-            existing.length ? '⭐ Récord personal:\n' + existing.join(' · ') : ''
-        ].filter(Boolean).join('\n\n');
-        const ranks = entries.filter(([id]) => out.results?.[id]?.classified && out.results[id].position > 0);
-        const format = ([id,label]) => `${label}: ${out.results[id].position}º`;
-        const newRanks = ranks.filter(([id]) => out.results[id].updated).map(format);
-        const oldRanks = ranks.filter(([id]) => !out.results[id].updated).map(format);
-        $('globalResult').textContent = [
-            newRanks.length ? '🏆 Nuevo puesto en Ranking:\n' + newRanks.join(' · ') : '',
-            oldRanks.length ? '🏆 Puesto en Ranking:\n' + oldRanks.join(' · ') : ''
-        ].filter(Boolean).join('\n\n');
+        if (!out.personal || !out.results || !out.recordScores ||
+            entries.some(([id]) => !Number.isSafeInteger(out.recordScores[id]) || out.recordScores[id] < 0 ||
+                typeof out.results[id]?.position !== 'number' || typeof out.personal[id] !== 'boolean'))
+            throw Error('La API no devolvió los récords y puestos actuales. Actualiza Apps Script.');
+        if (token !== resultToken) return;
+        renderStanding(out, entries);
+        pendingResult = null;
+        $('personalResult').textContent = '';
+        $('globalResult').textContent = '';
     }
     catch (err) {
         if (token === resultToken) {
@@ -54,6 +48,43 @@ async function savePendingResult() {
         }
         console.error(err);
     }
+}
+function renderStanding(out, entries) {
+    const table = document.createElement('table');
+    table.className = 'standing-table';
+    table.setAttribute('aria-label', 'Récord personal y puesto actual por periodo');
+    const header = table.createTHead().insertRow();
+    for (const label of ['Periodo', 'Récord personal', 'Ranking']) {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = label;
+        header.append(th);
+    }
+    const body = table.createTBody();
+    for (const [id,label] of entries) {
+        const row = body.insertRow(), name = row.insertCell(), record = row.insertCell(), rank = row.insertCell();
+        name.textContent = label;
+        record.textContent = out.recordScores[id] + ' pts';
+        if (out.personal[id]) addNew(record, 'Nuevo récord');
+        const result = out.results[id];
+        if (result.classified && result.position > 0) {
+            rank.textContent = result.position + 'º';
+            if (result.updated) addNew(rank, 'Nuevo puesto');
+        } else {
+            const status = document.createElement('span');
+            status.className = 'standing-unranked';
+            status.textContent = 'Fuera del Top 20';
+            rank.append(status);
+        }
+    }
+    $('missionStanding').replaceChildren(table);
+    $('missionStanding').hidden = false;
+}
+function addNew(cell, label) {
+    const badge = document.createElement('small');
+    badge.className = 'standing-new';
+    badge.textContent = label;
+    cell.append(badge);
 }
 function makeTable(headers, rows) {
     const t = document.createElement('table');

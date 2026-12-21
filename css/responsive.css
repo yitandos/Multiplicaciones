@@ -110,12 +110,10 @@
 .mission-hint { font-size:13px; text-align:left; color:#475569; background:#f1f5f9; padding:8px 10px; border-radius:10px; }
 .mission-hint p { margin:3px 0; line-height:1.35; }
 #liveScore { color:#15803d; font-variant-numeric:tabular-nums; }
-#players #playerCreatedAt { margin:6px 0; }
 #players #playerError { font-size:14px; line-height:1.4; overflow-wrap:anywhere; }
 #createPlayerForm { margin-top:12px; padding:12px; border:1px solid #bfdbfe; border-radius:12px; text-align:left; }
 #createPlayerForm label { display:block; font-size:14px; font-weight:700; margin-bottom:6px; }
 #createPlayerForm button, #players #newPlayer, #players #retryPlayers { font-size:16px; min-height:42px; padding:10px; }
-.record-title { display:block; padding:5px 2px; border-radius:7px; font-size:clamp(9px,2.8vw,12px); line-height:1.4; }
 .recordscore { font-size:clamp(24px,6.6vw,36px); font-variant-numeric:tabular-nums; }
 .ranktable { min-width:330px; }
 .ranktable th:nth-child(4),.ranktable td:nth-child(4) { min-width:58px; font-weight:800; }
@@ -126,34 +124,32 @@
 #choices .table-difficulty { display:flex; justify-content:center; gap:0; font-size:clamp(10px,2.65vw,14px); line-height:1.15; letter-spacing:0; }
 #choices .stars-filled { color:#b45309; }
 #choices .stars-empty { color:#64748b; }
-/* Reglas de puntuación: compactas, alineadas y fáciles de leer. */
-.points-rules {
-    display:grid;
-    gap:4px;
-    margin-top:8px;
-}
-.points-rule {
-    display:grid;
-    grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);
-    gap:4px;
-    align-items:center;
-    padding:4px 6px;
-    background:#fff;
-    border:1px solid #e0e7ff;
-    border-radius:8px;
-    color:#334155;
-    font-size:clamp(11px,3.3vw,13px);
-    line-height:1.25;
-}
-.points-arrow { color:#7c3aed; text-align:center; font-size:17px; font-weight:800; }
-.points-reward {
-    display:block;
-    padding:5px 3px;
-    text-align:center;
+/* Reglas de puntuación en el formato sencillo de la descripción. */
+.mission-hint .points-hint {
+    margin-top:7px;
     color:#4338ca;
-    background:#e0e7ff;
-    border-radius:6px;
+    font-weight:700;
 }
+#recordsButton { background:#cbd5e1; color:#334155; }
+#missionStats > div { flex:1; }
+#missionCorrect { color:#4338ca; font-variant-numeric:tabular-nums; }
+.final-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:stretch; margin:12px 0; }
+.final-metric { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:8px 4px; display:flex; flex-direction:column; justify-content:center; gap:3px; }
+.final-metric strong, .final-metric #finalScore { font-size:clamp(35px,10vw,50px); font-weight:800; line-height:1.05; margin:0; font-variant-numeric:tabular-nums; }
+.final-metric #finalScore { color:#15803d; }
+.final-metric #finalCorrect { color:#4338ca; }
+.final-metric span { font-size:14px; font-weight:700; color:#475569; }
+#missionStanding { margin:14px 0 12px; }
+.standing-table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; font-size:13px; font-variant-numeric:tabular-nums; }
+.standing-table th { background:#f1f5f9; color:#475569; padding:9px 5px; font-size:11px; font-weight:700; }
+.standing-table th:first-child { width:27%; text-align:left; padding-left:10px; }
+.standing-table td { border-top:1px solid #e2e8f0; padding:8px 4px; vertical-align:middle; font-weight:700; }
+.standing-table td:first-child { text-align:left; padding-left:10px; font-size:12px; }
+.standing-table td:nth-child(2) { color:#15803d; }
+.standing-table td:nth-child(3) { color:#4338ca; }
+.standing-new { display:block; color:#15803d; font-weight:600; font-size:10px; margin-top:3px; }
+.standing-unranked { color:#64748b; font-size:11px; font-weight:500; }
+
 #trainingStats #good { color:#15803d; }
 #trainingStats #bad { color:#b91c1c; }
 #trainingStats #grade { color:#4338ca; font-variant-numeric:tabular-nums; }

@@ -38,10 +38,10 @@ function listPlayers() {
     }
     return result;
 }
-// Puntuación v2: mismos valores que js/scoring.js.
-const SCORE_VERSION = 2;
+// Puntuación v3: mismos valores que js/scoring.js.
+const SCORE_VERSION = 3;
 const TABLES = [1,2,3,4,5,6,7,8,9,10];
-const DIFFICULTY = {1:2,2:3,3:5,4:5,5:4,6:5,7:5,8:5,9:5,10:2};
+const DIFFICULTY = {1:2,2:3,3:4,4:4,5:3,6:5,7:5,8:5,9:5,10:2};
 const OCCURRENCE = {1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1,10:1};
 const BONUS = 0.10;
 const MAX_VALUE = Math.max(...TABLES.map(n=>DIFFICULTY[n]));
@@ -49,14 +49,14 @@ function weightedMean(tables) {
     return tables.reduce((sum,n)=>sum+DIFFICULTY[n]*OCCURRENCE[n],0)
         /tables.reduce((sum,n)=>sum+OCCURRENCE[n],0);
 }
+// Calcular las referencias una sola vez, también para recalcular marcas antiguas.
+const MAX_MEAN = Array(TABLES.length+1).fill(0);
+for(let mask=1;mask<(1<<TABLES.length);mask++) {
+    const group=TABLES.filter((_,i)=>mask&(1<<i));
+    MAX_MEAN[group.length]=Math.max(MAX_MEAN[group.length],weightedMean(group));
+}
 function calculateScore(correct,tables) {
-    // Máxima media ponderada alcanzable con el mismo número de tablas.
-    let maxMean=0;
-    for(let mask=1;mask<(1<<TABLES.length);mask++) {
-        const group=TABLES.filter((_,i)=>mask&(1<<i));
-        if(group.length===tables.length) maxMean=Math.max(maxMean,weightedMean(group));
-    }
-    const factor=MAX_VALUE*weightedMean(tables)/maxMean*(1+BONUS*(tables.length-1));
+    const factor=MAX_VALUE*weightedMean(tables)/MAX_MEAN[tables.length]*(1+BONUS*(tables.length-1));
     return Math.round(correct*factor+1e-9);
 }
 // Alta de jugadores bajo el mismo bloqueo de escritura que el ranking.
@@ -89,10 +89,29 @@ function periodKeys(now) {
 function compare(a,b) {
     return b[10]-a[10] || a[7]-b[7] || new Date(a[2])-new Date(b[2]);
 }
+// Recalcular siempre los puntos desde los datos de la partida. Esto permite
+// cambiar los pesos sin perder las marcas guardadas ni mezclar escalas.
 function readRows(sheet,keys,players) {
     if(sheet.getLastRow()<2) return [];
     const names = new Map(players.map(p=>[String(p.id),p.name]));
-    return sheet.getRange(2,1,sheet.getLastRow()-1,HEADERS.length).getValues().filter(r=>names.has(String(r[0])) && PERIODS.includes(r[8]) && String(r[9])===keys[r[8]] && DURATIONS.includes(Number(r[3])) && typeof r[10]==='number' && Number.isSafeInteger(r[10]) && r[10]>=0).map(r=>{r[1]=names.get(String(r[0]));return r;});
+    return sheet.getRange(2,1,sheet.getLastRow()-1,HEADERS.length).getValues()
+        .filter(r=>names.has(String(r[0])) && PERIODS.includes(r[8]) && String(r[9])===keys[r[8]] && DURATIONS.includes(Number(r[3])))
+        .map(r=>{
+            const tables=String(r[5]).split(',').map(n=>Number(n.trim()));
+            const correct=Number(r[6]), errors=Number(r[7]);
+            if(!tables.length || tables.length!==Number(r[4]) || new Set(tables).size!==tables.length ||
+               tables.some(n=>!TABLES.includes(n)) || r[6]==='' || r[7]==='' ||
+               !Number.isSafeInteger(correct) || correct<0 || !Number.isSafeInteger(errors) || errors<0)
+                throw Error('Marca guardada inválida en '+CONFIG.records+' (jugador '+r[0]+'). Revisa TABLAS, ACIERTOS y FALLOS.');
+            r[1]=names.get(String(r[0]));
+            r[3]=Number(r[3]);
+            r[4]=tables.length;
+            r[5]=tables.sort((a,b)=>a-b).join(',');
+            r[6]=correct;
+            r[7]=errors;
+            r[10]=calculateScore(correct,tables);
+            return r;
+        });
 }
 function saveRows(sheet,rows) {
     const old = sheet.getLastRow()-1;
@@ -116,19 +135,32 @@ function activeRankingRows(records,players) {
     for(const group of groups.values()) ranking.push(...[...group.values()].sort(compare).slice(0,CONFIG.top));
     return ranking;
 }
+// Opcional: ejecutar manualmente desde Apps Script para refrescar ambas hojas ahora.
+// Las consultas y las nuevas misiones también aplican la escala automáticamente.
+function recalcularPuntuaciones() {
+    return locked(()=>{
+        const ss=spreadsheet(), players=listPlayers(), keys=periodKeys(new Date());
+        const recordSheet=ss.getSheetByName(CONFIG.records), rankSheet=ss.getSheetByName(CONFIG.sheet);
+        const records=readRows(recordSheet,keys,players), rows=activeRankingRows(records,players);
+        saveRows(recordSheet,records);
+        saveRows(rankSheet,rows);
+        SpreadsheetApp.flush();
+        return records.length;
+    });
+}
 // Acuse temporal de guardado para confirmar un POST cuya respuesta se perdió.
 // No se crea un historial de partidas: la caché caduca y las marcas siguen en Records_v2.
 function validSubmissionId(id) { return typeof id==='string' && /^[a-f0-9]{32}$/.test(id); }
 function getReceipt(id) {
     if(!validSubmissionId(id)) return null;
     try {
-        const raw=CacheService.getScriptCache().get('mission:'+id);
+        const raw=CacheService.getScriptCache().get('mission:v'+SCORE_VERSION+':'+id);
         return raw ? JSON.parse(raw) : null;
     } catch(error) { console.warn('No se pudo leer el acuse: '+error.message); return null; }
 }
 function rememberReceipt(id,result) {
     if(!validSubmissionId(id)) return;
-    try { CacheService.getScriptCache().put('mission:'+id,JSON.stringify(result),result.ok?21600:120); }
+    try { CacheService.getScriptCache().put('mission:v'+SCORE_VERSION+':'+id,JSON.stringify(result),result.ok?21600:120); }
     catch(error) { console.warn('No se pudo guardar el acuse: '+error.message); }
 }
 function json(value) { return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON); }
@@ -195,14 +227,16 @@ function doPost(e) {
             const now=new Date(), keys=periodKeys(now), sheet=spreadsheet().getSheetByName(CONFIG.sheet);
             const recordSheet=spreadsheet().getSheetByName(CONFIG.records);
             let records=readRows(recordSheet,keys,players);
-            const personal={};
-            const results={};
+            const personal={}, recordScores={}, results={};
+            const previousRanking=activeRankingRows(records,players);
             for(const period of PERIODS) {
                 const candidate=[player.id,player.name,now,duration,tables.length,tables.join(','),correct,errors,period,keys[period],points];
                 const matches=r=>Number(r[0])===player.id&&Number(r[3])===duration&&r[8]===period;
                 const personalPrevious=records.find(matches);
                 personal[period]=!personalPrevious||compare(candidate,personalPrevious)<0;
                 if(personal[period]) records=records.filter(r=>!matches(r)).concat([candidate]);
+                // Si la misión no mejora la marca, devolver los puntos del récord anterior.
+                recordScores[period]=personal[period]?points:personalPrevious[10];
             }
             // Clasificar de nuevo desde todos los récords vigentes: excluir a los
             // inactivos antes de ordenar y de aplicar el límite de veinte puestos.
@@ -210,12 +244,14 @@ function doPost(e) {
             for(const period of PERIODS) {
                 const group=rows.filter(r=>Number(r[3])===duration&&r[8]===period);
                 const position=group.findIndex(r=>Number(r[0])===player.id)+1;
-                results[period]={position,classified:position>0,updated:personal[period]&&position>0};
+                const previousPosition=previousRanking.filter(r=>Number(r[3])===duration&&r[8]===period)
+                    .findIndex(r=>Number(r[0])===player.id)+1;
+                results[period]={position,classified:position>0,updated:position>0&&(!previousPosition||position<previousPosition)};
             }
             saveRows(recordSheet,records);
             saveRows(sheet,rows);
             SpreadsheetApp.flush();
-            const result={ok:true,scoreVersion:SCORE_VERSION,score:points,results,personal,submissionId};
+            const result={ok:true,scoreVersion:SCORE_VERSION,score:points,results,personal,recordScores,submissionId};
             rememberReceipt(submissionId,result);
             return json(result);
         });

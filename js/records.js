@@ -1,12 +1,11 @@
 // records — Multiplicaciones
-import { $ } from './dom.js?v=20261221.7';
-import { fetchRecords } from './api.js?v=20261221.7';
-import { player } from './players.js?v=20261221.7';
-import { show } from './navigation.js?v=20261221.7';
-import { periodLabel } from './periods.js?v=20261221.7';
-import { DURATIONS } from './config.js?v=20261221.7';
-import { SCORE_VERSION } from './scoring.js?v=20261221.7';
-import { level, TITLES } from './titles.js?v=20261221.7';
+import { $ } from './dom.js?v=20261221.9';
+import { fetchRecords } from './api.js?v=20261221.9';
+import { player } from './players.js?v=20261221.9';
+import { show } from './navigation.js?v=20261221.9';
+import { periodLabel } from './periods.js?v=20261221.9';
+import { DURATIONS } from './config.js?v=20261221.9';
+import { SCORE_VERSION } from './scoring.js?v=20261221.9';
 let requestToken = 0;
 async function renderRecords() {
     const p = player(), period = $('recordPeriod').value, token = ++requestToken;
@@ -29,8 +28,7 @@ async function renderRecords() {
             const card = document.createElement('article');
             card.className = 'recordcard';
             const valid = Boolean(r);
-            const title = TITLES[valid ? level(r.correct, duration) : 0];
-            card.innerHTML = `<strong>${duration / 60} min</strong>${valid ? `<div class="recordscore">${r.score}</div><small>Puntos</small><p>${r.tableCount} tablas</p><strong class="record-title" style="background:${title.color};color:${title.text}">${title.icon} ${title.name}</strong>` : '<p>¡Juega tu primera partida!</p>'}`;
+            card.innerHTML = `<strong>${duration / 60} min</strong>${valid ? `<div class="recordscore">${r.score}</div><small>Puntos</small><p>${r.tableCount} tablas</p>` : '<p>¡Juega tu primera partida!</p>'}`;
             grid.append(card);
         }
         content.append(grid);

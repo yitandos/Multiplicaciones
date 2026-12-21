@@ -1,10 +1,9 @@
 // players — Multiplicaciones
-import { $ } from './dom.js?v=20261221.7';
-import { state, persist, storageOK } from './storage.js?v=20261221.7';
-import { show } from './navigation.js?v=20261221.7';
-import { active, stop } from './game.js?v=20261221.7';
-import { fetchPlayers, createPlayer } from './api.js?v=20261221.7';
-import { TIMEZONE } from './config.js?v=20261221.7';
+import { $ } from './dom.js?v=20261221.9';
+import { state, persist, storageOK } from './storage.js?v=20261221.9';
+import { show } from './navigation.js?v=20261221.9';
+import { active, stop } from './game.js?v=20261221.9';
+import { fetchPlayers, createPlayer } from './api.js?v=20261221.9';
 
 let players = [], requestToken = 0, creating = false, loading = false;
 export const player = () => players.find(p => String(p.id) === String(state.current));
@@ -18,12 +17,6 @@ function selectPlayer(p) {
 function selectedPlayer() {
     return players.find(p => String(p.id) === $('savedPlayers').value);
 }
-function updateCreatedDate() {
-    const p = selectedPlayer(), date = p?.createdAt ? new Date(p.createdAt) : null;
-    $('playerCreatedAt').hidden = !date || isNaN(date.getTime());
-    $('playerCreatedAt').textContent = $('playerCreatedAt').hidden ? '' :
-        'Jugador desde el ' + date.toLocaleDateString('es-ES', { timeZone:TIMEZONE, day:'numeric', month:'long', year:'numeric' });
-}
 function renderPlayers() {
     const list = $('savedPlayers');
     list.replaceChildren();
@@ -34,7 +27,6 @@ function renderPlayers() {
         list.append(option);
     }
     if (player()) list.value = state.current;
-    updateCreatedDate();
 }
 function updateControls() {
     $('choosePlayer').disabled = loading || creating || !players.length;
@@ -93,7 +85,6 @@ export function initPlayers() {
         openPlayers();
     };
     $('choosePlayer').onclick = () => { const p = selectedPlayer(); if (p) selectPlayer(p); };
-    $('savedPlayers').onchange = updateCreatedDate;
     $('retryPlayers').onclick = () => openPlayers();
     $('newPlayer').onclick = () => {
         toggleForm(true);
