@@ -418,6 +418,30 @@ button:disabled,button[aria-disabled=true] {
     color:#a16207}
 .level4 {
     color:#087e76}
+
+/* Navegación común y distribución compacta para móviles. */
+#topHome { margin:0 0 8px; padding:8px 12px; font-size:14px; }
+.playing #topHome { padding:5px 10px; margin-bottom:4px; }
+#game > .secondary { font-size:14px; padding:8px 10px; margin:6px 2px 0; }
+.lookup-layout { display:grid; grid-template-columns:minmax(0, 65fr) minmax(0, 35fr); gap:12px; align-items:start; }
+#lookup .lookup-layout h2 { margin:0 0 8px; font-size:17px; }
+#lookup #tableChoices { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; margin:0; max-width:92px; margin-inline:auto; }
+#lookup #tableChoices button { min-height:36px; padding:4px 0; font-size:16px; border-radius:8px; }
+#lookup #tableRows { margin:0; }
+#lookup #tableRows div { white-space:nowrap; padding:4px 2px; font-size:clamp(15px,4.5vw,19px); }
+body.ranking-view { padding-inline:6px; }
+.ranking-view main { width:min(100%,560px); padding-inline:12px; }
+.rankscroll { max-width:100%; overflow-x:auto; }
+.ranktable { min-width:350px; table-layout:auto; }
+.ranktable th,.ranktable td { white-space:nowrap; overflow-wrap:normal; padding:7px 4px; }
+.ranktable td:nth-child(2) { white-space:normal; overflow-wrap:anywhere; min-width:70px; }
+@media (max-width:480px) {
+    body { padding-inline:8px; }
+    main { padding-inline:14px; }
+    .ranking-view main { padding-inline:6px; }
+    .ranktable { font-size:12px; }
+    .ranktable th,.ranktable td { padding-inline:3px; }
+}
   </style>
  </head>
  <body>
@@ -433,6 +457,7 @@ button:disabled,button[aria-disabled=true] {
       Cambiar jugador
      </button>
     </div>
+   <button class="secondary" id="topHome" data-home hidden>← Menú principal</button>
    <section id="menu">
     <p>
      Elige una modalidad
@@ -512,9 +537,6 @@ button:disabled,button[aria-disabled=true] {
     <button class="secondary" id="refreshRank">
      Actualizar
     </button>
-    <button class="secondary" data-home="">
-     Menú principal
-    </button>
    </section>
    <section hidden="" id="records">
     <h2>
@@ -538,23 +560,21 @@ button:disabled,button[aria-disabled=true] {
     </div>
     <div id="recordContent">
     </div>
-    <button class="secondary" data-home="">
-     Menú principal
-    </button>
    </section>
    <section hidden="" id="lookup">
     <h2>
      Consultar tablas
     </h2>
-    <div class="choices" id="tableChoices">
+    <div class="lookup-layout">
+     <div>
+      <h2 id="tableTitle"></h2>
+      <div id="tableRows"></div>
+     </div>
+     <div>
+      <h2>Elegir tabla</h2>
+      <div class="choices" id="tableChoices"></div>
+     </div>
     </div>
-    <h2 id="tableTitle">
-    </h2>
-    <div id="tableRows">
-    </div>
-    <button class="secondary" data-home="">
-     Menú principal
-    </button>
    </section>
    <section hidden="" id="setup">
     <h2 id="setupTitle">
@@ -594,9 +614,6 @@ button:disabled,button[aria-disabled=true] {
     </div>
     <button id="start">
      Empezar
-    </button>
-    <button class="secondary" data-home="">
-     Menú principal
     </button>
    </section>
    <section hidden id="countdown">
@@ -684,9 +701,6 @@ button:disabled,button[aria-disabled=true] {
     <button class="secondary" id="options">
      Cambiar configuración
     </button>
-    <button class="secondary" data-home="">
-     Menú principal
-    </button>
    </section>
   </main>
   <script>
@@ -694,9 +708,11 @@ button:disabled,button[aria-disabled=true] {
 let mode='practice',a,b,g=0,e=0,feedbackTimer,clockTimer,countdownTimer,deadline=0,seconds=60,locked=false,active=false,selected=[],lastAnswer='';
 const weight=n=>n===0?.25:n===1||n===10?.5:1;
 function show(id){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;
-document.body.classList.toggle('playing',id==='game')}
+document.body.classList.toggle('playing',id==='game');
+ document.body.classList.toggle('ranking-view',id==='ranking');
+ $('topHome').hidden=id==='menu'||(id==='players'&&!player());}
 function stop(){active=false;locked=true;clearTimeout(feedbackTimer);clearInterval(clockTimer);clearInterval(countdownTimer)}
-function home(){stop();
+function home(){if(!player())return;stop();
 show('menu')}document.querySelectorAll('[data-home]').forEach(x=>x.onclick=home);
 for(let n=0;n<=10;n++){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=n;input.checked=false;label.append(input,document.createTextNode(n));
 $('choices').append(label);
@@ -836,6 +852,7 @@ async function openPlayers(auto = false) {
         if (player()) list.value = state.current;
         $('choosePlayer').disabled = !players.length;
         $('cancelPlayer').hidden = !player();
+        $('topHome').hidden = !player();
         $('playerError').textContent = players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos.';
         if (auto && player()) selectPlayer(player());
     } catch (error) {
