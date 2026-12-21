@@ -1,17 +1,924 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multiplicaciones</title><style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#eff6ff;color:#172554;margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px}main{background:white;border-radius:24px;padding:24px;width:min(100%,460px);text-align:center;box-shadow:0 8px 32px #17255418}h1{font-size:26px;margin-top:0}h2{font-size:22px}button{border:0;border-radius:12px;background:#2563eb;color:white;font-size:20px;font-weight:700;padding:14px;width:100%;margin-top:12px;cursor:pointer;touch-action:manipulation}button:disabled,button[aria-disabled=true]{opacity:.45}.secondary{background:#e2e8f0;color:#334155;font-size:16px}.competition{background:#7c3aed}.consult{background:#087e76}[hidden]{display:none!important}.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.choices label,.choices button{display:grid;place-items:center;gap:4px;border:1px solid #93c5fd;border-radius:12px;padding:10px;font-size:23px;font-weight:700;background:white;color:#172554;margin:0}.choices input{width:24px;height:24px;accent-color:#2563eb}.choices label:has(input:checked),.choices button[aria-pressed=true]{background:#dbeafe;border-color:#2563eb}.stats{display:flex;justify-content:space-around;gap:8px;font-size:14px}.stats strong{display:block;font-size:26px}#question{font-size:clamp(36px,10vw,58px);font-weight:800;margin:20px 0 0}#answer{width:100%;font-size:36px;text-align:center;padding:12px;border:2px solid #93c5fd;border-radius:12px}#feedback{min-height:60px;font-size:22px;font-weight:bold;padding:10px 0}.ok{color:#15803d}.bad{color:#b91c1c}#clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;margin:8px 0 16px;color:#7c3aed}#clock.urgent{color:#b91c1c}.times{display:flex;gap:8px}.times label{flex:1;padding:12px 4px;border:1px solid #c4b5fd;border-radius:12px;font-weight:700}.times label:has(input:checked){background:#ede9fe}.times input{accent-color:#7c3aed}#tableRows{display:grid;gap:5px;margin:16px 0;font-size:23px;font-variant-numeric:tabular-nums}#tableRows div{padding:7px;background:#f1f5f9;border-radius:8px}#finalScore{font-size:68px;font-weight:800;color:#15803d;margin:8px}.hint{color:#475569;font-size:14px}
-.playing{display:block;padding:4px 8px;min-height:0}.playing main{margin:0 auto;padding:8px 12px;border-radius:14px}.playing main>h1{display:none}#gameTitle{font-size:15px;margin:0 0 2px}#clock{font-size:28px;line-height:1;margin:2px 0 4px}.stats{font-size:11px;line-height:1.1}.stats strong{font-size:19px}#question{font-size:clamp(28px,8vw,42px);line-height:1.15;margin:6px 0;white-space:nowrap}#answer{font-size:26px;padding:4px;height:42px}#check{margin:4px 0 0;padding:7px;font-size:17px}#game>.secondary{display:inline-block;width:auto;font-size:11px;padding:5px 8px;margin:5px 1px 0}.targets{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin:4px 0 2px}.earned{color:#15803d}.track{height:5px;background:#e2e8f0;border-radius:5px;overflow:hidden}.track i{display:block;height:100%;background:#7c3aed}.medalstatus{font-size:11px;line-height:1.2;margin-top:2px}.playing #form{margin:0} 
-#question{display:flex;align-items:center;justify-content:center;gap:.22em;flex-wrap:nowrap;white-space:nowrap;font-size:clamp(22px,7vw,38px)}#question>span{display:inline-block;white-space:nowrap;flex-shrink:0} #question{display:block!important;white-space:nowrap!important;font-size:clamp(20px,7vw,34px);line-height:1.2}#question .ok,#question .bad{display:inline!important;white-space:nowrap!important} .rankbar{display:flex;height:24px;border-radius:6px;overflow:hidden}.rankbar i{display:block}.rankwrap{position:relative;margin:36px 0 8px}.rankarrow{position:absolute;top:-28px;transform:translateX(-50%);font-size:25px;line-height:28px;color:#172554}.ranklabels{display:flex;font-size:10px;font-weight:700;margin-bottom:16px}.ranklabels span{text-align:center;white-space:nowrap}.times{flex-direction:column}.times label{padding:10px;text-align:left}.ranklabels{flex-wrap:wrap;justify-content:center;gap:6px 12px;font-size:12px;margin-top:8px}.ranklabels span{display:inline-flex;align-items:center;gap:4px}.ranklabels i{width:10px;height:10px;border-radius:3px;display:inline-block} .rankbar{height:30px;overflow:visible;border-radius:6px;gap:0}.rankbar i{position:relative;display:flex;align-items:center;justify-content:center;padding:0;text-align:center;box-sizing:border-box;flex-shrink:0;font-style:normal;font-size:clamp(6px,1.65vw,9px);font-weight:800;color:#172554;white-space:nowrap;min-width:0}.rankbar i:first-child{border-radius:6px 0 0 6px}.rankbar i:last-child{border-radius:0 6px 6px 0}.rankwrap{margin-bottom:20px} #question{display:flex!important;justify-content:center;align-items:baseline;gap:.22em;flex-wrap:nowrap!important}#question span{display:inline!important;flex:none} #lookup h2{font-size:19px;margin:12px 0}#lookup .choices{gap:6px;margin:10px 0}#lookup .choices button{font-size:19px;padding:7px}#tableRows{font-size:19px;gap:3px;margin:10px 0}#tableRows div{padding:4px 8px;line-height:1.3} 
+<!DOCTYPE html>
+<html lang="es">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   Multiplicaciones
+  </title>
+  <style>
+   * {
+    box-sizing:border-box}
+body {
+    font-family:system-ui,sans-serif;
+    background:#eff6ff;
+    color:#172554;
+    margin:0;
+    min-height:100vh;
+    min-height:100dvh;
+    display:grid;
+    place-items:center;
+    padding:16px}
+main {
+    background:white;
+    border-radius:24px;
+    padding:24px;
+    width:min(100%,460px);
+    text-align:center;
+    box-shadow:0 8px 32px #17255418}
+h1 {
+    font-size:26px;
+    margin-top:0}
+h2 {
+    font-size:22px}
+button {
+    border:0;
+    border-radius:12px;
+    background:#2563eb;
+    color:white;
+    font-size:20px;
+    font-weight:700;
+    padding:14px;
+    width:100%;
+    margin-top:12px;
+    cursor:pointer;
+    touch-action:manipulation}
+button:disabled,button[aria-disabled=true] {
+    opacity:.45}
+.secondary {
+    background:#e2e8f0;
+    color:#334155;
+    font-size:16px}
+.competition {
+    background:#7c3aed}
+.consult {
+    background:#087e76}
+[hidden] {
+    display:none!important}
+.choices {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin:16px 0}
+.choices label,.choices button {
+    display:grid;
+    place-items:center;
+    gap:4px;
+    border:1px solid #93c5fd;
+    border-radius:12px;
+    padding:10px;
+    font-size:23px;
+    font-weight:700;
+    background:white;
+    color:#172554;
+    margin:0}
+.choices input {
+    width:24px;
+    height:24px;
+    accent-color:#2563eb}
+.choices label:has(input:checked),.choices button[aria-pressed=true] {
+    background:#dbeafe;
+    border-color:#2563eb}
+.stats {
+    display:flex;
+    justify-content:space-around;
+    gap:8px;
+    font-size:14px}
+.stats strong {
+    display:block;
+    font-size:26px}
+#question {
+    font-size:clamp(36px,10vw,58px);
+    font-weight:800;
+    margin:20px 0 0}
+#answer {
+    width:100%;
+    font-size:36px;
+    text-align:center;
+    padding:12px;
+    border:2px solid #93c5fd;
+    border-radius:12px}
+#feedback {
+    min-height:60px;
+    font-size:22px;
+    font-weight:bold;
+    padding:10px 0}
+.ok {
+    color:#15803d}
+.bad {
+    color:#b91c1c}
+#clock {
+    font-size:44px;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+    margin:8px 0 16px;
+    color:#7c3aed}
+#clock.urgent {
+    color:#b91c1c}
+.times {
+    display:flex;
+    gap:8px}
+.times label {
+    flex:1;
+    padding:12px 4px;
+    border:1px solid #c4b5fd;
+    border-radius:12px;
+    font-weight:700}
+.times label:has(input:checked) {
+    background:#ede9fe}
+.times input {
+    accent-color:#7c3aed}
+#tableRows {
+    display:grid;
+    gap:5px;
+    margin:16px 0;
+    font-size:23px;
+    font-variant-numeric:tabular-nums}
+#tableRows div {
+    padding:7px;
+    background:#f1f5f9;
+    border-radius:8px}
+#finalScore {
+    font-size:68px;
+    font-weight:800;
+    color:#15803d;
+    margin:8px}
+.hint {
+    color:#475569;
+    font-size:14px}
+
+.playing {
+    display:block;
+    padding:4px 8px;
+    min-height:0}
+.playing main {
+    margin:0 auto;
+    padding:8px 12px;
+    border-radius:14px}
+.playing main>h1 {
+    display:none}
+#gameTitle {
+    font-size:15px;
+    margin:0 0 2px}
+#clock {
+    font-size:28px;
+    line-height:1;
+    margin:2px 0 4px}
+.stats {
+    font-size:11px;
+    line-height:1.1}
+.stats strong {
+    font-size:19px}
+#question {
+    font-size:clamp(28px,8vw,42px);
+    line-height:1.15;
+    margin:6px 0;
+    white-space:nowrap}
+#answer {
+    font-size:26px;
+    padding:4px;
+    height:42px}
+#check {
+    margin:4px 0 0;
+    padding:7px;
+    font-size:17px}
+#game>.secondary {
+    display:inline-block;
+    width:auto;
+    font-size:11px;
+    padding:5px 8px;
+    margin:5px 1px 0}
+.targets {
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    font-weight:700;
+    margin:4px 0 2px}
+.earned {
+    color:#15803d}
+.track {
+    height:5px;
+    background:#e2e8f0;
+    border-radius:5px;
+    overflow:hidden}
+.track i {
+    display:block;
+    height:100%;
+    background:#7c3aed}
+.medalstatus {
+    font-size:11px;
+    line-height:1.2;
+    margin-top:2px}
+.playing #form {
+    margin:0}
+ 
+#question {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.22em;
+    flex-wrap:nowrap;
+    white-space:nowrap;
+    font-size:clamp(22px,7vw,38px)}
+#question>span {
+    display:inline-block;
+    white-space:nowrap;
+    flex-shrink:0}
+ #question {
+    display:block!important;
+    white-space:nowrap!important;
+    font-size:clamp(20px,7vw,34px);
+    line-height:1.2}
+#question .ok,#question .bad {
+    display:inline!important;
+    white-space:nowrap!important}
+ .rankbar {
+    display:flex;
+    height:24px;
+    border-radius:6px;
+    overflow:hidden}
+.rankbar i {
+    display:block}
+.rankwrap {
+    position:relative;
+    margin:36px 0 8px}
+.rankarrow {
+    position:absolute;
+    top:-28px;
+    transform:translateX(-50%);
+    font-size:25px;
+    line-height:28px;
+    color:#172554}
+.ranklabels {
+    display:flex;
+    font-size:10px;
+    font-weight:700;
+    margin-bottom:16px}
+.ranklabels span {
+    text-align:center;
+    white-space:nowrap}
+.times {
+    flex-direction:column}
+.times label {
+    padding:10px;
+    text-align:left}
+.ranklabels {
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:6px 12px;
+    font-size:12px;
+    margin-top:8px}
+.ranklabels span {
+    display:inline-flex;
+    align-items:center;
+    gap:4px}
+.ranklabels i {
+    width:10px;
+    height:10px;
+    border-radius:3px;
+    display:inline-block}
+ .rankbar {
+    height:30px;
+    overflow:visible;
+    border-radius:6px;
+    gap:0}
+.rankbar i {
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    text-align:center;
+    box-sizing:border-box;
+    flex-shrink:0;
+    font-style:normal;
+    font-size:clamp(6px,1.65vw,9px);
+    font-weight:800;
+    color:#172554;
+    white-space:nowrap;
+    min-width:0}
+.rankbar i:first-child {
+    border-radius:6px 0 0 6px}
+.rankbar i:last-child {
+    border-radius:0 6px 6px 0}
+.rankwrap {
+    margin-bottom:20px}
+ #question {
+    display:flex!important;
+    justify-content:center;
+    align-items:baseline;
+    gap:.22em;
+    flex-wrap:nowrap!important}
+#question span {
+    display:inline!important;
+    flex:none}
+ #lookup h2 {
+    font-size:19px;
+    margin:12px 0}
+#lookup .choices {
+    gap:6px;
+    margin:10px 0}
+#lookup .choices button {
+    font-size:19px;
+    padding:7px}
+#tableRows {
+    font-size:19px;
+    gap:3px;
+    margin:10px 0}
+#tableRows div {
+    padding:4px 8px;
+    line-height:1.3}
+ 
 /* Respuesta y comprobación en una sola fila (práctica y competición). */
-#form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;align-items:center}#form #answer,#form #check{width:100%;min-width:0;height:48px;margin:0}#form #check{padding:0 6px;font-size:clamp(14px,4vw,17px)}
-</style></head><body><main><h1>¡Practica las tablas!</h1><section id="menu"><p>Elige una modalidad</p><button class="consult" id="consult">📖 Consultar tablas</button><button id="practice">✏️ Práctica</button><button class="competition" id="compete">🏆 Competición</button></section><section id="lookup" hidden><h2>Consultar tablas</h2><div class="choices" id="tableChoices"></div><h2 id="tableTitle"></h2><div id="tableRows"></div><button class="secondary" data-home>Menú principal</button></section><section id="setup" hidden><h2 id="setupTitle"></h2><p>Selecciona las tablas</p><div class="choices" id="choices"></div><button class="secondary" id="all">Seleccionar todas</button><button class="secondary" id="none">Deseleccionar todas</button><div id="duration" hidden><h2>Tiempo de competición</h2><div class="times"><label><input type="radio" name="time" value="60" checked> 🚀 Misión rápida (1 min)</label><label><input type="radio" name="time" value="180"> ⚔️ Gran desafío (3 min)</label><label><input type="radio" name="time" value="300"> 🔥 Desafío épico (5 min)</label></div><p class="hint">El tiempo sigue corriendo mientras se muestra la solución.</p></div><button id="start">Empezar</button><button class="secondary" data-home>Menú principal</button></section><section id="game" hidden><h2 id="gameTitle"></h2><div id="clock" hidden role="timer">00:00</div><div class="stats"><div>Aciertos<strong id="good">0</strong></div><div>Errores<strong id="bad">0</strong></div><div id="rateBox">Éxito<strong id="rate">—</strong></div></div><div id="medals" hidden></div><div id="question" role="status" aria-live="polite"></div><form id="form"><input id="answer" enterkeyhint="go" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" required aria-label="Resultado" placeholder="?"><button id="check">Comprobar</button></form><button class="secondary" id="reset">Reiniciar</button><button class="secondary" id="change">Cambiar tablas</button><button class="secondary" data-home>Menú principal</button></section><section id="result" hidden><h2>🏁 ¡Tiempo terminado!</h2><div style="font-size:36px;font-weight:800">00:00</div><div id="finalScore"></div><strong>Aciertos</strong><h2 id="finalMedal"></h2><div id="finalGraph" aria-label="Posición en la escala de rangos"></div><p id="summary"></p><p id="resultTables" class="hint"></p><button id="again">Volver a competir</button><button class="secondary" id="options">Cambiar configuración</button><button class="secondary" data-home>Menú principal</button></section></main><script>
-const $=id=>document.getElementById(id);let mode='practice',a,b,g=0,e=0,feedbackTimer,clockTimer,deadline=0,seconds=60,locked=false,active=false,selected=[],lastAnswer='';const weight=n=>n===0?.25:n===1||n===10?.5:1;
-function show(id){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;document.body.classList.toggle('playing',id==='game')}function stop(){active=false;locked=true;clearTimeout(feedbackTimer);clearInterval(clockTimer)}function home(){stop();show('menu')}document.querySelectorAll('[data-home]').forEach(x=>x.onclick=home);
-for(let n=0;n<=10;n++){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=n;input.checked=false;label.append(input,document.createTextNode(n));$('choices').append(label);const btn=document.createElement('button');btn.textContent=n;btn.setAttribute('aria-pressed','false');btn.onclick=()=>renderTable(n);$('tableChoices').append(btn)}
-function renderTable(n){$('tableTitle').textContent='Tabla del '+n;Array.from($('tableChoices').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===n)));$('tableRows').replaceChildren();for(let i=0;i<=10;i++){const row=document.createElement('div');row.textContent=`${n} × ${i} = ${n*i}`;$('tableRows').append(row)}}$('consult').onclick=()=>{show('lookup');renderTable(1)};
-const boxes=()=>Array.from($('choices').querySelectorAll('input'));function update(){$('start').disabled=!boxes().some(x=>x.checked)}$('choices').addEventListener('change',update);$('all').onclick=()=>{boxes().forEach(x=>x.checked=true);update()};$('none').onclick=()=>{boxes().forEach(x=>x.checked=false);update()};function setup(m){stop();mode=m;$('setupTitle').textContent=m==='competition'?'🏆 Competición':'✏️ Práctica';$('duration').hidden=m!=='competition';show('setup');update()}$('practice').onclick=()=>{boxes().forEach(x=>x.checked=false);setup('practice')};$('compete').onclick=()=>{boxes().forEach(x=>x.checked=false);setup('competition')};$('change').onclick=()=>setup(mode);$('options').onclick=()=>setup('competition');
-function goals(){return ({60:[8,12,15,18],180:[22,32,41,49],300:[34,51,64,76]})[seconds]||[8,12,15,18]}function medal(){const [bronze,silver,gold,platinum]=goals();return g>=platinum?'🌟 Leyenda':g>=gold?'⚡ Superhéroe':g>=silver?'🦸 Héroe':g>=bronze?'🛡️ Guardián':'🌱 Aprendiz'}function stats(){const [bronze,silver,gold,platinum]=goals();$('medals').innerHTML=`<div class="targets">${[[bronze,'🛡️'],[silver,'🦸'],[gold,'⚡'],[platinum,'🌟']].map(([n,icon])=>`<span class="${g>=n?'earned':''}">${icon} ${n}${g>=n?' ✓':''}</span>`).join('')}</div><div class="track"><i style="width:${Math.min(100,g/platinum*100)}%"></i></div><div class="medalstatus">${medal()}</div>`;$('good').textContent=g;$('bad').textContent=e;$('rate').textContent=g+e?Math.round(100*g/(g+e))+'%':'—'}function expired(){return mode==='competition'&&Date.now()>=deadline}function tick(){if(!active)return;const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));$('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('clock').classList.toggle('urgent',left<=10);if(expired())finish()}
-function finalGraph(){const [b,s,o,p]=goals(),edges=[0,b,s,o,p],colors=['#cbd5e1','#b87333','#a8b5c5','#eab308','#67c9dc'],names=['Aprendiz','Guardián','Héroe','Superhéroe','Leyenda'];const last=11, usable=100-last, widths=edges.slice(0,4).map((v,i)=>usable*(edges[i+1]-v)/p);widths.push(last);const pos=g>=p?usable+last/2:usable*g/p;$('finalGraph').innerHTML=`<div class="rankwrap"><span class="rankarrow" style="left:${Math.max(1,pos)}%">▼</span><div class="rankbar">${colors.map((c,i)=>`<i style="width:${widths[i]}%;background:${c}">${names[i]}</i>`).join('')}</div></div>`}function finish(){if(!active)return;stop();$('clock').textContent='00:00';$('answer').blur();$('finalScore').textContent=g;$('finalMedal').textContent=g>=goals()[3]?'🌟 ¡ERES UNA LEYENDA!':medal();finalGraph();$('summary').textContent=`${e} errores · ${g+e?Math.round(100*g/(g+e)):0}% de aciertos · ${seconds/60} min`;$('resultTables').textContent='Tablas: '+selected.join(', ');show('result')}
-function randomInt(n){const buf=new Uint32Array(1),limit=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(buf)}while(buf[0]>=limit);return buf[0]%n}function next(){if(!active)return;if(expired()){finish();return}let x=randomInt(selected.reduce((sum,n)=>sum+4*weight(n),0));a=selected[selected.length-1];for(const n of selected){x-=4*weight(n);if(x<0){a=n;break}}b=1+randomInt(10);$('question').className='';$('question').innerHTML=`<span>${a} × ${b} =</span><span>?</span>`;$('answer').value='';$('check').removeAttribute('aria-disabled');locked=false;$('answer').focus({preventScroll:true})}
-function start(){stop();if(!selected.length)return;g=e=0;active=true;locked=false;show('game');$('gameTitle').textContent=mode==='competition'?'🏆 Competición':'✏️ Práctica';$('clock').hidden=mode!=='competition';$('medals').hidden=true;document.querySelector('#game .stats').hidden=false;$('rateBox').hidden=mode==='competition';stats();if(mode==='competition'){deadline=Date.now()+seconds*1000;tick();clockTimer=setInterval(tick,100)}next()}
-$('start').onclick=()=>{selected=boxes().filter(x=>x.checked).map(x=>Number(x.value));seconds=Number(document.querySelector('input[name=time]:checked').value);start()};$('again').onclick=start;$('reset').onclick=start;$('check').addEventListener('pointerdown',ev=>ev.preventDefault());$('answer').addEventListener('input',()=>{if(locked)$('answer').value=lastAnswer});$('form').addEventListener('submit',ev=>{ev.preventDefault();if(!active)return;if(expired()){finish();return}if(locked||!/^\d+$/.test($('answer').value.trim()))return;locked=true;lastAnswer=$('answer').value;const ok=Number(lastAnswer)===a*b;if(ok)g++;else e++;stats();$('question').innerHTML=`<span>${a} × ${b} =</span><span class="${ok?'ok':'bad'}">${a*b} ${ok?'✓':'✗'}</span>`;$('answer').focus({preventScroll:true});$('check').setAttribute('aria-disabled','true');feedbackTimer=setTimeout(next,mode==='competition'?(ok?150:650):(ok?1000:3000))});document.addEventListener('visibilitychange',()=>{if(active&&mode==='competition')tick()});update();
-</script></body></html>
+#form {
+    display:grid;
+    grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+    gap:8px;
+    align-items:center}
+#form #answer,#form #check {
+    width:100%;
+    min-width:0;
+    height:48px;
+    margin:0}
+#form #check {
+    padding:0 6px;
+    font-size:clamp(14px,4vw,17px)}
+
+.playerline {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px}
+.playerline { margin-bottom:12px; }
+.playerline strong { min-width:0; overflow-wrap:anywhere; }
+.playing .playerline { margin-bottom:4px; font-size:13px; }
+.playing .playerline button { padding:4px 8px; font-size:12px; }
+#countdownNumber { font-size:76px; font-weight:800; color:#7c3aed; margin:20px 0; }
+.playerline button {
+    width:auto;
+    margin:0;
+    padding:8px;
+    font-size:14px}
+.rankselect {
+    display:flex;
+    gap:8px;
+    margin:12px 0}
+.rankselect select,#playerName,#savedPlayers {
+    width:100%;
+    padding:10px;
+    border:1px solid #93c5fd;
+    border-radius:8px;
+    font-size:16px;
+    background:white;
+    color:#172554}
+.ranktable {
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px}
+.ranktable th,.ranktable td {
+    padding:7px 3px;
+    border-bottom:1px solid #e2e8f0;
+    overflow-wrap:anywhere}
+.ranktable td:nth-child(2) {
+    text-align:left}
+.ranktable tr.mine {
+    background:#dbeafe}
+#rankingButton {
+    background:#b45309}
+#globalResult,#personalResult {
+    font-size:14px;
+    white-space:pre-line}
+.rankscroll {
+    overflow-x:auto}
+
+.recordgrid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px}
+.recordcard {
+    border:1px solid #bfdbfe;
+    border-radius:14px;
+    padding:10px 4px;
+    background:#f8fafc;
+    font-size:12px;
+    overflow-wrap:anywhere}
+.recordscore {
+    font-size:36px;
+    font-weight:800;
+    color:#15803d}
+.recordcard p {
+    line-height:1.6}
+.level0 {
+    color:#64748b}
+.level1 {
+    color:#a16207}
+.level2 {
+    color:#475569}
+.level3 {
+    color:#a16207}
+.level4 {
+    color:#087e76}
+  </style>
+ </head>
+ <body>
+  <main>
+   <h1>
+    ¡Practica las tablas!
+   </h1>
+    <div class="playerline" id="playerHeader">
+     <strong id="currentPlayer">
+      👤 Sin jugador seleccionado
+     </strong>
+     <button class="secondary" id="switchPlayer">
+      Cambiar jugador
+     </button>
+    </div>
+   <section id="menu">
+    <p>
+     Elige una modalidad
+    </p>
+    <button class="consult" id="consult">
+     📖 Consultar tablas
+    </button>
+    <button id="practice">
+     ✏️ Práctica
+    </button>
+    <button class="competition" id="compete">
+     🏆 Competición
+    </button>
+    <button id="rankingButton">
+     🥇 Ranking
+    </button>
+    <button class="secondary" id="recordsButton">
+     ⭐ Mis récords
+    </button>
+   </section>
+   <section hidden="" id="players">
+    <h2>
+     ¿Quién va a jugar?
+    </h2>
+    <p class="hint">
+     Selecciona tu nombre de la lista de jugadores.
+    </p>
+    <select aria-label="Jugadores disponibles" id="savedPlayers">
+    </select>
+    <button id="choosePlayer">
+     Elegir jugador
+    </button>
+    <p id="playerError" role="status">
+    </p>
+    <button class="secondary" id="retryPlayers">
+     Actualizar
+    </button>
+    <button class="secondary" id="cancelPlayer">
+     Volver
+    </button>
+   </section>
+   <section hidden="" id="ranking">
+    <h2>
+     🏆 Ranking global
+    </h2>
+    <div class="rankselect">
+     <select aria-label="Duración" id="rankDuration">
+      <option value="60">
+       1 min
+      </option>
+      <option value="180">
+       3 min
+      </option>
+      <option value="300">
+       5 min
+      </option>
+     </select>
+     <select aria-label="Periodo" id="rankPeriod">
+      <option value="day">
+       Hoy
+      </option>
+      <option value="week">
+       Semana
+      </option>
+      <option value="month">
+       Mes
+      </option>
+      <option value="all">
+       Histórico
+      </option>
+     </select>
+    </div>
+    <p id="rankStatus" role="status">
+    </p>
+    <div class="rankscroll" id="rankContent">
+    </div>
+    <button class="secondary" id="refreshRank">
+     Actualizar
+    </button>
+    <button class="secondary" data-home="">
+     Menú principal
+    </button>
+   </section>
+   <section hidden="" id="records">
+    <h2>
+     ⭐ Mis récords
+    </h2>
+    <div class="rankselect">
+     <select aria-label="Periodo" id="recordPeriod">
+      <option value="all">
+       Histórico
+      </option>
+      <option value="day">
+       Hoy
+      </option>
+      <option value="week">
+       Semana
+      </option>
+      <option value="month">
+       Mes
+      </option>
+     </select>
+    </div>
+    <div id="recordContent">
+    </div>
+    <button class="secondary" data-home="">
+     Menú principal
+    </button>
+   </section>
+   <section hidden="" id="lookup">
+    <h2>
+     Consultar tablas
+    </h2>
+    <div class="choices" id="tableChoices">
+    </div>
+    <h2 id="tableTitle">
+    </h2>
+    <div id="tableRows">
+    </div>
+    <button class="secondary" data-home="">
+     Menú principal
+    </button>
+   </section>
+   <section hidden="" id="setup">
+    <h2 id="setupTitle">
+    </h2>
+    <p class="hint" id="rankingHint" hidden>
+     🏆 Cuantas más tablas selecciones, mayor prioridad tendrás en el ranking.
+    </p>
+    <p>
+     Selecciona las tablas
+    </p>
+    <div class="choices" id="choices">
+    </div>
+    <button class="secondary" id="all">
+     Seleccionar todas
+    </button>
+    <button class="secondary" id="none">
+     Deseleccionar todas
+    </button>
+    <div hidden="" id="duration">
+     <h2>
+      Tiempo de competición
+     </h2>
+     <div class="times">
+      <label>
+       <input checked="" name="time" type="radio" value="60"/>
+       🚀 Misión rápida (1 min)
+      </label>
+      <label>
+       <input name="time" type="radio" value="180"/>
+       ⚔️ Gran desafío (3 min)
+      </label>
+      <label>
+       <input name="time" type="radio" value="300"/>
+       🔥 Desafío épico (5 min)
+      </label>
+     </div>
+    </div>
+    <button id="start">
+     Empezar
+    </button>
+    <button class="secondary" data-home="">
+     Menú principal
+    </button>
+   </section>
+   <section hidden id="countdown">
+    <h2>🏆 ¡Prepárate!</h2>
+    <p>La competición empieza en…</p>
+    <div id="countdownNumber" role="status" aria-live="polite">3</div>
+    <button class="secondary" data-home>Cancelar</button>
+   </section>
+   <section hidden="" id="game">
+    <h2 id="gameTitle">
+    </h2>
+    <div hidden="" id="clock" role="timer">
+     00:00
+    </div>
+    <div class="stats">
+     <div>
+      Aciertos
+      <strong id="good">
+       0
+      </strong>
+     </div>
+     <div>
+      Errores
+      <strong id="bad">
+       0
+      </strong>
+     </div>
+     <div id="rateBox">
+      Éxito
+      <strong id="rate">
+       —
+      </strong>
+     </div>
+    </div>
+    <div hidden="" id="medals">
+    </div>
+    <div aria-live="polite" id="question" role="status">
+    </div>
+    <form id="form">
+     <input aria-label="Resultado" autocomplete="off" enterkeyhint="go" id="answer" inputmode="numeric" pattern="[0-9]+" placeholder="?" required="" type="text"/>
+     <button id="check">
+      Comprobar
+     </button>
+    </form>
+    <button class="secondary" id="reset">
+     Reiniciar
+    </button>
+    <button class="secondary" id="change">
+     Cambiar tablas
+    </button>
+    <button class="secondary" data-home="">
+     Menú principal
+    </button>
+   </section>
+   <section hidden="" id="result">
+    <h2>
+     🏁 ¡Tiempo terminado!
+    </h2>
+    <div style="font-size:36px;font-weight:800">
+     00:00
+    </div>
+    <div id="finalScore">
+    </div>
+    <strong>
+     Aciertos
+    </strong>
+    <h2 id="finalMedal">
+    </h2>
+    <div aria-label="Posición en la escala de rangos" id="finalGraph">
+    </div>
+    <p id="summary">
+    </p>
+    <p class="hint" id="resultTables">
+    </p>
+    <p id="personalResult">
+    </p>
+    <p id="globalResult" role="status">
+    </p>
+    <button class="secondary" id="resultRank">
+     Ver ranking
+    </button>
+    <button id="again">
+     Volver a competir
+    </button>
+    <button class="secondary" id="options">
+     Cambiar configuración
+    </button>
+    <button class="secondary" data-home="">
+     Menú principal
+    </button>
+   </section>
+  </main>
+  <script>
+   const $=id=>document.getElementById(id);
+let mode='practice',a,b,g=0,e=0,feedbackTimer,clockTimer,countdownTimer,deadline=0,seconds=60,locked=false,active=false,selected=[],lastAnswer='';
+const weight=n=>n===0?.25:n===1||n===10?.5:1;
+function show(id){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;
+document.body.classList.toggle('playing',id==='game')}
+function stop(){active=false;locked=true;clearTimeout(feedbackTimer);clearInterval(clockTimer);clearInterval(countdownTimer)}
+function home(){stop();
+show('menu')}document.querySelectorAll('[data-home]').forEach(x=>x.onclick=home);
+for(let n=0;n<=10;n++){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=n;input.checked=false;label.append(input,document.createTextNode(n));
+$('choices').append(label);
+const btn=document.createElement('button');btn.textContent=n;btn.setAttribute('aria-pressed','false');btn.onclick=()=>renderTable(n);
+$('tableChoices').append(btn)}
+function renderTable(n){$('tableTitle').textContent='Tabla del '+n;Array.from($('tableChoices').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===n)));
+$('tableRows').replaceChildren();for(let i=0;i<=10;i++){const row=document.createElement('div');row.textContent=`${n} × ${i} = ${n*i}`;
+$('tableRows').append(row)}}
+$('consult').onclick=()=>{show('lookup');renderTable(1)};
+const boxes=()=>Array.from($('choices').querySelectorAll('input'));
+function update(){$('start').disabled=!boxes().some(x=>x.checked)}
+$('choices').addEventListener('change',update);
+$('all').onclick=()=>{boxes().forEach(x=>x.checked=true);update()};
+$('none').onclick=()=>{boxes().forEach(x=>x.checked=false);update()};
+function setup(m){stop();mode=m;
+$('setupTitle').textContent=m==='competition'?'🏆 Competición':'✏️ Práctica';
+$('duration').hidden=m!=='competition';
+$('rankingHint').hidden=m!=='competition';
+show('setup');update()}
+$('practice').onclick=()=>{boxes().forEach(x=>x.checked=false);setup('practice')};
+$('compete').onclick=()=>{boxes().forEach(x=>x.checked=false);setup('competition')};
+$('change').onclick=()=>setup(mode);
+$('options').onclick=()=>setup('competition');
+function goals(){return ({60:[8,12,15,18],180:[22,32,41,49],300:[34,51,64,76]})[seconds]||[8,12,15,18]}
+function medal(){const [bronze,silver,gold,platinum]=goals();
+return g>=platinum?'🌟 Leyenda':g>=gold?'⚡ Superhéroe':g>=silver?'🦸 Héroe':g>=bronze?'🛡️ Guardián':'🌱 Aprendiz'}
+function stats(){const [bronze,silver,gold,platinum]=goals();
+$('medals').innerHTML=`<div class="targets">${[[bronze,'🛡️'],[silver,'🦸'],[gold,'⚡'],[platinum,'🌟']].map(([n,icon])=>`<span class="${g>=n?'earned':''}">${icon} ${n}${g>=n?' ✓':''}</span>`).join('')}</div><div class="track"><i style="width:${Math.min(100,g/platinum*100)}%"></i></div><div class="medalstatus">${medal()}</div>`;
+$('good').textContent=g;
+$('bad').textContent=e;
+$('rate').textContent=g+e?Math.round(100*g/(g+e))+'%':'—'}
+function expired(){return mode==='competition'&&Date.now()>=deadline}
+function tick(){if(!active)return;
+const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+$('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+$('clock').classList.toggle('urgent',left<=10);if(expired())finish()}
+function finalGraph(){const [b,s,o,p]=goals(),edges=[0,b,s,o,p],colors=['#cbd5e1','#b87333','#a8b5c5','#eab308','#67c9dc'],names=['Aprendiz','Guardián','Héroe','Superhéroe','Leyenda'];
+const last=11, usable=100-last, widths=edges.slice(0,4).map((v,i)=>usable*(edges[i+1]-v)/p);widths.push(last);
+const pos=g>=p?usable+last/2:usable*g/p;
+$('finalGraph').innerHTML=`<div class="rankwrap"><span class="rankarrow" style="left:${Math.max(1,pos)}%">▼</span><div class="rankbar">${colors.map((c,i)=>`<i style="width:${widths[i]}%;background:${c}">${names[i]}</i>`).join('')}</div></div>`}
+function finish(){if(!active)return;stop();
+$('clock').textContent='00:00';
+$('answer').blur();
+$('finalScore').textContent=g;
+const [guardian, hero, superhero, legend] = goals();
+$('finalMedal').textContent = g >= legend ? '🌟 ¡ERES UNA LEYENDA!'
+    : g >= superhero ? '⚡ ¡ERES UN SUPERHÉROE!'
+    : g >= hero ? '🦸 ¡ERES UN HÉROE!'
+    : g >= guardian ? '🛡️ ¡ERES UN GUARDIÁN!'
+    : '🌱 ¡ERES UN APRENDIZ!';
+finalGraph();
+$('summary').textContent=`${e} errores · ${g+e?Math.round(100*g/(g+e)):0}% de aciertos · ${seconds/60} min`;
+$('resultTables').textContent='Tablas: '+selected.join(', ');
+show('result');publishResult()}
+function randomInt(n){const buf=new Uint32Array(1),limit=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(buf)}while(buf[0]>=limit);
+return buf[0]%n}
+function next(){if(!active)return;if(expired()){finish();return}
+let x=randomInt(selected.reduce((sum,n)=>sum+4*weight(n),0));a=selected[selected.length-1];for(const n of selected){x-=4*weight(n);if(x<0){a=n;break}}b=1+randomInt(10);
+$('question').className='';
+$('question').innerHTML=`<span>${a} × ${b} =</span><span>?</span>`;
+$('answer').value='';
+$('check').removeAttribute('aria-disabled');locked=false;
+$('answer').focus({preventScroll:true})}
+// Cuenta atrás previa: no consume tiempo de competición.
+function start() {
+    stop();
+    if (!selected.length) return;
+    if (mode !== 'competition') { beginGame(); return; }
+    show('countdown');
+    const readyAt = Date.now() + 3000;
+    $('countdownNumber').textContent = '3';
+    countdownTimer = setInterval(() => {
+        const remaining = Math.ceil((readyAt - Date.now()) / 1000);
+        if (remaining <= 0) {
+            clearInterval(countdownTimer);
+            beginGame();
+        } else {
+            $('countdownNumber').textContent = String(remaining);
+        }
+    }, 50);
+}
+function beginGame(){stop();if(!selected.length)return;g=e=0;active=true;locked=false;
+show('game');
+$('gameTitle').textContent=mode==='competition'?'🏆 Competición':'✏️ Práctica';
+$('clock').hidden=mode!=='competition';
+$('medals').hidden=true;
+document.querySelector('#game .stats').hidden=false;
+$('rateBox').hidden=mode==='competition';stats();if(mode==='competition'){deadline=Date.now()+seconds*1000;tick();clockTimer=setInterval(tick,100)}next()}
+$('start').onclick=()=>{selected=boxes().filter(x=>x.checked).map(x=>Number(x.value));seconds=Number(document.querySelector('input[name=time]:checked').value);start()};
+$('again').onclick=start;
+$('reset').onclick=start;
+$('check').addEventListener('pointerdown',ev=>ev.preventDefault());
+$('answer').addEventListener('input',()=>{if(locked)$('answer').value=lastAnswer});
+$('form').addEventListener('submit',ev=>{ev.preventDefault();if(!active)return;if(expired()){finish();return}if(locked||!/^\d+$/.test($('answer').value.trim()))return;locked=true;lastAnswer=$('answer').value;
+const ok=Number(lastAnswer)===a*b;if(ok)g++;else e++;stats();
+$('question').innerHTML=`<span>${a} × ${b} =</span><span class="${ok?'ok':'bad'}">${a*b} ${ok?'✓':'✗'}</span>`;
+$('answer').focus({preventScroll:true});
+$('check').setAttribute('aria-disabled','true');feedbackTimer=setTimeout(next,mode==='competition'?(ok?150:650):(ok?1000:3000))});
+document.addEventListener('visibilitychange',()=>{if(active&&mode==='competition')tick()});update();
+
+const API='https://script.google.com/macros/s/AKfycby-E52GLlqrcVfQgsCPKi-wnZLciV2F5mCCxUNdiFMf8a0X2BMRHnWNR8NGSMagSs16qg/exec';
+// Gestión de jugadores y almacenamiento local
+const KEY = 'multiplicaciones.profiles.v2';
+const periods = {day:'Hoy',week:'Semana',month:'Mes',all:'Histórico'};
+let storageOK = true;
+let state = {current:null, records:{}};
+let players = [];
+try { const saved = JSON.parse(localStorage.getItem(KEY)); if(saved && saved.records) state = saved; } catch { storageOK = false; }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { storageOK = false; } }
+const player = () => players.find(p => String(p.id) === String(state.current));
+function selectPlayer(p) {
+    state.current = String(p.id);
+    state.records[state.current] ||= {};
+    persist();
+    $('currentPlayer').textContent = '👤 ' + p.name;
+    show('menu');
+}
+async function openPlayers(auto = false) {
+    show('players');
+    $('choosePlayer').disabled = true;
+    $('cancelPlayer').hidden = !player();
+    $('playerError').textContent = 'Cargando jugadores…';
+    try {
+        const response = await fetch(API + '?action=players&_=' + Date.now());
+        const out = await response.json();
+        if (!out.ok) throw Error(out.error);
+        players = out.players;
+        $('currentPlayer').textContent = player() ? '👤 ' + player().name : '👤 Sin jugador seleccionado';
+        const list = $('savedPlayers');
+        list.replaceChildren();
+        for (const p of players) {
+            const option = document.createElement('option');
+            option.value = String(p.id);
+            option.textContent = p.name;
+            list.append(option);
+        }
+        if (player()) list.value = state.current;
+        $('choosePlayer').disabled = !players.length;
+        $('cancelPlayer').hidden = !player();
+        $('playerError').textContent = players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos.';
+        if (auto && player()) selectPlayer(player());
+    } catch (error) {
+        $('playerError').textContent = 'No se pudo cargar la lista. Pulsa Actualizar.';
+        console.error(error);
+    }
+}
+$('switchPlayer').onclick = () => {
+    if ((active || !$('countdown').hidden) && !confirm('¿Cambiar de jugador? Se perderá la partida actual.')) return;
+    stop();
+    openPlayers();
+};
+$('cancelPlayer').onclick = home;
+$('choosePlayer').onclick = () => { const p = players.find(p => String(p.id) === $('savedPlayers').value); if(p) selectPlayer(p); };
+$('retryPlayers').onclick = () => openPlayers();
+// Periodos y publicación de resultados
+function keys(now=new Date()){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+const get=t=>parts.find(p=>p.type===t).value;
+const day=`${get('year')}-${get('month')}-${get('day')}`;
+const monday=new Date(day+'T12:00:00Z');monday.setUTCDate(monday.getUTCDate()-(monday.getUTCDay()+6)%7);
+return {day,week:monday.toISOString().slice(0,10),month:day.slice(0,7),all:'all'}}
+function better(a,b){return !b||a.tables.length>b.tables.length||(a.tables.length===b.tables.length&&(a.correct>b.correct||(a.correct===b.correct&&a.errors<b.errors)))}
+let resultToken=0;
+async function publishResult(){const token=++resultToken,p=player();if(!p)return;
+const now=new Date(),k=keys(now),data={playerId:p.id,duration:seconds,tables:[...selected],correct:g,errors:e},record={...data,date:now.toISOString()};
+const improved=[];for(const period of Object.keys(periods)){const id=seconds+'_'+period,old=state.records[String(p.id)][id];if(!old||old.periodKey!==k[period]||better(record,old)){state.records[String(p.id)][id]={...record,periodKey:k[period]};improved.push(periods[period])}}persist();
+$('personalResult').textContent=improved.length?'⭐ Nuevo récord personal: '+improved.join(', '):'';if(!storageOK)$('personalResult').textContent+='\nNo se pudo guardar en el navegador.';
+$('globalResult').textContent='Consultando ranking global…';try{const response=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data),redirect:'follow'});
+const out=await response.json();if(!out.ok)throw Error(out.error||'Error de API');if(token!==resultToken)return;
+$('globalResult').textContent=Object.entries(periods).map(([id,label])=>{const r=out.results[id];
+return label+': '+(r.classified?(r.updated?'🏆 ':'')+r.position+'.º'+(r.updated?' (nuevo registro)':' (mejor marca)'):'Fuera del Top 20')}).join('\n')}catch(err){if(token===resultToken)$('globalResult').textContent='No se pudo confirmar el ranking global. Tu récord local se conserva si el navegador permite guardarlo.';console.error(err)}}
+function makeTable(headers,rows){const t=document.createElement('table');t.className='ranktable';
+const head=t.createTHead().insertRow();for(const h of headers){const th=document.createElement('th');th.textContent=h;head.append(th)}
+const body=t.createTBody();for(const row of rows){const tr=body.insertRow();for(const v of row)tr.insertCell().textContent=v}return t}
+let rankToken=0;async function loadRanking(){const token=++rankToken,d=$('rankDuration').value,p=$('rankPeriod').value;
+$('rankStatus').textContent='Cargando…';
+$('rankContent').replaceChildren();try{const r=await fetch(API+'?action=ranking&duration='+d+'&period='+p+'&_='+Date.now());
+const out=await r.json();if(!out.ok)throw Error(out.error);if(token!==rankToken)return;
+$('rankStatus').textContent=periodLabel(p,out.periodKey)+(out.ranking.length?'':' · Todavía no hay resultados');
+$('rankContent').append(makeTable(['Pos.','Jugador','Tablas','✓','✗','Fecha y hora'],out.ranking.map(x=>[x.position,x.name,x.tableCount,x.correct,x.errors,new Date(x.date).toLocaleString('es-ES',{timeZone:'Europe/Madrid',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',year:'2-digit'})])))}catch(err){if(token===rankToken)$('rankStatus').textContent='No se pudo cargar el ranking. Pulsa Actualizar.';console.error(err)}}
+function openRanking(){show('ranking');loadRanking()}
+$('rankingButton').onclick=openRanking;
+$('resultRank').onclick=()=>{$('rankDuration').value=String(seconds);openRanking()};
+$('refreshRank').onclick=loadRanking;
+$('rankDuration').onchange=$('rankPeriod').onchange=loadRanking;
+// Récords personales y etiquetas de calendario
+function periodLabel(period, key) {
+    if (period === 'all') return 'Todos los tiempos';
+    const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    const [year,month,day] = key.split('-').map(Number);
+    if (period === 'day') return `${day} de ${months[month-1]} del ${year}`;
+    if (period === 'month') return months[month-1][0].toUpperCase()+months[month-1].slice(1);
+    const thursday = new Date(Date.UTC(year,month-1,day+3));
+    const week = Math.ceil(((thursday-Date.UTC(thursday.getUTCFullYear(),0,1))/86400000+1)/7);
+    return 'Semana '+week;
+}
+function renderRecords() {
+    const p = player();
+    const period = $('recordPeriod').value;
+    const key = keys()[period];
+    const content = $('recordContent');
+    content.replaceChildren();
+    const heading = document.createElement('p');
+    heading.textContent = periodLabel(period,key);
+    content.append(heading);
+    const grid = document.createElement('div');
+    grid.className = 'recordgrid';
+    for (const duration of [60,180,300]) {
+        const r = state.records[String(p.id)]?.[duration+'_'+period];
+        const card = document.createElement('article');
+        card.className = 'recordcard';
+        const valid = r && r.periodKey === key;
+        const thresholds = {60:[8,12,15,18],180:[22,32,41,49],300:[34,51,64,76]}[duration];
+        const level = valid ? thresholds.filter(n=>r.correct>=n).length : 0;
+        const names = ['🌱 Aprendiz','🛡️ Guardián','🦸 Héroe','⚡ Superhéroe','🌟 Leyenda'];
+        card.innerHTML = `<strong>${duration/60} min</strong>${valid ? `<div class="recordscore">${r.correct}</div><small>Aciertos</small><p>${r.tables.length} tablas<br>${r.errors} fallos</p><strong class="level${level}">${names[level]}</strong>` : '<p>¡Juega tu primera partida!</p>'}`;
+        grid.append(card);
+    }
+    content.append(grid);
+}
+$('recordsButton').onclick = () => { renderRecords(); show('records'); };
+$('recordPeriod').onchange = renderRecords;
+openPlayers(true);
+  </script>
+ </body>
+</html>
