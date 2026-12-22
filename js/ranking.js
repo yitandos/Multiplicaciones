@@ -1,17 +1,17 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261221.9';
-import { show } from './navigation.js?v=20261221.9';
-import { player } from './players.js?v=20261221.9';
-import { seconds } from './game.js?v=20261221.9';
-import { periods, TIMEZONE } from './config.js?v=20261221.9';
-import { periodLabel } from './periods.js?v=20261221.9';
-import { SCORE_VERSION, score } from './scoring.js?v=20261221.9';
-import { fetchRanking, submitResult, newSubmissionId } from './api.js?v=20261221.9';
+import { $ } from './dom.js?v=20261222.2';
+import { show } from './navigation.js?v=20261222.2';
+import { player } from './players.js?v=20261222.2';
+import { seconds } from './game.js?v=20261222.2';
+import { periods, TIMEZONE } from './config.js?v=20261222.2';
+import { periodLabel } from './periods.js?v=20261222.2';
+import { SCORE_VERSION, score } from './scoring.js?v=20261222.2';
+import { fetchRanking, submitResult, newSubmissionId } from './api.js?v=20261222.2';
 let resultToken = 0, pendingResult = null;
 export function publishResult(result) {
     const p = player();
     if (!p) return;
-    pendingResult = { playerId:p.id, ...result, submissionId:newSubmissionId() };
+    pendingResult = { playerId:p.id, sessionToken:p.sessionToken, ...result, submissionId:newSubmissionId() };
     return savePendingResult();
 }
 async function savePendingResult() {
@@ -105,12 +105,15 @@ function makeTable(headers, rows) {
 }
 let rankToken = 0;
 async function loadRanking() {
-    const token = ++rankToken, d = $('rankDuration').value, p = $('rankPeriod').value;
+    const token = ++rankToken, d = $('rankDuration').value, selection = $('rankPeriod').value;
+    const group = selection.startsWith('group:') ? selection.slice(6) : null;
+    const p = group ? 'all' : selection;
+    $('rankTitle').textContent = '🏆 ' + (group || 'Ranking global');
     $('rankStatus').textContent = 'Cargando…';
     $('rankContent').replaceChildren();
     try {
-        const out = await fetchRanking(d, p);
-        if (!out.ok || out.scoreVersion !== SCORE_VERSION)
+        const out = await fetchRanking(d, p, group);
+        if (!out.ok || out.scoreVersion !== SCORE_VERSION || (group && out.group !== group))
             throw Error(out.error || 'Backend pendiente de actualizar');
         if (token !== rankToken)
             return;

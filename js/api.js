@@ -1,5 +1,5 @@
 // api — Multiplicaciones
-import { API } from './config.js?v=20261221.9';
+import { API } from './config.js?v=20261222.2';
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 function endpoint(params) {
@@ -36,9 +36,12 @@ function post(data, mode = 'cors') {
     });
 }
 export function fetchPlayers() { return query({ action:'players' }); }
-export function fetchRanking(duration, period) { return query({ action:'ranking', duration, period }); }
-export function fetchRecords(playerId, period) { return query({ action:'records', playerId, period }); }
-export function createPlayer(name) { return post({ action:'createPlayer', name }); }
+export function fetchRanking(duration, period, group = null) { return query({ action:'ranking', duration, period, ...(group ? {group} : {}) }); }
+export function fetchRecords(playerId, period, sessionToken) { return post({ action:'records', playerId, period, sessionToken }); }
+export function createPlayer(name, accessId, group) { return post({ action:'createPlayer', name, accessId, group }); }
+export function changePlayerGroup(playerId, sessionToken, group) { return post({ action:'changeGroup', playerId, sessionToken, group }); }
+export function loginPlayer(playerId, accessId) { return post({ action:'login', playerId, accessId }); }
+export function resumePlayer(playerId, sessionToken) { return post({ action:'resume', playerId, sessionToken }); }
 
 export function newSubmissionId() {
     const bytes = new Uint8Array(16);

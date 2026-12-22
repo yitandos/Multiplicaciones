@@ -1,11 +1,11 @@
 // records — Multiplicaciones
-import { $ } from './dom.js?v=20261221.9';
-import { fetchRecords } from './api.js?v=20261221.9';
-import { player } from './players.js?v=20261221.9';
-import { show } from './navigation.js?v=20261221.9';
-import { periodLabel } from './periods.js?v=20261221.9';
-import { DURATIONS } from './config.js?v=20261221.9';
-import { SCORE_VERSION } from './scoring.js?v=20261221.9';
+import { $ } from './dom.js?v=20261222.2';
+import { fetchRecords } from './api.js?v=20261222.2';
+import { player } from './players.js?v=20261222.2';
+import { show } from './navigation.js?v=20261222.2';
+import { periodLabel } from './periods.js?v=20261222.2';
+import { DURATIONS } from './config.js?v=20261222.2';
+import { SCORE_VERSION } from './scoring.js?v=20261222.2';
 let requestToken = 0;
 async function renderRecords() {
     const p = player(), period = $('recordPeriod').value, token = ++requestToken;
@@ -13,7 +13,7 @@ async function renderRecords() {
     content.textContent = 'Cargando récords…';
     if (!p) return;
     try {
-        const out = await fetchRecords(p.id, period);
+        const out = await fetchRecords(p.id, period, p.sessionToken);
         if (!out.ok || out.scoreVersion !== SCORE_VERSION || !Array.isArray(out.records)) throw Error(out.error || 'API no actualizada');
         if (token !== requestToken || player()?.id !== p.id) return;
         content.replaceChildren();

@@ -7,7 +7,7 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 ## Modalidades
 
 - **📖 Consultar tablas:** repaso de las tablas del 0 al 10.
-- **🧠 Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
+- **💪 Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
 
 | Desafío | Duración |
@@ -78,13 +78,24 @@ La barra final muestra los nombres e iconos centrados, con la flecha dentro del 
 
 ## 👤 Jugadores
 
-- Selección de jugadores activos de una lista centralizada en Google Sheets, ordenada alfabéticamente.
-- Alta de nuevos jugadores desde la pantalla de selección mediante un nombre o alias de 2 a 30 caracteres.
-- El servidor asigna un ID numérico único y permanente y la fecha y hora de creación.
-- No se permiten nombres duplicados (ignorando mayúsculas/minúsculas y espacios redundantes), incluidos los de jugadores inactivos.
-- La fecha de creación se conserva en Google Sheets, pero no se muestra en la pantalla de selección. Para jugadores antiguos queda vacía si no se conocía.
-- El nombre y el botón Cambiar están en la cabecera. El último jugador elegido se recuerda mediante `localStorage`.
-- El administrador puede cambiar el nombre o desactivar al jugador en la hoja `Jugadores`. No debe reutilizar IDs. Al indicar `ACTIVO = FALSE`, el jugador desaparece de la selección y del ranking; se conservan sus récords vigentes y vuelve a competir con ellos al reactivarse.
+- Lista de jugadores activos de Google Sheets, ordenada alfabéticamente. El botón **Jugadores** está siempre en la cabecera.
+- **Crear jugador** abre una pantalla propia: nombre o alias de 2 a 30 caracteres e ID de acceso elegido de 0 a 99 y grupo. El número se muestra con dos cifras (por ejemplo, 07); se admite escribir 7 o 07.
+- El nombre es único, ignorando mayúsculas/minúsculas y espacios redundantes, incluso entre jugadores inactivos. Distintos jugadores pueden elegir el mismo ID de acceso.
+- Para entrar desde un navegador o dispositivo nuevo, selecciona tu nombre y escribe tu ID de acceso. Una vez identificado, el juego recuerda ese jugador en el navegador; si lo comparte con otros jugadores, puede alternar entre los que ya se han identificado.
+- La cabecera muestra el nombre y el ID de acceso del jugador actual. El listado público y el ranking solo muestran los nombres, nunca los códigos de acceso.
+- En la pestaña `Jugadores` se conserva el identificador interno único y permanente (`ID`), el nombre, el estado, la fecha de creación y el ID de acceso elegido (`ID_ACCESO`) y grupo (`GRUPO`). Los récords mantienen su vínculo con el identificador interno.
+- El administrador puede consultar o cambiar el ID de acceso en la columna E de Google Sheets. Si cambia, los dispositivos deben introducir el nuevo número. No se debe cambiar ni reutilizar el identificador interno.
+- La fecha de creación se conserva, pero no se muestra en el juego. Al indicar `ACTIVO = FALSE`, el jugador no puede entrar y desaparece del ranking; se conservan sus récords vigentes.
+
+### Grupos
+
+Cada jugador pertenece a un único grupo entre **Ninguno, Clase 2ºA, Clase 2ºB, Clase 2ºC y Clase 2ºD**. El campo se guarda en la columna F (`GRUPO`) de la pestaña `Jugadores`.
+
+- Los nuevos jugadores eligen el grupo al crear su perfil. Por defecto es Ninguno.
+- En **Jugadores**, selecciona el jugador y pulsa **Cambiar grupo**. Si aún no se ha identificado en ese navegador, debe introducir su ID de acceso. Selecciona la clase y guarda.
+- El administrador también puede editar la columna F directamente en Sheets, utilizando los nombres de grupo exactos.
+- Cambiar de grupo no modifica el ID interno, el código de acceso, los récords ni las puntuaciones. El jugador pasa a la clasificación histórica de su grupo actual, con sus mejores marcas ya existentes.
+- La opción Ninguno no tiene clasificación de clase: el jugador sigue participando en el ranking global.
 
 ## ⭐ Récords personales
 
@@ -92,14 +103,14 @@ Tarjetas por duración (1, 3 y 5 minutos) con puntos y número de tablas, sin t�
 
 ## 🥇 Ranking global
 
-Top 20 independiente por duración y periodo.
+Top 20 independiente por duración y periodo. El selector muestra primero Histórico (selección inicial), después Hoy, Semana y Mes, igual que Mis récords.
 
 | Periodo | Formato de ejemplo | Caducidad |
 | --- | --- | --- |
+| Histórico | Todos los tiempos | Sin caducidad automática |
 | Diario | 21 de diciembre del 2026 | Cada día a medianoche |
 | Semanal | Semana 52 | Cada lunes a medianoche |
 | Mensual | Diciembre | Primer día de cada mes |
-| Histórico | Todos los tiempos | Sin caducidad automática |
 
 Los periodos usan `Europe/Madrid` y la numeración semanal ISO 8601.
 
@@ -112,6 +123,12 @@ Los periodos usan `Europe/Madrid` y la numeración semanal ISO 8601.
 El mismo criterio se aplica a los récords personales. La bonificación aumenta con el número de tablas, aunque el valor medio de la selección también influye en la puntuación final. Cada jugador puede ocupar una única posición por duración y periodo. Una marca mejor sustituye a la anterior. Todas las misiones finalizadas optan a los cuatro periodos.
 
 Se conservan hasta 240 registros activos en `Ranking_v2`, que se reconstruye desde los récords personales de los jugadores activos en cada consulta de ranking o envío de una misión. Los jugadores inactivos no ocupan puestos del Top 20: sus récords siguen guardados en `Records_v2` (con la caducidad habitual de los periodos temporales). Los periodos caducados se eliminan al consultar o enviar resultados, no mediante una tarea programada.
+
+### Rankings históricos por clase
+
+En la misma pantalla de ranking, debajo de los cuatro periodos globales del selector, aparece el grupo de opciones **Clases · Histórico** con las cuatro clases.
+
+Los rankings de clase son exclusivamente históricos, con un Top 20 independiente para 1, 3 y 5 minutos. Se calculan desde los mejores récords históricos de **todos los jugadores activos de la clase**, no desde los 20 primeros globales. Son vistas de `Records_v2` que utilizan la pertenencia actual de `Jugadores`; no se crean hojas duplicadas ni se reinicia ninguna marca. El resultado de Misión Especial sigue mostrando los cuatro puestos globales.
 
 ## Preguntas y corrección
 
@@ -149,24 +166,38 @@ js/game.js             Motor compartido
 js/practice.js         Configuración de entrenamiento
 js/competition.js      Temporización de misión
 js/titles.js           Títulos, colores, iconos y escala gráfica
-js/players.js          Selección y alta de jugadores
-js/storage.js          Último jugador seleccionado
+js/players.js          Selección, alta e identificación de jugadores
+js/storage.js          Sesiones recordadas y último jugador seleccionado
 js/periods.js          Periodos y fechas
 js/records.js          Récords personales
-js/ranking.js          Ranking global
+js/ranking.js          Ranking global y rankings históricos por clase
 js/api.js              Comunicación HTTP y recuperación de confirmaciones
 backend/Codigo.gs      Backend de Apps Script
 ```
 
+## Actualizar desde la versión con puntuación v3 o identificación
+
+Los grupos se añaden sin cambiar la puntuación, los títulos, la identificación, las sesiones existentes ni las marcas guardadas. Se conserva la URL de la API.
+
+1. Haz una copia de seguridad de Google Sheets.
+2. En Extensiones → Apps Script, sustituye el código completo por `backend/Codigo.gs` y guarda.
+3. En el selector de funciones, elige **`prepararGrupos`** y pulsa Ejecutar. Autoriza los permisos si se solicitan. Añade la columna F (`GRUPO`) a `Jugadores` e inicializa como Ninguno a los jugadores sin grupo, conservando las clases ya asignadas. También prepara la columna E (`ID_ACCESO`) si no existía, sin cambiar los códigos anteriores. Puede repetirse sin modificar los grupos o códigos existentes. No toca las marcas.
+4. Asigna las clases de los jugadores existentes en la columna F, si lo deseas. Si todavía no tenían un ID de acceso, puedes editar el número asignado en la columna E. En ningún caso modifiques la columna A (`ID`).
+5. En Implementar → Gestionar implementaciones, edita la implementación web actual, elige Nueva versión y pulsa Implementar. Mantén su URL.
+6. Sube el frontend actualizado a GitHub, respetando las carpetas. Espera al despliegue de GitHub Pages y recarga.
+7. Los jugadores ya identificados continúan con sus sesiones actuales. Los demás deben introducir su ID de acceso una vez por navegador. Comprueba el cambio de grupo y la clasificación de cada clase.
+
+La acción `?action=health` debe indicar `scoreVersion: 3`, `receiptVersion: 1`, `authVersion: 1` y `groupsVersion: 1`. Los clientes antiguos deberán recargar la web para utilizar la nueva identificación.
+
 ## Actualizar desde la versión de puntuación v2
 
-Si ya tienes las pestañas `Ranking_v2` y `Records_v2`, no necesitas ejecutar `setup` de nuevo. Sustituye el código de Apps Script, guarda, publica una nueva versión de la implementación existente y sube los archivos del frontend a GitHub. Se conservan los mismos jugadores, IDs, hojas, fechas, aciertos, fallos y tablas de las marcas vigentes.
+Si ya tienes las pestañas `Ranking_v2` y `Records_v2`, no necesitas ejecutar `setup` de nuevo. Sigue los pasos de la actualización desde v3, incluida la ejecución de `prepararGrupos`. Se conservan los mismos jugadores, IDs, hojas, fechas, aciertos, fallos y tablas de las marcas vigentes.
 
 La versión 3 cambia la dificultad de las tablas 3, 4 y 5. El servidor recalcula la columna `PUNTOS` de las marcas guardadas a partir de sus tablas y aciertos; reconstruye el ranking con la nueva escala. Es posible ejecutar `recalcularPuntuaciones` manualmente desde Apps Script para actualizar ambas hojas de inmediato. No es obligatorio: las consultas y las nuevas misiones aplican la escala automáticamente. Es recomendable realizar una copia de seguridad de la hoja antes de la actualización.
 
 Como solo se conserva la mejor marca de cada jugador, duración y periodo, no se puede recuperar una partida descartada que hubiese pasado a ser mejor bajo la nueva escala. El versionado impide guardar resultados de clientes que todavía usan la escala v2.
 
-La acción `?action=health` debe devolver `scoreVersion: 3` y `receiptVersion: 1`. Si falla la confirmación de una misión, comprueba el motivo que aparece en el juego y las ejecuciones de Apps Script. No se debe interpretar una respuesta opaca de red como un guardado confirmado.
+La acción `?action=health` debe devolver `scoreVersion: 3`, `receiptVersion: 1`, `authVersion: 1` y `groupsVersion: 1`. Si falla la confirmación de una misión, comprueba el motivo que aparece en el juego y las ejecuciones de Apps Script. No se debe interpretar una respuesta opaca de red como un guardado confirmado.
 
 ## Actualizar desde la versión anterior al sistema de puntos
 
@@ -174,7 +205,7 @@ La acción `?action=health` debe devolver `scoreVersion: 3` y `receiptVersion: 1
 
 1. Abre tu Google Sheets existente → Extensiones → Apps Script.
 2. Sustituye el código del backend por `backend/Codigo.gs` completo.
-3. Guarda y ejecuta la función `setup` **una vez**. Autoriza los permisos si se solicitan. Se añade la columna `FECHA_CREACION` a `Jugadores` y se crean las dos pestañas nuevas.
+3. Guarda y ejecuta la función `setup` **una vez**. Autoriza los permisos si se solicitan. Se añaden las columnas `FECHA_CREACION`, `ID_ACCESO` y `GRUPO` a `Jugadores` y se crean las dos pestañas nuevas.
 4. En Implementar → Gestionar implementaciones, edita la implementación web existente, selecciona **Nueva versión** y pulsa Implementar. Mantén su URL actual.
 5. Sube el frontend actualizado a GitHub conservando las carpetas y espera a que termine el despliegue de Pages. La entrada es `index.html`, que redirige a `main.html`.
 6. Recarga el juego en Safari. Comprueba la lista de jugadores, crea un alias de prueba y finaliza una misión para verificar puntos, récord y ranking.
@@ -185,20 +216,21 @@ El backend rechaza resultados de clientes que todavía utilizan el sistema anter
 
 En una hoja nueva, ejecuta `setup` desde Apps Script y publica como aplicación web ejecutada por su propietario, con acceso para los jugadores. Configura la URL de la implementación en `js/config.js`. Los jugadores pueden darse de alta desde el juego, o crearse manualmente en la pestaña `Jugadores`:
 
-| ID | NOMBRE | ACTIVO | FECHA_CREACION |
-| ---: | --- | --- | --- |
-| 1 | Jugador 1 | TRUE | |
-| 2 | Jugador 2 | TRUE | |
+| ID | NOMBRE | ACTIVO | FECHA_CREACION | ID_ACCESO | GRUPO |
+| ---: | --- | --- | --- | ---: | --- |
+| 1 | Jugador 1 | TRUE | | 07 | Clase 2ºA |
+| 2 | Jugador 2 | TRUE | | 24 | Ninguno |
 
 Para probar localmente ejecuta `python -m http.server 8000` desde la carpeta y abre `http://localhost:8000/`. No uses `file://` con los módulos ES.
 
 ## Privacidad y limitaciones
 
-- La API no utiliza autenticación. Cualquier persona con acceso puede seleccionar jugadores activos, consultar sus marcas y crear nuevos alias. Usa alias, especialmente para menores; evita nombres completos y otros datos personales.
-- No hay protección completa frente a suplantación, altas masivas o aciertos manipulados desde un cliente modificado. La validación y el cálculo de puntos en servidor no sustituyen a la autenticación.
-- Los nombres, las fechas de alta de jugadores activos y los resultados clasificados son accesibles a través de la API.
-- Se necesita conexión a Internet para cargar jugadores y guardar resultados. Si el navegador pierde la respuesta de guardado, el juego consulta el acuse por GET y, si falta, reenvía una vez la misma misión. El backend usa un ID de envío y un acuse temporal en caché para evitar duplicados. Si no puede confirmarse, el botón Reintentar guardado reutiliza el ID mientras se conserva la pantalla de resultado. No hay cola persistente de partidas.
-- El almacenamiento local conserva exclusivamente el último ID de jugador seleccionado; los récords están en Google Sheets.
+- El ID de acceso tiene solo 100 valores posibles. Es una identificación sencilla para evitar confusiones entre niños, **no una contraseña segura**. No utilizarlo para proteger información sensible.
+- El servidor limita a cinco intentos fallidos por jugador y bloquea otros intentos durante cinco minutos. Emite una sesión firmada al identificar al jugador; las consultas de récord personal, los cambios de grupo y los envíos de resultados requieren esa sesión. Un cambio de ID de acceso invalida las sesiones firmadas con el código anterior; los jugadores inactivos no pueden usarlas.
+- La lista de alias activos y los rankings son públicos (las clasificaciones de clase muestran los alias de esa clase que han puntuado); el ID de acceso y la fecha de alta no se facilitan en esas consultas. El administrador puede ver el código en Google Sheets. Conviene utilizar alias, especialmente para menores, y restringir el acceso de terceros a la hoja.
+- Un dispositivo compartido permite acceder sin código a cualquier jugador ya registrado en él. `localStorage` conserva la última selección y las sesiones (incluido el ID de acceso que se muestra en la cabecera) de los jugadores identificados en ese navegador. Al borrar los datos del sitio o cambiar de navegador, hay que introducir el ID de nuevo. Los récords siguen en Google Sheets.
+- No hay protección completa frente a altas masivas o aciertos manipulados desde un cliente modificado. El servidor recalcula los puntos, pero no verifica cada multiplicación.
+- Se necesita conexión a Internet para cargar jugadores, iniciar sesión y guardar resultados. Si el navegador pierde la respuesta de guardado, el juego consulta el acuse por GET y, si falta, reenvía una vez la misma misión. El backend usa un ID de envío y un acuse temporal en caché para evitar duplicados. Si no puede confirmarse, el botón Reintentar guardado reutiliza el ID mientras se conserva la pantalla de resultado. No hay cola persistente de partidas.
 
 ## Licencia
 
@@ -206,4 +238,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261221.9` para los módulos JavaScript y estilos base; `20261221.10` para `css/responsive.css`. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261222.2` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

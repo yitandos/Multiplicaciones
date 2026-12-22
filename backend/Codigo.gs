@@ -2,6 +2,9 @@
 const CONFIG = {sheet:'Ranking_v2', players:'Jugadores', records:'Records_v2', timezone:'Europe/Madrid', top:20};
 const PERIODS = ['day','week','month','all'];
 const DURATIONS = [60,180,300];
+const GROUPS = ['Ninguno','Clase 2ºA','Clase 2ºB','Clase 2ºC','Clase 2ºD'];
+const NO_GROUP = GROUPS[0];
+const GROUPS_VERSION = 1;
 const HEADERS = ['ID_JUGADOR','NOMBRE','FECHA_HORA','DURACION','NUM_TABLAS','TABLAS','ACIERTOS','FALLOS','PERIODO','CLAVE_PERIODO','PUNTOS'];
 function setup() {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -22,6 +25,7 @@ function setup() {
     const props = PropertiesService.getScriptProperties();
     const maxId = listPlayers().reduce((max,p)=>Math.max(max,p.id), Number(props.getProperty('LAST_PLAYER_ID'))||0);
     props.setProperty('LAST_PLAYER_ID',String(maxId));
+    prepararGrupos();
 }
 function spreadsheet() {
     return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID'));
@@ -29,12 +33,12 @@ function spreadsheet() {
 function listPlayers() {
     const rows = spreadsheet().getSheetByName(CONFIG.players).getDataRange().getValues().slice(1);
     const ids = new Set(), names = new Set(), result = [];
-    for (const [rawId,rawName,active,createdAt] of rows) {
+    for (const [index,[rawId,rawName,active,createdAt,rawAccessId,rawGroup]] of rows.entries()) {
         if (rawId === '' && rawName === '') continue;
         const id = Number(rawId), name = String(rawName).normalize('NFC').trim().replace(/\s+/g,' ');
         if (!Number.isSafeInteger(id) || id < 1 || !name || ids.has(id) || names.has(name.toLowerCase())) throw Error('ID o nombre inválido o duplicado en Jugadores');
         ids.add(id); names.add(name.toLowerCase());
-        result.push({id,name,createdAt:createdAt instanceof Date && !isNaN(createdAt.getTime()) ? createdAt.toISOString() : null,active:active===true || String(active).toUpperCase()==='TRUE' || String(active).toUpperCase()==='VERDADERO'});
+        result.push({id,name,row:index+2,group:GROUPS.includes(rawGroup)?rawGroup:NO_GROUP,accessId:normalizeAccessId(rawAccessId),createdAt:createdAt instanceof Date && !isNaN(createdAt.getTime()) ? createdAt.toISOString() : null,active:active===true || String(active).toUpperCase()==='TRUE' || String(active).toUpperCase()==='VERDADERO'});
     }
     return result;
 }
@@ -59,9 +63,147 @@ function calculateScore(correct,tables) {
     const factor=MAX_VALUE*weightedMean(tables)/MAX_MEAN[tables.length]*(1+BONUS*(tables.length-1));
     return Math.round(correct*factor+1e-9);
 }
+// Identificación: el ID permanente vincula los datos; ID_ACCESO es un código
+// elegido por el jugador, de 0 a 99. No se publica en el listado ni el ranking.
+const AUTH_VERSION = 1;
+function normalizeAccessId(value) {
+    if(typeof value!=='string' && typeof value!=='number') return null;
+    const raw=String(value).trim();
+    return /^\d{1,2}$/.test(raw)?Number(raw):null;
+}
+// Ejecutar una vez tras instalar la nueva versión. Conserva los IDs y las marcas.
+function prepararIdentificacion() {
+    return locked(()=>{
+        const sheet=spreadsheet().getSheetByName(CONFIG.players);
+        const header=sheet.getRange(1,5,1,1).getValues()[0][0];
+        if(header!=='' && header!=='ID_ACCESO') throw Error('La columna E de Jugadores ya contiene otro encabezado.');
+        const count=sheet.getLastRow()-1;
+        if(count>0) {
+            const rows=sheet.getRange(2,1,count,5).getValues();
+            const codes=rows.map(([id,name,active,date,code])=>{
+                if(id==='' && name==='') return [''];
+                if(code==='' || code===null) return [Math.floor(Math.random()*100)];
+                const normalized=normalizeAccessId(code);
+                if(normalized===null) throw Error('ID_ACCESO inválido para '+name+'. Debe estar entre 0 y 99.');
+                return [normalized];
+            });
+            sheet.getRange(2,5,count,1).setValues(codes);
+        }
+        sheet.getRange(1,5,1,1).setValues([['ID_ACCESO']]);
+        sheet.getRange('E2:E').setNumberFormat('00');
+        sessionSecret();
+        SpreadsheetApp.flush();
+    });
+}
+// Añade GRUPO a la pestaña Jugadores. Conserva los valores válidos y las marcas.
+// También prepara la identificación si todavía no se había actualizado.
+function prepararGrupos() {
+    prepararIdentificacion();
+    return locked(()=>{
+        const sheet=spreadsheet().getSheetByName(CONFIG.players);
+        const header=sheet.getRange(1,6,1,1).getValues()[0][0];
+        if(header!=='' && header!=='GRUPO') throw Error('La columna F de Jugadores ya contiene otro encabezado.');
+        const count=sheet.getLastRow()-1;
+        if(count>0) {
+            const rows=sheet.getRange(2,1,count,6).getValues();
+            const groups=rows.map(([id,name,active,date,code,group])=>{
+                if(id==='' && name==='') return [''];
+                if(group==='' || group===null) return [NO_GROUP];
+                if(!GROUPS.includes(group)) throw Error('Grupo inválido para '+name+'. Revisa la columna GRUPO.');
+                return [group];
+            });
+            sheet.getRange(2,6,count,1).setValues(groups);
+        }
+        sheet.getRange(1,6,1,1).setValues([['GRUPO']]);
+        SpreadsheetApp.flush();
+    });
+}
+function validateGroup(group) {
+    if(!GROUPS.includes(group)) throw Error('Elige un grupo válido.');
+    return group;
+}
+function requireGroupColumn(sheet) {
+    if(sheet.getRange(1,6,1,1).getValues()[0][0]!=='GRUPO') throw Error('El administrador debe ejecutar prepararGrupos.');
+}
+// Solo el jugador identificado puede cambiar su propio grupo desde la web.
+// El ID interno y todas sus marcas permanecen inalterados.
+function changeGroup(data) {
+    const player=verifySession(listPlayers(),data);
+    const group=validateGroup(data.group);
+    const sheet=spreadsheet().getSheetByName(CONFIG.players);
+    requireGroupColumn(sheet);
+    sheet.getRange(player.row,6,1,1).setValues([[group]]);
+    SpreadsheetApp.flush();
+    return sessionResponse({...player,group},data.sessionToken);
+}
+function authError(message,code='SESSION_INVALID') {
+    const error=Error(message);
+    error.code=code;
+    throw error;
+}
+function sessionSecret() {
+    const props=PropertiesService.getScriptProperties();
+    let secret=props.getProperty('PLAYER_SESSION_SECRET');
+    if(!secret) {
+        secret=Utilities.getUuid()+Utilities.getUuid()+Utilities.getUuid();
+        props.setProperty('PLAYER_SESSION_SECRET',secret);
+    }
+    return secret;
+}
+function signature(player,nonce) {
+    return Utilities.computeHmacSha256Signature(
+        'v1:'+player.id+':'+player.accessId+':'+nonce,sessionSecret()
+    ).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
+}
+function sameToken(a,b) {
+    if(typeof a!=='string'||a.length!==b.length) return false;
+    let diff=0;
+    for(let i=0;i<a.length;i++) diff|=a.charCodeAt(i)^b.charCodeAt(i);
+    return diff===0;
+}
+function sessionResponse(player,token) {
+    return {ok:true,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,player:{id:player.id,name:player.name,accessId:player.accessId,group:player.group},sessionToken:token};
+}
+function issueSession(player) {
+    const nonce=Utilities.getUuid().replace(/-/g,'');
+    return sessionResponse(player,nonce+'.'+signature(player,nonce));
+}
+function verifySession(players,data) {
+    const player=players.find(p=>p.id===Number(data.playerId)&&p.active);
+    const token=data.sessionToken;
+    if(!player||player.accessId===null||typeof token!=='string'||!/^([a-f0-9]{32})\.[a-f0-9]{64}$/.test(token))
+        authError('Vuelve a entrar desde Jugadores para identificarte.');
+    const [nonce,digest]=token.split('.');
+    if(!sameToken(digest,signature(player,nonce))) authError('Tu sesión ya no es válida. Vuelve a entrar desde Jugadores.');
+    return player;
+}
+function loginPlayer(data) {
+    const player=listPlayers().find(p=>p.id===Number(data.playerId)&&p.active);
+    if(!player) authError('Jugador no disponible.','LOGIN_INVALID');
+    if(player.accessId===null) authError('Pide al administrador que asigne tu ID de acceso.','ID_NOT_CONFIGURED');
+    const props=PropertiesService.getScriptProperties(), key='AUTH_FAIL_'+player.id;
+    const now=Date.now();
+    let attempts=JSON.parse(props.getProperty(key)||'null');
+    if(!attempts||attempts.until<=now) attempts={count:0,until:now+5*60*1000};
+    if(attempts.count>=5) authError('Demasiados intentos. Espera unos minutos antes de volver a probar.','LOGIN_LIMIT');
+    if(normalizeAccessId(data.accessId)!==player.accessId) {
+        attempts.count++;
+        if(attempts.count===5) attempts.until=now+5*60*1000;
+        props.setProperty(key,JSON.stringify(attempts));
+        authError('ID incorrecto.','LOGIN_INVALID');
+    }
+    props.deleteProperty(key);
+    return issueSession(player);
+}
 // Alta de jugadores bajo el mismo bloqueo de escritura que el ranking.
 // El ID no se recicla aunque se elimine manualmente el último jugador.
-function createPlayer(rawName) {
+function createPlayer(rawName,rawAccessId,rawGroup=NO_GROUP) {
+    const group=validateGroup(rawGroup);
+    const accessId=normalizeAccessId(rawAccessId);
+    if(accessId===null) throw Error('Introduce un ID entre 0 y 99');
+    const sheet=spreadsheet().getSheetByName(CONFIG.players);
+    if(sheet.getRange(1,5,1,1).getValues()[0][0]!=='ID_ACCESO') throw Error('El administrador debe ejecutar prepararIdentificacion');
+    requireGroupColumn(sheet);
     if(typeof rawName!=='string') throw Error('Introduce un nombre válido');
     const name=rawName.normalize('NFC').trim().replace(/\s+/g,' ');
     if(name.length<2||name.length>30||!/^\p{L}[\p{L}\p{M}\p{N} _'’-]*$/u.test(name))
@@ -76,8 +218,8 @@ function createPlayer(rawName) {
     const now=new Date();
     // Reservar el ID primero; si falla la escritura no se reutilizará.
     props.setProperty('LAST_PLAYER_ID',String(id));
-    spreadsheet().getSheetByName(CONFIG.players).appendRow([id,name,true,now]);
-    return {ok:true,player:{id,name,createdAt:now.toISOString()}};
+    sheet.appendRow([id,name,true,now,accessId,group]);
+    return issueSession({id,name,accessId,group});
 }
 // Calendario y orden de clasificación
 function periodKeys(now) {
@@ -154,13 +296,13 @@ function validSubmissionId(id) { return typeof id==='string' && /^[a-f0-9]{32}$/
 function getReceipt(id) {
     if(!validSubmissionId(id)) return null;
     try {
-        const raw=CacheService.getScriptCache().get('mission:v'+SCORE_VERSION+':'+id);
+        const raw=CacheService.getScriptCache().get('mission:v'+SCORE_VERSION+':auth1:'+id);
         return raw ? JSON.parse(raw) : null;
     } catch(error) { console.warn('No se pudo leer el acuse: '+error.message); return null; }
 }
 function rememberReceipt(id,result) {
     if(!validSubmissionId(id)) return;
-    try { CacheService.getScriptCache().put('mission:v'+SCORE_VERSION+':'+id,JSON.stringify(result),result.ok?21600:120); }
+    try { CacheService.getScriptCache().put('mission:v'+SCORE_VERSION+':auth1:'+id,JSON.stringify(result),result.ok?21600:120); }
     catch(error) { console.warn('No se pudo guardar el acuse: '+error.message); }
 }
 function json(value) { return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON); }
@@ -178,19 +320,16 @@ function doGet(e) {
             const result=getReceipt(q.submissionId);
             return json({ok:true,scoreVersion:SCORE_VERSION,found:!!result,result});
         }
-        if(q.action==='players') return json({ok:true,players:listPlayers().filter(p=>p.active).map(({id,name,createdAt})=>({id,name,createdAt}))});
-        if(q.action==='records') return locked(()=>{
-            const players=listPlayers(), id=Number(q.playerId), period=q.period;
-            if(!players.some(p=>p.id===id&&p.active)||!PERIODS.includes(period)) throw Error('Parámetros inválidos');
-            const sheet=spreadsheet().getSheetByName(CONFIG.records), keys=periodKeys(new Date());
-            const rows=readRows(sheet,keys,players);
-            saveRows(sheet,rows);
-            const records=rows.filter(r=>Number(r[0])===id&&r[8]===period).map(r=>({duration:Number(r[3]),tableCount:r[4],score:r[10],correct:r[6],errors:r[7],date:new Date(r[2]).toISOString()}));
-            return json({ok:true,scoreVersion:SCORE_VERSION,period,periodKey:keys[period],records});
-        });
-        if(q.action!=='ranking') return json({ok:true,scoreVersion:SCORE_VERSION,receiptVersion:1});
-        const duration=Number(q.duration), period=q.period;
+        if(q.action==='players') {
+            requireGroupColumn(spreadsheet().getSheetByName(CONFIG.players));
+            return json({ok:true,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,players:listPlayers().filter(p=>p.active).map(({id,name})=>({id,name}))});
+        }
+        if(q.action==='records') authError('Identifícate para consultar tus récords.');
+        if(q.action!=='ranking') return json({ok:true,scoreVersion:SCORE_VERSION,receiptVersion:1,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION});
+        const duration=Number(q.duration), period=q.period, group=q.group||null;
         if(!DURATIONS.includes(duration)||!PERIODS.includes(period)) throw Error('Parámetros inválidos');
+        if(group!==null && (period!=='all'||!GROUPS.slice(1).includes(group)))
+            throw Error('Los rankings de clase son exclusivamente históricos.');
         return locked(()=>{
             const ss=spreadsheet(), sheet=ss.getSheetByName(CONFIG.sheet), recordSheet=ss.getSheetByName(CONFIG.records);
             const keys=periodKeys(new Date()), players=listPlayers();
@@ -199,10 +338,12 @@ function doGet(e) {
             const rows=activeRankingRows(records,players);
             saveRows(recordSheet,records);
             saveRows(sheet,rows);
-            const ranking=rows.filter(r=>Number(r[3])===duration&&r[8]===period).sort(compare).slice(0,CONFIG.top).map((r,i)=>({position:i+1,playerId:r[0],name:r[1],date:new Date(r[2]).toISOString(),duration,tableCount:r[4],tables:String(r[5]),score:r[10],correct:r[6],errors:r[7]}));
-            return json({ok:true,scoreVersion:SCORE_VERSION,duration,period,periodKey:keys[period],ranking});
+            // Filtrar por clase ANTES de limitar al Top 20, usando todos los récords.
+            const rankingRows=group===null?rows:activeRankingRows(records,players.filter(p=>p.group===group));
+            const ranking=rankingRows.filter(r=>Number(r[3])===duration&&r[8]===period).sort(compare).slice(0,CONFIG.top).map((r,i)=>({position:i+1,playerId:r[0],name:r[1],date:new Date(r[2]).toISOString(),duration,tableCount:r[4],tables:String(r[5]),score:r[10],correct:r[6],errors:r[7]}));
+            return json({ok:true,scoreVersion:SCORE_VERSION,duration,period,group,periodKey:keys[period],ranking});
         });
-    } catch(error) { return json({ok:false,error:String(error.message)}); }
+    } catch(error) { return json({ok:false,error:String(error.message),code:error.code}); }
 }
 // API de resultados
 function doPost(e) {
@@ -214,12 +355,24 @@ function doPost(e) {
             submissionId=data.submissionId;
         }
         return locked(()=>{
-            if(data.action==='createPlayer') return json(createPlayer(data.name));
+            if(data.action==='createPlayer') return json(createPlayer(data.name,data.accessId,data.group));
+            if(data.action==='changeGroup') return json(changeGroup(data));
+            if(data.action==='login') return json(loginPlayer(data));
+            if(data.action==='resume') return json(sessionResponse(verifySession(listPlayers(),data),data.sessionToken));
+            if(data.action==='records') {
+                const players=listPlayers(), player=verifySession(players,data), period=data.period;
+                if(!PERIODS.includes(period)) throw Error('Periodo inválido');
+                const sheet=spreadsheet().getSheetByName(CONFIG.records), keys=periodKeys(new Date());
+                const rows=readRows(sheet,keys,players);
+                saveRows(sheet,rows);
+                const records=rows.filter(r=>Number(r[0])===player.id&&r[8]===period).map(r=>({duration:Number(r[3]),tableCount:r[4],score:r[10],correct:r[6],errors:r[7],date:new Date(r[2]).toISOString()}));
+                return json({ok:true,scoreVersion:SCORE_VERSION,period,periodKey:keys[period],records});
+            }
             if(data.action && data.action!=='submitResult') throw Error('Acción inválida');
             if(data.scoreVersion!==SCORE_VERSION) throw Error('Actualiza el juego antes de enviar resultados');
+            const players=listPlayers(), player=verifySession(players,data);
             const previousReceipt=getReceipt(submissionId);
             if(previousReceipt && previousReceipt.ok) return json(previousReceipt);
-            const players=listPlayers(), player=players.find(p=>p.id===Number(data.playerId)&&p.active);
             const {duration,correct,errors}=data;
             const tables=Array.isArray(data.tables)?[...new Set(data.tables)].sort((a,b)=>a-b):[];
             if(!player||!DURATIONS.includes(duration)||!tables.length||tables.some(n=>!Number.isInteger(n)||!TABLES.includes(n))||!Number.isInteger(correct)||!Number.isInteger(errors)||correct<0||errors<0||correct+errors>Math.ceil(duration/.15)+1) throw Error('Resultado inválido');
@@ -256,7 +409,7 @@ function doPost(e) {
             return json(result);
         });
     } catch(error) {
-        const result={ok:false,error:String(error.message),submissionId};
+        const result={ok:false,error:String(error.message),code:error.code,submissionId};
         if(!getReceipt(submissionId)?.ok) rememberReceipt(submissionId,result);
         return json(result);
     }

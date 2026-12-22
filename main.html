@@ -6,8 +6,8 @@
   <title>
    Multiplicaciones
   </title>
-  <link rel="stylesheet" href="./css/styles.css?v=20261221.9"/>
-  <link rel="stylesheet" href="./css/responsive.css?v=20261221.10"/>
+  <link rel="stylesheet" href="./css/styles.css?v=20261222.2"/>
+  <link rel="stylesheet" href="./css/responsive.css?v=20261222.2"/>
  </head>
  <body>
   <main>
@@ -20,7 +20,7 @@
       👤 Sin jugador seleccionado
      </strong>
      <div class="player-controls"><button class="secondary" id="switchPlayer">
-      Cambiar
+      Jugadores
      </button>
      </div>
     </div>
@@ -39,7 +39,7 @@
      📖 Consultar tablas
     </button>
     <button id="practice">
-     🧠 Entrenamiento
+     💪 Entrenamiento
     </button>
     <button class="competition" id="compete">
      🚀 Misión Especial
@@ -56,29 +56,69 @@
      ¿Quién va a jugar?
     </h2>
     <p class="hint">
-     Selecciona tu nombre de la lista de jugadores.
+     Selecciona tu nombre. Si ya has entrado en este dispositivo, podrás jugar sin escribir tu ID. En otro dispositivo, utiliza tu nombre y tu ID.
     </p>
     <select aria-label="Jugadores disponibles" id="savedPlayers">
     </select>
     <button id="choosePlayer">
      Elegir jugador
     </button>
+    <button class="secondary" id="configureGroup">Cambiar grupo</button>
     <p id="playerError" role="status"></p>
     <button class="secondary" id="newPlayer">Crear jugador</button>
-    <form id="createPlayerForm" hidden>
-     <label for="playerName">Nombre o alias</label>
-     <input id="playerName" type="text" maxlength="30" minlength="2" autocomplete="off" placeholder="Tu nombre" required/>
-     <button id="savePlayer" type="submit">Crear y jugar</button>
-     <button id="cancelPlayer" class="secondary" type="button">Cancelar</button>
-    </form>
     <button class="secondary" id="retryPlayers">
      Actualizar
     </button>
    </section>
+   <section hidden id="new-player">
+    <h2>Crear jugador</h2>
+    <p class="hint">Elige tu nombre y un ID del 0 al 99 que puedas recordar. Te servirá para entrar en otros dispositivos; en este dispositivo quedará guardada tu sesión.</p>
+    <form id="createPlayerForm" class="player-form">
+     <label for="playerName">Nombre de usuario</label>
+     <input id="playerName" type="text" maxlength="30" minlength="2" autocomplete="off" placeholder="Tu nombre" required/>
+     <label for="playerCode">Tu ID (0 a 99)</label>
+     <input id="playerCode" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" placeholder="00–99" required/>
+     <label for="newPlayerGroup">Grupo</label>
+     <select id="newPlayerGroup" required>
+      <option value="Ninguno" selected>Ninguno</option>
+      <option value="Clase 2ºA">Clase 2ºA</option>
+      <option value="Clase 2ºB">Clase 2ºB</option>
+      <option value="Clase 2ºC">Clase 2ºC</option>
+      <option value="Clase 2ºD">Clase 2ºD</option>
+     </select>
+     <p id="createPlayerError" role="status" class="player-status"></p>
+     <button id="savePlayer" type="submit">Crear y jugar</button>
+    </form>
+   </section>
+   <section hidden id="login-player">
+    <h2>Entrar como <span id="loginPlayerName"></span></h2>
+    <p class="hint">Introduce tu ID para registrar este dispositivo. Después podrás elegir tu jugador sin volver a escribirlo.</p>
+    <form id="loginPlayerForm" class="player-form">
+     <label for="loginCode">Tu ID (0 a 99)</label>
+     <input id="loginCode" type="password" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" placeholder="00–99" required/>
+     <p id="loginPlayerError" role="status" class="player-status"></p>
+     <button id="loginButton" type="submit">Entrar y jugar</button>
+    </form>
+   </section>
+   <section hidden id="edit-group">
+    <h2>Cambiar grupo</h2>
+    <p class="hint">Jugador: <strong id="groupPlayerName"></strong></p>
+    <form id="editGroupForm" class="player-form">
+     <label for="editPlayerGroup">Grupo</label>
+     <select id="editPlayerGroup" required>
+      <option value="Ninguno">Ninguno</option>
+      <option value="Clase 2ºA">Clase 2ºA</option>
+      <option value="Clase 2ºB">Clase 2ºB</option>
+      <option value="Clase 2ºC">Clase 2ºC</option>
+      <option value="Clase 2ºD">Clase 2ºD</option>
+     </select>
+     <p class="hint">Tus récords se conservan y pasan a la clasificación de tu grupo actual.</p>
+     <p id="groupError" class="player-status" role="status"></p>
+     <button id="saveGroup" type="submit">Guardar grupo</button>
+    </form>
+   </section>
    <section hidden="" id="ranking">
-    <h2>
-     🏆 Ranking global
-    </h2>
+    <h2 id="rankTitle">🏆 Ranking global</h2>
     <div class="rankselect">
      <select aria-label="Duración" id="rankDuration">
       <option value="60">
@@ -91,19 +131,17 @@
        5 min
       </option>
      </select>
-     <select aria-label="Periodo" id="rankPeriod">
-      <option value="day">
-       Hoy
-      </option>
-      <option value="week">
-       Semana
-      </option>
-      <option value="month">
-       Mes
-      </option>
-      <option value="all">
-       Histórico
-      </option>
+     <select aria-label="Ranking y periodo" id="rankPeriod">
+      <option value="all" selected>Histórico</option>
+      <option value="day">Hoy</option>
+      <option value="week">Semana</option>
+      <option value="month">Mes</option>
+      <optgroup label="Clases · Histórico">
+       <option value="group:Clase 2ºA">Clase 2ºA</option>
+       <option value="group:Clase 2ºB">Clase 2ºB</option>
+       <option value="group:Clase 2ºC">Clase 2ºC</option>
+       <option value="group:Clase 2ºD">Clase 2ºD</option>
+      </optgroup>
      </select>
     </div>
     <p id="rankStatus" role="status">
@@ -159,10 +197,8 @@
     <div id="rankingHint" class="mission-hint" hidden>
      <p><strong>Objetivo:</strong> consigue el mayor número de puntos.</p>
      <p><strong>Ranking:</strong> ¡si eres de los mejores, entras!</p>
-     <div class="points-hint">
-      <p>+ Tablas = + Puntos</p>
-      <p>+ Dificultad = + Puntos</p>
-     </div>
+     <p><strong>+ Tablas</strong> = + Puntos</p>
+     <p><strong>+ Dificultad</strong> = + Puntos</p>
     </div>
     <p>
      Selecciona las tablas
@@ -277,7 +313,7 @@
     if (!document.getElementById('startupStatus').hidden) window.gameStartupError(String(event.reason));
   });
  </script>
- <script type="module" src="./js/app.js?v=20261221.9" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
+ <script type="module" src="./js/app.js?v=20261222.2" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
  <noscript>Activa JavaScript para jugar.</noscript>
  </body>
 </html>

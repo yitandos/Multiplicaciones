@@ -111,9 +111,17 @@
 .mission-hint p { margin:3px 0; line-height:1.35; }
 #liveScore { color:#15803d; font-variant-numeric:tabular-nums; }
 #players #playerError { font-size:14px; line-height:1.4; overflow-wrap:anywhere; }
-#createPlayerForm { margin-top:12px; padding:12px; border:1px solid #bfdbfe; border-radius:12px; text-align:left; }
-#createPlayerForm label { display:block; font-size:14px; font-weight:700; margin-bottom:6px; }
-#createPlayerForm button, #players #newPlayer, #players #retryPlayers { font-size:16px; min-height:42px; padding:10px; }
+/* Identificación en una pantalla independiente, con controles de tamaño uniforme. */
+.player-form { display:grid; gap:7px; margin-top:14px; padding:14px; border:1px solid #bfdbfe; border-radius:12px; text-align:left; }
+.player-form label { display:block; font-size:14px; font-weight:700; margin-top:3px; }
+.player-form input, .player-form select { width:100%; min-width:0; border:1px solid #93c5fd; border-radius:8px; padding:10px; height:45px; font:inherit; font-size:16px; color:#172554; background:#fff; }
+.player-form #playerCode, .player-form #loginCode { text-align:center; font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+.player-form button, #players #newPlayer, #players #retryPlayers, #players #configureGroup { font-size:16px; min-height:42px; padding:10px; }
+.player-form button { margin:2px 0 0; }
+.player-status { color:#b91c1c; font-size:13px; font-weight:600; line-height:1.4; margin:4px 0; overflow-wrap:anywhere; }
+.player-status:empty { display:none; }
+#currentPlayer .player-access { display:inline-block; font-size:12px; color:#475569; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ranktable th:nth-child(2) { text-align:left; }
 .recordscore { font-size:clamp(24px,6.6vw,36px); font-variant-numeric:tabular-nums; }
 .ranktable { min-width:330px; }
 .ranktable th:nth-child(4),.ranktable td:nth-child(4) { min-width:58px; font-weight:800; }
@@ -124,12 +132,6 @@
 #choices .table-difficulty { display:flex; justify-content:center; gap:0; font-size:clamp(10px,2.65vw,14px); line-height:1.15; letter-spacing:0; }
 #choices .stars-filled { color:#b45309; }
 #choices .stars-empty { color:#64748b; }
-/* Reglas de puntuación en el formato sencillo de la descripción. */
-.mission-hint .points-hint {
-    margin-top:7px;
-    color:#4338ca;
-    font-weight:700;
-}
 #recordsButton { background:#cbd5e1; color:#334155; }
 #missionStats > div { flex:1; }
 #missionCorrect { color:#4338ca; font-variant-numeric:tabular-nums; }
@@ -196,3 +198,9 @@ body.playing {
 .playing.tiny-game #clock { font-size:24px; }
 .playing.tiny-game #question { margin:4px 0; }
 .playing.tiny-game #form #answer,.playing.tiny-game #form #check { height:39px; }
+
+/* Selectores de clase: mismo formato táctil que el resto de datos del jugador. */
+.player-form select { text-align:left; }
+/* Mantener el selector de clase legible sin ensanchar el panel en móviles. */
+#rankDuration { flex:0 0 34%; min-width:0; }
+#rankPeriod { flex:1; min-width:0; }
