@@ -6,8 +6,8 @@
   <title>
    Multiplicaciones
   </title>
-  <link rel="stylesheet" href="./css/styles.css?v=20261222.3"/>
-  <link rel="stylesheet" href="./css/responsive.css?v=20261222.3"/>
+  <link rel="stylesheet" href="./css/styles.css?v=20261222.4"/>
+  <link rel="stylesheet" href="./css/responsive.css?v=20261222.4"/>
  </head>
  <body>
   <main>
@@ -80,7 +80,8 @@
      <input id="playerCode" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" placeholder="00–99" required/>
      <label for="newPlayerGroup">Grupo</label>
      <select id="newPlayerGroup" required>
-      <option value="Ninguno" selected>Ninguno</option>
+      <option value="" disabled selected>Elige tu grupo</option>
+      <option value="Ninguno">Ninguno</option>
       <option value="Clase 2ºA">Clase 2ºA</option>
       <option value="Clase 2ºB">Clase 2ºB</option>
       <option value="Clase 2ºC">Clase 2ºC</option>
@@ -101,18 +102,19 @@
     </form>
    </section>
    <section hidden id="edit-group">
-    <h2>Cambiar grupo</h2>
+    <h2 id="groupTitle">Cambiar grupo</h2>
     <p class="hint">Jugador: <strong id="groupPlayerName"></strong></p>
     <form id="editGroupForm" class="player-form">
      <label for="editPlayerGroup">Grupo</label>
      <select id="editPlayerGroup" required>
+      <option value="" disabled selected>Elige tu grupo</option>
       <option value="Ninguno">Ninguno</option>
       <option value="Clase 2ºA">Clase 2ºA</option>
       <option value="Clase 2ºB">Clase 2ºB</option>
       <option value="Clase 2ºC">Clase 2ºC</option>
       <option value="Clase 2ºD">Clase 2ºD</option>
      </select>
-     <p class="hint">Tus récords se conservan y pasan a la clasificación de tu grupo actual.</p>
+     <p class="hint" id="groupHint">Tus récords se conservan y pasan a la clasificación de tu grupo actual.</p>
      <p id="groupError" class="player-status" role="status"></p>
      <button id="saveGroup" type="submit">Guardar grupo</button>
     </form>
@@ -313,7 +315,7 @@
     if (!document.getElementById('startupStatus').hidden) window.gameStartupError(String(event.reason));
   });
  </script>
- <script type="module" src="./js/app.js?v=20261222.3" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
+ <script type="module" src="./js/app.js?v=20261222.4" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
  <noscript>Activa JavaScript para jugar.</noscript>
  </body>
 </html>

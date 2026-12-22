@@ -1,12 +1,12 @@
 // players — Multiplicaciones
-import { $ } from './dom.js?v=20261222.3';
-import { GROUPS } from './config.js?v=20261222.3';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId } from './storage.js?v=20261222.3';
-import { show } from './navigation.js?v=20261222.3';
-import { active, stop } from './game.js?v=20261222.3';
-import { fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup, assignAccessId, migrateLegacyPlayer } from './api.js?v=20261222.3';
+import { $ } from './dom.js?v=20261222.4';
+import { GROUPS } from './config.js?v=20261222.4';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId } from './storage.js?v=20261222.4';
+import { show } from './navigation.js?v=20261222.4';
+import { active, stop } from './game.js?v=20261222.4';
+import { fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup, assignAccessId, migrateLegacyPlayer } from './api.js?v=20261222.4';
 
-let players = [], requestToken = 0, busy = false, loading = false, loginTarget = null, loginIntent = 'menu', loginMode = 'login';
+let players = [], requestToken = 0, busy = false, loading = false, loginTarget = null, loginIntent = 'menu', loginMode = 'login', groupEditDestination = 'players';
 const sortPlayers = list => [...list].sort((a,b) => a.name.localeCompare(b.name, 'es', { sensitivity:'base', numeric:true }));
 export function player() {
     const p = players.find(p => String(p.id) === state.current);
@@ -30,7 +30,7 @@ function acceptSession(out, expectedId = null, destination = 'menu') {
     if (!out.ok || !p || !Number.isSafeInteger(Number(p.id)) || Number(p.id) < 1 ||
         (expectedId !== null && String(p.id) !== String(expectedId)) ||
         typeof p.name !== 'string' || typeof out.sessionToken !== 'string' || !out.sessionToken ||
-        !Number.isInteger(p.accessId) || p.accessId < 0 || p.accessId > 99 || !GROUPS.includes(p.group))
+        !Number.isInteger(p.accessId) || p.accessId < 0 || p.accessId > 99 || (p.group !== null && !GROUPS.includes(p.group)))
         throw Error(out.error || 'Respuesta de identificación inválida. Actualiza Apps Script.');
     // El ID de acceso solo se conserva en las sesiones identificadas.
     const publicPlayer = { id:p.id, name:p.name, group:p.group, hasAccessId:true };
@@ -38,9 +38,15 @@ function acceptSession(out, expectedId = null, destination = 'menu') {
     rememberPlayer(p.id, out.sessionToken, p.accessId);
     $('playerCode').value = $('loginCode').value = '';
     updateHeader();
-    if (destination === 'group') {
+    if (destination === 'group' || p.group === null) {
+        const needsGroup = p.group === null;
+        groupEditDestination = destination === 'group' ? 'players' : destination;
+        $('groupTitle').textContent = needsGroup ? 'Elige tu grupo' : 'Cambiar grupo';
+        $('groupHint').textContent = needsGroup
+            ? 'Selecciona tu clase o Ninguno si no perteneces a una.'
+            : 'Tus récords se conservan y pasan a la clasificación de tu grupo actual.';
         $('groupPlayerName').textContent = p.name;
-        $('editPlayerGroup').value = p.group;
+        $('editPlayerGroup').value = p.group ?? '';
         $('groupError').textContent = '';
         show('edit-group');
     } else {
@@ -194,12 +200,13 @@ export function initPlayers() {
             if (!out.ok && out.code === 'SESSION_INVALID') {
                 forgetPlayer(p.id);
                 updateHeader();
-                showLogin(p, 'Vuelve a introducir tu ID para cambiar el grupo.', 'group');
+                showLogin(p, 'Vuelve a introducir tu ID para guardar el grupo.', groupEditDestination === 'menu' ? 'menu' : 'group');
                 return;
             }
             if (out.ok && out.player?.group !== group) throw Error('El servidor no confirmó el grupo seleccionado.');
-            acceptSession(out, p.id, 'players');
-            $('playerError').textContent = 'Grupo actualizado: ' + group + '.';
+            const destination = groupEditDestination;
+            acceptSession(out, p.id, destination);
+            if (destination === 'players') $('playerError').textContent = 'Grupo actualizado: ' + group + '.';
         } catch (error) {
             $('groupError').textContent = 'No se pudo confirmar el cambio: ' + (error.message || String(error)) + '.';
         } finally { busy = false; updateControls(); }
@@ -208,7 +215,7 @@ export function initPlayers() {
     $('newPlayer').onclick = () => {
         $('playerName').value = $('playerCode').value = '';
         $('createPlayerError').textContent = '';
-        $('newPlayerGroup').value = GROUPS[0];
+        $('newPlayerGroup').value = '';
         show('new-player');
         $('playerName').focus();
     };

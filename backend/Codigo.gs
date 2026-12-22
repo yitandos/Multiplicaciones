@@ -3,7 +3,6 @@ const CONFIG = {sheet:'Ranking_v2', players:'Jugadores', records:'Records_v2', t
 const PERIODS = ['day','week','month','all'];
 const DURATIONS = [60,180,300];
 const GROUPS = ['Ninguno','Clase 2ºA','Clase 2ºB','Clase 2ºC','Clase 2ºD'];
-const NO_GROUP = GROUPS[0];
 const GROUPS_VERSION = 1;
 const HEADERS = ['ID_JUGADOR','NOMBRE','FECHA_HORA','DURACION','NUM_TABLAS','TABLAS','ACIERTOS','FALLOS','PERIODO','CLAVE_PERIODO','PUNTOS'];
 function setup() {
@@ -38,7 +37,7 @@ function listPlayers() {
         const id = Number(rawId), name = String(rawName).normalize('NFC').trim().replace(/\s+/g,' ');
         if (!Number.isSafeInteger(id) || id < 1 || !name || ids.has(id) || names.has(name.toLowerCase())) throw Error('ID o nombre inválido o duplicado en Jugadores');
         ids.add(id); names.add(name.toLowerCase());
-        result.push({id,name,row:index+2,group:GROUPS.includes(rawGroup)?rawGroup:NO_GROUP,accessId:normalizeAccessId(rawAccessId),createdAt:createdAt instanceof Date && !isNaN(createdAt.getTime()) ? createdAt.toISOString() : null,active:active===true || String(active).toUpperCase()==='TRUE' || String(active).toUpperCase()==='VERDADERO'});
+        result.push({id,name,row:index+2,group:GROUPS.includes(rawGroup)?rawGroup:null,accessId:normalizeAccessId(rawAccessId),createdAt:createdAt instanceof Date && !isNaN(createdAt.getTime()) ? createdAt.toISOString() : null,active:active===true || String(active).toUpperCase()==='TRUE' || String(active).toUpperCase()==='VERDADERO'});
     }
     return result;
 }
@@ -110,7 +109,8 @@ function prepararGrupos() {
             const rows=sheet.getRange(2,1,count,6).getValues();
             const groups=rows.map(([id,name,active,date,code,group])=>{
                 if(id==='' && name==='') return [''];
-                if(group==='' || group===null) return [NO_GROUP];
+                // La celda vacía indica que el jugador todavía debe elegir su grupo.
+                if(group==='' || group===null) return [''];
                 if(!GROUPS.includes(group)) throw Error('Grupo inválido para '+name+'. Revisa la columna GRUPO.');
                 return [group];
             });
@@ -168,7 +168,9 @@ function sessionResponse(player,token) {
 }
 function issueSession(player) {
     const nonce=Utilities.getUuid().replace(/-/g,'');
-    return sessionResponse(player,nonce+'.'+signature(player,nonce));
+    const response=sessionResponse(player,nonce+'.'+signature(player,nonce));
+    discardLegacyMigration(player.id);
+    return response;
 }
 function verifySession(players,data) {
     const player=players.find(p=>p.id===Number(data.playerId)&&p.active);
@@ -177,6 +179,7 @@ function verifySession(players,data) {
         authError('Vuelve a entrar desde Jugadores para identificarte.');
     const [nonce,digest]=token.split('.');
     if(!sameToken(digest,signature(player,nonce))) authError('Tu sesión ya no es válida. Vuelve a entrar desde Jugadores.');
+    discardLegacyMigration(player.id);
     return player;
 }
 function loginPlayer(data) {
@@ -197,41 +200,61 @@ function loginPlayer(data) {
     props.deleteProperty(key);
     return issueSession(player);
 }
-// Antes de la autenticación, el navegador solo guardaba el ID público del
-// último jugador. No existía una prueba de propiedad de ese navegador.
-// Migración excepcional, desactivada por defecto, habilitada por el
-// administrador durante una hora y consumida como máximo una vez por jugador.
-// No utilizarla para el inicio de sesión habitual.
+// Compatibilidad con la selección local anterior a la autenticación.
+// Se activa automáticamente para los perfiles existentes en el primer uso
+// de esta versión. No caduca, pero cada autorización se consume una vez.
+// No se registran accesos ni se añaden columnas a Google Sheets.
+// IMPORTANTE: el ID interno antiguo no era una credencial; no se puede
+// verificar criptográficamente que la solicitud arranca en un navegador antiguo.
+const LEGACY_AUTO_INITIALIZED = 'LEGACY_AUTO_V3_INITIALIZED';
+const LEGACY_AUTO_CLOSED = 'LEGACY_AUTO_V3_CLOSED';
+function legacyPendingKey(id) { return 'LEGACY_AUTO_V3_PENDING_'+id; }
+function initializeLegacyMigration(players) {
+    // Solo se llama dentro del bloqueo, antes de un alta o cualquier acceso.
+    const props=PropertiesService.getScriptProperties();
+    if(props.getProperty(LEGACY_AUTO_INITIALIZED)) return;
+    const pending={};
+    for(const player of players || listPlayers()) {
+        if(player.active && player.accessId!==null && !props.getProperty('LEGACY_MIGRATED_'+player.id)) {
+            // No guardar el código en las propiedades: vincular la autorización
+            // al perfil y al ID de acceso que tenía en el momento de actualizar.
+            pending[legacyPendingKey(player.id)] = signature(player,'legacy-auto-v3');
+        }
+    }
+    pending[LEGACY_AUTO_INITIALIZED]='1';
+    props.setProperties(pending);
+}
+function discardLegacyMigration(id) {
+    const props=PropertiesService.getScriptProperties(), key=legacyPendingKey(id);
+    if(props.getProperty(key)) props.deleteProperty(key);
+}
+// El administrador puede cerrar o reabrir las recuperaciones pendientes.
+// Reabrir no vuelve a habilitar las ya consumidas ni los jugadores nuevos.
 function habilitarMigracionLegada() {
     return locked(()=>{
-        const props=PropertiesService.getScriptProperties(), now=Date.now();
-        props.setProperty('LEGACY_MIGRATION_START',String(now));
-        props.setProperty('LEGACY_MIGRATION_UNTIL',String(now+60*60*1000));
+        initializeLegacyMigration();
+        PropertiesService.getScriptProperties().deleteProperty(LEGACY_AUTO_CLOSED);
     });
 }
 function cerrarMigracionLegada() {
     return locked(()=>{
-        const props=PropertiesService.getScriptProperties();
-        props.deleteProperty('LEGACY_MIGRATION_START');
-        props.deleteProperty('LEGACY_MIGRATION_UNTIL');
+        initializeLegacyMigration();
+        PropertiesService.getScriptProperties().setProperty(LEGACY_AUTO_CLOSED,'1');
     });
 }
 function migrateLegacyPlayer(data) {
-    const props=PropertiesService.getScriptProperties(), now=Date.now();
-    const start=Number(props.getProperty('LEGACY_MIGRATION_START')), until=Number(props.getProperty('LEGACY_MIGRATION_UNTIL'));
-    if(!start||!until||now>=until)
-        authError('La recuperación de navegadores antiguos no está habilitada. Introduce tu ID.','LEGACY_UNAVAILABLE');
+    const props=PropertiesService.getScriptProperties();
+    if(props.getProperty(LEGACY_AUTO_CLOSED))
+        authError('La recuperación de navegadores antiguos está cerrada. Introduce tu ID.','LEGACY_UNAVAILABLE');
     const player=listPlayers().find(p=>p.id===Number(data.playerId)&&p.active);
-    if(!player||player.accessId===null|| (player.createdAt && Date.parse(player.createdAt)>start))
+    if(!player||player.accessId===null)
         authError('No se puede recuperar esta selección antigua. Identifícate.','LEGACY_UNAVAILABLE');
-    const usedKey='LEGACY_MIGRATED_'+player.id;
-    if(props.getProperty(usedKey))
-        authError('Este jugador ya ha recuperado una sesión antigua. Introduce tu ID.','LEGACY_UNAVAILABLE');
-    // La autorización proviene de la ventana abierta manualmente por el
-    // administrador; el ID interno por sí solo no acredita identidad.
-    const response=issueSession(player);
-    props.setProperty(usedKey,String(now));
-    return response;
+    const pending=props.getProperty(legacyPendingKey(player.id));
+    if(!pending || !sameToken(pending,signature(player,'legacy-auto-v3')))
+        authError('Esta recuperación antigua ya no está disponible. Introduce tu ID.','LEGACY_UNAVAILABLE');
+    // issueSession consume la autorización y devuelve la sesión normal.
+    // Una vez verificada, el navegador conserva la sesión en localStorage.
+    return issueSession(player);
 }
 // Alta del código de un jugador antiguo que nunca había elegido uno.
 // doPost mantiene el bloqueo durante lectura y escritura: no se puede sustituir
@@ -253,7 +276,7 @@ function assignAccessId(data) {
 }
 // Alta de jugadores bajo el mismo bloqueo de escritura que el ranking.
 // El ID no se recicla aunque se elimine manualmente el último jugador.
-function createPlayer(rawName,rawAccessId,rawGroup=NO_GROUP) {
+function createPlayer(rawName,rawAccessId,rawGroup) {
     const group=validateGroup(rawGroup);
     const accessId=normalizeAccessId(rawAccessId);
     if(accessId===null) throw Error('Introduce un ID entre 0 y 99');
@@ -376,12 +399,14 @@ function doGet(e) {
             const result=getReceipt(q.submissionId);
             return json({ok:true,scoreVersion:SCORE_VERSION,found:!!result,result});
         }
-        if(q.action==='players') {
+        if(q.action==='players') return locked(()=>{
             requireGroupColumn(spreadsheet().getSheetByName(CONFIG.players));
-            return json({ok:true,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,players:listPlayers().filter(p=>p.active).map(({id,name,accessId})=>({id,name,hasAccessId:accessId!==null}))});
-        }
+            const players=listPlayers();
+            initializeLegacyMigration(players);
+            return json({ok:true,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,players:players.filter(p=>p.active).map(({id,name,accessId})=>({id,name,hasAccessId:accessId!==null}))});
+        });
         if(q.action==='records') authError('Identifícate para consultar tus récords.');
-        if(q.action!=='ranking') return json({ok:true,scoreVersion:SCORE_VERSION,receiptVersion:1,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION});
+        if(q.action!=='ranking') return json({ok:true,scoreVersion:SCORE_VERSION,receiptVersion:1,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,legacyMigrationVersion:3,groupSelectionVersion:1});
         const duration=Number(q.duration), period=q.period, group=q.group||null;
         if(!DURATIONS.includes(duration)||!PERIODS.includes(period)) throw Error('Parámetros inválidos');
         if(group!==null && (period!=='all'||!GROUPS.slice(1).includes(group)))
@@ -411,6 +436,7 @@ function doPost(e) {
             submissionId=data.submissionId;
         }
         return locked(()=>{
+            initializeLegacyMigration();
             if(data.action==='createPlayer') return json(createPlayer(data.name,data.accessId,data.group));
             if(data.action==='changeGroup') return json(changeGroup(data));
             if(data.action==='login') return json(loginPlayer(data));
