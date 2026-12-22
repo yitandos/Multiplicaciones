@@ -1,5 +1,5 @@
 // api — Multiplicaciones
-import { API } from './config.js?v=20261222.2';
+import { API } from './config.js?v=20261222.3';
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 function endpoint(params) {
@@ -40,6 +40,8 @@ export function fetchRanking(duration, period, group = null) { return query({ ac
 export function fetchRecords(playerId, period, sessionToken) { return post({ action:'records', playerId, period, sessionToken }); }
 export function createPlayer(name, accessId, group) { return post({ action:'createPlayer', name, accessId, group }); }
 export function changePlayerGroup(playerId, sessionToken, group) { return post({ action:'changeGroup', playerId, sessionToken, group }); }
+export function migrateLegacyPlayer(playerId) { return post({ action:'migrateLegacyPlayer', playerId }); }
+export function assignAccessId(playerId, accessId) { return post({ action:'assignAccessId', playerId, accessId }); }
 export function loginPlayer(playerId, accessId) { return post({ action:'login', playerId, accessId }); }
 export function resumePlayer(playerId, sessionToken) { return post({ action:'resume', playerId, sessionToken }); }
 

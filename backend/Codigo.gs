@@ -66,6 +66,7 @@ function calculateScore(correct,tables) {
 // Identificación: el ID permanente vincula los datos; ID_ACCESO es un código
 // elegido por el jugador, de 0 a 99. No se publica en el listado ni el ranking.
 const AUTH_VERSION = 1;
+const ACCESS_VERSION = 2;
 function normalizeAccessId(value) {
     if(typeof value!=='string' && typeof value!=='number') return null;
     const raw=String(value).trim();
@@ -82,7 +83,8 @@ function prepararIdentificacion() {
             const rows=sheet.getRange(2,1,count,5).getValues();
             const codes=rows.map(([id,name,active,date,code])=>{
                 if(id==='' && name==='') return [''];
-                if(code==='' || code===null) return [Math.floor(Math.random()*100)];
+                // No inventar el código de los jugadores antiguos: lo elegirán al entrar.
+                if(code==='' || code===null) return [''];
                 const normalized=normalizeAccessId(code);
                 if(normalized===null) throw Error('ID_ACCESO inválido para '+name+'. Debe estar entre 0 y 99.');
                 return [normalized];
@@ -180,7 +182,7 @@ function verifySession(players,data) {
 function loginPlayer(data) {
     const player=listPlayers().find(p=>p.id===Number(data.playerId)&&p.active);
     if(!player) authError('Jugador no disponible.','LOGIN_INVALID');
-    if(player.accessId===null) authError('Pide al administrador que asigne tu ID de acceso.','ID_NOT_CONFIGURED');
+    if(player.accessId===null) authError('Todavía no tienes un ID de acceso. Elige uno.','ID_NOT_CONFIGURED');
     const props=PropertiesService.getScriptProperties(), key='AUTH_FAIL_'+player.id;
     const now=Date.now();
     let attempts=JSON.parse(props.getProperty(key)||'null');
@@ -194,6 +196,60 @@ function loginPlayer(data) {
     }
     props.deleteProperty(key);
     return issueSession(player);
+}
+// Antes de la autenticación, el navegador solo guardaba el ID público del
+// último jugador. No existía una prueba de propiedad de ese navegador.
+// Migración excepcional, desactivada por defecto, habilitada por el
+// administrador durante una hora y consumida como máximo una vez por jugador.
+// No utilizarla para el inicio de sesión habitual.
+function habilitarMigracionLegada() {
+    return locked(()=>{
+        const props=PropertiesService.getScriptProperties(), now=Date.now();
+        props.setProperty('LEGACY_MIGRATION_START',String(now));
+        props.setProperty('LEGACY_MIGRATION_UNTIL',String(now+60*60*1000));
+    });
+}
+function cerrarMigracionLegada() {
+    return locked(()=>{
+        const props=PropertiesService.getScriptProperties();
+        props.deleteProperty('LEGACY_MIGRATION_START');
+        props.deleteProperty('LEGACY_MIGRATION_UNTIL');
+    });
+}
+function migrateLegacyPlayer(data) {
+    const props=PropertiesService.getScriptProperties(), now=Date.now();
+    const start=Number(props.getProperty('LEGACY_MIGRATION_START')), until=Number(props.getProperty('LEGACY_MIGRATION_UNTIL'));
+    if(!start||!until||now>=until)
+        authError('La recuperación de navegadores antiguos no está habilitada. Introduce tu ID.','LEGACY_UNAVAILABLE');
+    const player=listPlayers().find(p=>p.id===Number(data.playerId)&&p.active);
+    if(!player||player.accessId===null|| (player.createdAt && Date.parse(player.createdAt)>start))
+        authError('No se puede recuperar esta selección antigua. Identifícate.','LEGACY_UNAVAILABLE');
+    const usedKey='LEGACY_MIGRATED_'+player.id;
+    if(props.getProperty(usedKey))
+        authError('Este jugador ya ha recuperado una sesión antigua. Introduce tu ID.','LEGACY_UNAVAILABLE');
+    // La autorización proviene de la ventana abierta manualmente por el
+    // administrador; el ID interno por sí solo no acredita identidad.
+    const response=issueSession(player);
+    props.setProperty(usedKey,String(now));
+    return response;
+}
+// Alta del código de un jugador antiguo que nunca había elegido uno.
+// doPost mantiene el bloqueo durante lectura y escritura: no se puede sustituir
+// un ID ya asignado desde este endpoint, ni reclamar un jugador inactivo.
+function assignAccessId(data) {
+    const accessId=normalizeAccessId(data.accessId);
+    if(accessId===null) throw Error('Introduce un ID entre 0 y 99.');
+    const player=listPlayers().find(p=>p.id===Number(data.playerId)&&p.active);
+    if(!player) authError('Jugador no disponible.','LOGIN_INVALID');
+    if(player.accessId!==null) authError('Ya tienes un ID asignado. Utilízalo para entrar.','ID_ALREADY_ASSIGNED');
+    const sheet=spreadsheet().getSheetByName(CONFIG.players);
+    if(sheet.getRange(1,5,1,1).getValues()[0][0]!=='ID_ACCESO') throw Error('El administrador debe ejecutar prepararGrupos.');
+    const existing=sheet.getRange(player.row,5,1,1).getValues()[0][0];
+    if(existing!=='' && existing!==null) throw Error('Pide al administrador que revise el ID de acceso.');
+    sheet.getRange(player.row,5,1,1).setValues([[accessId]]);
+    SpreadsheetApp.flush();
+    PropertiesService.getScriptProperties().deleteProperty('AUTH_FAIL_'+player.id);
+    return issueSession({...player,accessId});
 }
 // Alta de jugadores bajo el mismo bloqueo de escritura que el ranking.
 // El ID no se recicla aunque se elimine manualmente el último jugador.
@@ -322,10 +378,10 @@ function doGet(e) {
         }
         if(q.action==='players') {
             requireGroupColumn(spreadsheet().getSheetByName(CONFIG.players));
-            return json({ok:true,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,players:listPlayers().filter(p=>p.active).map(({id,name})=>({id,name}))});
+            return json({ok:true,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,players:listPlayers().filter(p=>p.active).map(({id,name,accessId})=>({id,name,hasAccessId:accessId!==null}))});
         }
         if(q.action==='records') authError('Identifícate para consultar tus récords.');
-        if(q.action!=='ranking') return json({ok:true,scoreVersion:SCORE_VERSION,receiptVersion:1,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION});
+        if(q.action!=='ranking') return json({ok:true,scoreVersion:SCORE_VERSION,receiptVersion:1,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION});
         const duration=Number(q.duration), period=q.period, group=q.group||null;
         if(!DURATIONS.includes(duration)||!PERIODS.includes(period)) throw Error('Parámetros inválidos');
         if(group!==null && (period!=='all'||!GROUPS.slice(1).includes(group)))
@@ -358,6 +414,8 @@ function doPost(e) {
             if(data.action==='createPlayer') return json(createPlayer(data.name,data.accessId,data.group));
             if(data.action==='changeGroup') return json(changeGroup(data));
             if(data.action==='login') return json(loginPlayer(data));
+            if(data.action==='assignAccessId') return json(assignAccessId(data));
+            if(data.action==='migrateLegacyPlayer') return json(migrateLegacyPlayer(data));
             if(data.action==='resume') return json(sessionResponse(verifySession(listPlayers(),data),data.sessionToken));
             if(data.action==='records') {
                 const players=listPlayers(), player=verifySession(players,data), period=data.period;

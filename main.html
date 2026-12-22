@@ -6,8 +6,8 @@
   <title>
    Multiplicaciones
   </title>
-  <link rel="stylesheet" href="./css/styles.css?v=20261222.2"/>
-  <link rel="stylesheet" href="./css/responsive.css?v=20261222.2"/>
+  <link rel="stylesheet" href="./css/styles.css?v=20261222.3"/>
+  <link rel="stylesheet" href="./css/responsive.css?v=20261222.3"/>
  </head>
  <body>
   <main>
@@ -56,7 +56,7 @@
      ¿Quién va a jugar?
     </h2>
     <p class="hint">
-     Selecciona tu nombre. Si ya has entrado en este dispositivo, podrás jugar sin escribir tu ID. En otro dispositivo, utiliza tu nombre y tu ID.
+     Selecciona tu nombre. Si todavía no tienes ID, elige uno. En este dispositivo quedará recordado y solo tendrás que escribirlo al entrar desde otro.
     </p>
     <select aria-label="Jugadores disponibles" id="savedPlayers">
     </select>
@@ -91,8 +91,8 @@
     </form>
    </section>
    <section hidden id="login-player">
-    <h2>Entrar como <span id="loginPlayerName"></span></h2>
-    <p class="hint">Introduce tu ID para registrar este dispositivo. Después podrás elegir tu jugador sin volver a escribirlo.</p>
+    <h2><span id="loginHeading">Entrar como </span><span id="loginPlayerName"></span></h2>
+    <p class="hint" id="loginHint">Introduce tu ID para registrar este dispositivo. Después podrás elegir tu jugador sin volver a escribirlo.</p>
     <form id="loginPlayerForm" class="player-form">
      <label for="loginCode">Tu ID (0 a 99)</label>
      <input id="loginCode" type="password" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" placeholder="00–99" required/>
@@ -313,7 +313,7 @@
     if (!document.getElementById('startupStatus').hidden) window.gameStartupError(String(event.reason));
   });
  </script>
- <script type="module" src="./js/app.js?v=20261222.2" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
+ <script type="module" src="./js/app.js?v=20261222.3" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
  <noscript>Activa JavaScript para jugar.</noscript>
  </body>
 </html>

@@ -1,8 +1,8 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261222.2';
-import { player } from './players.js?v=20261222.2';
-import { setGameViewport, initViewport } from './viewport.js?v=20261222.2';
-import { stop } from './game.js?v=20261222.2';
+import { $ } from './dom.js?v=20261222.3';
+import { player } from './players.js?v=20261222.3';
+import { setGameViewport, initViewport } from './viewport.js?v=20261222.3';
+import { stop } from './game.js?v=20261222.3';
 export function show(id) {
     for (const s of document.querySelectorAll('main>section'))
         s.hidden = s.id !== id;

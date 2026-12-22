@@ -81,8 +81,9 @@ La barra final muestra los nombres e iconos centrados, con la flecha dentro del 
 - Lista de jugadores activos de Google Sheets, ordenada alfabéticamente. El botón **Jugadores** está siempre en la cabecera.
 - **Crear jugador** abre una pantalla propia: nombre o alias de 2 a 30 caracteres e ID de acceso elegido de 0 a 99 y grupo. El número se muestra con dos cifras (por ejemplo, 07); se admite escribir 7 o 07.
 - El nombre es único, ignorando mayúsculas/minúsculas y espacios redundantes, incluso entre jugadores inactivos. Distintos jugadores pueden elegir el mismo ID de acceso.
-- Para entrar desde un navegador o dispositivo nuevo, selecciona tu nombre y escribe tu ID de acceso. Una vez identificado, el juego recuerda ese jugador en el navegador; si lo comparte con otros jugadores, puede alternar entre los que ya se han identificado.
-- La cabecera muestra el nombre y el ID de acceso del jugador actual. El listado público y el ranking solo muestran los nombres, nunca los códigos de acceso.
+- Si el jugador existe y todavía no tiene ID de acceso en Google Sheets, al elegirlo se le pedirá que escoja uno por primera vez. Si ya tiene ID, no se puede sustituir por otro desde el juego.
+- Para entrar desde un navegador o dispositivo nuevo, selecciona tu nombre y escribe tu ID de acceso una sola vez. Una vez identificado, el juego recuerda la sesión de ese jugador en el navegador; si lo comparte con otros jugadores, puede alternar entre los que ya se han identificado. Si falta el ID de acceso localmente, pero la sesión sigue siendo válida, el juego lo obtiene de Google Sheets automáticamente.
+- La cabecera muestra el nombre y el ID de acceso del jugador actual. El listado público y el ranking no muestran los códigos de acceso. La consulta de jugadores indica si ya han elegido uno, para saber si procede el alta inicial o la identificación.
 - En la pestaña `Jugadores` se conserva el identificador interno único y permanente (`ID`), el nombre, el estado, la fecha de creación y el ID de acceso elegido (`ID_ACCESO`) y grupo (`GRUPO`). Los récords mantienen su vínculo con el identificador interno.
 - El administrador puede consultar o cambiar el ID de acceso en la columna E de Google Sheets. Si cambia, los dispositivos deben introducir el nuevo número. No se debe cambiar ni reutilizar el identificador interno.
 - La fecha de creación se conserva, pero no se muestra en el juego. Al indicar `ACTIVO = FALSE`, el jugador no puede entrar y desaparece del ranking; se conservan sus récords vigentes.
@@ -92,10 +93,23 @@ La barra final muestra los nombres e iconos centrados, con la flecha dentro del 
 Cada jugador pertenece a un único grupo entre **Ninguno, Clase 2ºA, Clase 2ºB, Clase 2ºC y Clase 2ºD**. El campo se guarda en la columna F (`GRUPO`) de la pestaña `Jugadores`.
 
 - Los nuevos jugadores eligen el grupo al crear su perfil. Por defecto es Ninguno.
-- En **Jugadores**, selecciona el jugador y pulsa **Cambiar grupo**. Si aún no se ha identificado en ese navegador, debe introducir su ID de acceso. Selecciona la clase y guarda.
+- En **Jugadores**, selecciona el jugador y pulsa **Cambiar grupo**. Si aún no se ha identificado en ese navegador, debe introducir su ID de acceso o elegirlo si todavía no lo tiene. Selecciona la clase y guarda.
 - El administrador también puede editar la columna F directamente en Sheets, utilizando los nombres de grupo exactos.
 - Cambiar de grupo no modifica el ID interno, el código de acceso, los récords ni las puntuaciones. El jugador pasa a la clasificación histórica de su grupo actual, con sus mejores marcas ya existentes.
 - La opción Ninguno no tiene clasificación de clase: el jugador sigue participando en el ranking global.
+
+### Recuperar navegadores de una versión sin identificación
+
+El navegador anterior a la identificación solo conservaba el identificador interno público del último jugador, no un comprobante de sesión. **No es posible demostrar desde el servidor que era un navegador registrado** con ese único dato.
+
+Si ya hay navegadores utilizando esa versión, el administrador puede habilitar excepcionalmente la recuperación automática:
+
+1. Publica el backend y frontend de esta versión.
+2. En Apps Script, ejecuta `habilitarMigracionLegada`. Se abre una ventana de una hora, desactivada por defecto.
+3. Abre o recarga el juego en los navegadores antiguos que aún conservan su selección. El juego recupera la sesión del último jugador; si ya tenía ID, no lo volverá a solicitar.
+4. Ejecuta `cerrarMigracionLegada` cuando termines. Las sesiones obtenidas siguen funcionando.
+
+La recuperación es de un solo uso por jugador con ID asignado. Los navegadores antiguos restantes deberán identificarse con su código. Durante la ventana, un tercero que conozca el ID interno podría reclamar el perfil por la API; por eso se debe abrir solo mientras se recuperan los navegadores conocidos y cerrarla inmediatamente después. **Si se prioriza evitar cualquier suplantación, no habilitar esta migración** y pedir el ID una sola vez en esos navegadores. Los navegadores con una sesión firmada válida no necesitan esta operación.
 
 ## ⭐ Récords personales
 
@@ -181,13 +195,13 @@ Los grupos se añaden sin cambiar la puntuación, los títulos, la identificaci�
 
 1. Haz una copia de seguridad de Google Sheets.
 2. En Extensiones → Apps Script, sustituye el código completo por `backend/Codigo.gs` y guarda.
-3. En el selector de funciones, elige **`prepararGrupos`** y pulsa Ejecutar. Autoriza los permisos si se solicitan. Añade la columna F (`GRUPO`) a `Jugadores` e inicializa como Ninguno a los jugadores sin grupo, conservando las clases ya asignadas. También prepara la columna E (`ID_ACCESO`) si no existía, sin cambiar los códigos anteriores. Puede repetirse sin modificar los grupos o códigos existentes. No toca las marcas.
-4. Asigna las clases de los jugadores existentes en la columna F, si lo deseas. Si todavía no tenían un ID de acceso, puedes editar el número asignado en la columna E. En ningún caso modifiques la columna A (`ID`).
+3. En el selector de funciones, elige **`prepararGrupos`** y pulsa Ejecutar. Autoriza los permisos si se solicitan. Añade la columna F (`GRUPO`) a `Jugadores` e inicializa como Ninguno a los jugadores sin grupo, conservando las clases ya asignadas. También prepara la columna E (`ID_ACCESO`) si no existía, sin cambiar los códigos anteriores. Los jugadores sin código conservan la celda vacía hasta que elijan su ID; no se asignan números aleatorios. Puede repetirse sin modificar los grupos o códigos existentes. No toca las marcas.
+4. Asigna las clases de los jugadores existentes en la columna F, si lo deseas. Puedes dejar la columna E vacía para que el jugador elija su ID al entrar o asignarlo tú. Los ID existentes no se borran ni se cambian automáticamente. En ningún caso modifiques la columna A (`ID`).
 5. En Implementar → Gestionar implementaciones, edita la implementación web actual, elige Nueva versión y pulsa Implementar. Mantén su URL.
 6. Sube el frontend actualizado a GitHub, respetando las carpetas. Espera al despliegue de GitHub Pages y recarga.
-7. Los jugadores ya identificados continúan con sus sesiones actuales. Los demás deben introducir su ID de acceso una vez por navegador. Comprueba el cambio de grupo y la clasificación de cada clase.
+7. Los jugadores ya identificados continúan con sus sesiones actuales. Los demás deben introducir su ID de acceso una vez por navegador o elegirlo si todavía no tiene ninguno. Comprueba el cambio de grupo y la clasificación de cada clase.
 
-La acción `?action=health` debe indicar `scoreVersion: 3`, `receiptVersion: 1`, `authVersion: 1` y `groupsVersion: 1`. Los clientes antiguos deberán recargar la web para utilizar la nueva identificación.
+La acción `?action=health` debe indicar `scoreVersion: 3`, `receiptVersion: 1`, `authVersion: 1`, `groupsVersion: 1` y `accessVersion: 2`. Los clientes antiguos deberán recargar la web para utilizar la nueva identificación.
 
 ## Actualizar desde la versión de puntuación v2
 
@@ -197,7 +211,7 @@ La versión 3 cambia la dificultad de las tablas 3, 4 y 5. El servidor recalcula
 
 Como solo se conserva la mejor marca de cada jugador, duración y periodo, no se puede recuperar una partida descartada que hubiese pasado a ser mejor bajo la nueva escala. El versionado impide guardar resultados de clientes que todavía usan la escala v2.
 
-La acción `?action=health` debe devolver `scoreVersion: 3`, `receiptVersion: 1`, `authVersion: 1` y `groupsVersion: 1`. Si falla la confirmación de una misión, comprueba el motivo que aparece en el juego y las ejecuciones de Apps Script. No se debe interpretar una respuesta opaca de red como un guardado confirmado.
+La acción `?action=health` debe devolver `scoreVersion: 3`, `receiptVersion: 1`, `authVersion: 1`, `groupsVersion: 1` y `accessVersion: 2`. Si falla la confirmación de una misión, comprueba el motivo que aparece en el juego y las ejecuciones de Apps Script. No se debe interpretar una respuesta opaca de red como un guardado confirmado.
 
 ## Actualizar desde la versión anterior al sistema de puntos
 
@@ -226,9 +240,9 @@ Para probar localmente ejecuta `python -m http.server 8000` desde la carpeta y a
 ## Privacidad y limitaciones
 
 - El ID de acceso tiene solo 100 valores posibles. Es una identificación sencilla para evitar confusiones entre niños, **no una contraseña segura**. No utilizarlo para proteger información sensible.
-- El servidor limita a cinco intentos fallidos por jugador y bloquea otros intentos durante cinco minutos. Emite una sesión firmada al identificar al jugador; las consultas de récord personal, los cambios de grupo y los envíos de resultados requieren esa sesión. Un cambio de ID de acceso invalida las sesiones firmadas con el código anterior; los jugadores inactivos no pueden usarlas.
+- El servidor limita a cinco intentos fallidos por jugador y bloquea otros intentos durante cinco minutos. Un perfil existente sin ID aún no está protegido: la primera persona que seleccione ese perfil puede elegir su código. Si no deseas permitirlo, asigna el código desde Google Sheets antes de compartir el juego. Emite una sesión firmada al identificar al jugador; las consultas de récord personal, los cambios de grupo y los envíos de resultados requieren esa sesión. Un cambio de ID de acceso invalida las sesiones firmadas con el código anterior; los jugadores inactivos no pueden usarlas.
 - La lista de alias activos y los rankings son públicos (las clasificaciones de clase muestran los alias de esa clase que han puntuado); el ID de acceso y la fecha de alta no se facilitan en esas consultas. El administrador puede ver el código en Google Sheets. Conviene utilizar alias, especialmente para menores, y restringir el acceso de terceros a la hoja.
-- Un dispositivo compartido permite acceder sin código a cualquier jugador ya registrado en él. `localStorage` conserva la última selección y las sesiones (incluido el ID de acceso que se muestra en la cabecera) de los jugadores identificados en ese navegador. Al borrar los datos del sitio o cambiar de navegador, hay que introducir el ID de nuevo. Los récords siguen en Google Sheets.
+- Un dispositivo compartido permite acceder sin código a cualquier jugador ya registrado en él. `localStorage` conserva la última selección y las sesiones (incluido el ID de acceso que se muestra en la cabecera) de los jugadores identificados en ese navegador. Si solo falta el ID de acceso en local pero se conserva la sesión firmada, el servidor devuelve el ID y se restaura. Al borrar la sesión o cambiar de navegador, hay que introducir el ID de nuevo. Una selección local de versiones anteriores sin sesión firmada no demuestra identidad; solo puede recuperarse durante la migración excepcional autorizada por el administrador. Los récords siguen en Google Sheets.
 - No hay protección completa frente a altas masivas o aciertos manipulados desde un cliente modificado. El servidor recalcula los puntos, pero no verifica cada multiplicación.
 - Se necesita conexión a Internet para cargar jugadores, iniciar sesión y guardar resultados. Si el navegador pierde la respuesta de guardado, el juego consulta el acuse por GET y, si falta, reenvía una vez la misma misión. El backend usa un ID de envío y un acuse temporal en caché para evitar duplicados. Si no puede confirmarse, el botón Reintentar guardado reutiliza el ID mientras se conserva la pantalla de resultado. No hay cola persistente de partidas.
 
@@ -238,4 +252,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261222.2` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261222.3` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

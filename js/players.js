@@ -1,12 +1,12 @@
 // players — Multiplicaciones
-import { $ } from './dom.js?v=20261222.2';
-import { GROUPS } from './config.js?v=20261222.2';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer } from './storage.js?v=20261222.2';
-import { show } from './navigation.js?v=20261222.2';
-import { active, stop } from './game.js?v=20261222.2';
-import { fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup } from './api.js?v=20261222.2';
+import { $ } from './dom.js?v=20261222.3';
+import { GROUPS } from './config.js?v=20261222.3';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId } from './storage.js?v=20261222.3';
+import { show } from './navigation.js?v=20261222.3';
+import { active, stop } from './game.js?v=20261222.3';
+import { fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup, assignAccessId, migrateLegacyPlayer } from './api.js?v=20261222.3';
 
-let players = [], requestToken = 0, busy = false, loading = false, loginTarget = null, loginIntent = 'menu';
+let players = [], requestToken = 0, busy = false, loading = false, loginTarget = null, loginIntent = 'menu', loginMode = 'login';
 const sortPlayers = list => [...list].sort((a,b) => a.name.localeCompare(b.name, 'es', { sensitivity:'base', numeric:true }));
 export function player() {
     const p = players.find(p => String(p.id) === state.current);
@@ -20,8 +20,10 @@ function updateHeader() {
     header.append(document.createTextNode('👤 ' + p.name + ' '));
     const code = document.createElement('span');
     code.className = 'player-access';
-    code.textContent = '· ID ' + String(p.accessId).padStart(2, '0');
-    header.append(code);
+    if (Number.isInteger(p.accessId)) {
+        code.textContent = '· ID ' + String(p.accessId).padStart(2, '0');
+        header.append(code);
+    }
 }
 function acceptSession(out, expectedId = null, destination = 'menu') {
     const p = out.player;
@@ -31,7 +33,7 @@ function acceptSession(out, expectedId = null, destination = 'menu') {
         !Number.isInteger(p.accessId) || p.accessId < 0 || p.accessId > 99 || !GROUPS.includes(p.group))
         throw Error(out.error || 'Respuesta de identificación inválida. Actualiza Apps Script.');
     // El ID de acceso solo se conserva en las sesiones identificadas.
-    const publicPlayer = { id:p.id, name:p.name, group:p.group };
+    const publicPlayer = { id:p.id, name:p.name, group:p.group, hasAccessId:true };
     players = sortPlayers([...players.filter(x=>String(x.id)!==String(p.id)),publicPlayer]);
     rememberPlayer(p.id, out.sessionToken, p.accessId);
     $('playerCode').value = $('loginCode').value = '';
@@ -71,10 +73,17 @@ function updateControls() {
     for (const id of ['savePlayer','loginButton','playerName','playerCode','loginCode','newPlayerGroup','editPlayerGroup','saveGroup'])
         $(id).disabled = busy;
 }
-function showLogin(p, message = '', intent = 'menu') {
+function showLogin(p, message = '', intent = 'menu', mode = p.hasAccessId === false ? 'assign' : 'login') {
     loginTarget = p;
     loginIntent = intent;
-    $('loginButton').textContent = intent === 'group' ? 'Continuar' : 'Entrar y jugar';
+    loginMode = mode;
+    const assigning = mode === 'assign';
+    $('loginHeading').textContent = assigning ? 'Elige un ID para ' : 'Entrar como ';
+    $('loginHint').textContent = assigning
+        ? 'Elige tu ID del 0 al 99. Se guardará en tu perfil y podrás usarlo en otros dispositivos.'
+        : 'Introduce tu ID para registrar este dispositivo. Después podrás elegir tu jugador sin volver a escribirlo.';
+    $('loginCode').type = assigning ? 'text' : 'password';
+    $('loginButton').textContent = assigning ? 'Guardar ID' : (intent === 'group' ? 'Continuar' : 'Entrar y jugar');
     $('loginPlayerName').textContent = p.name;
     $('loginCode').value = '';
     $('loginPlayerError').textContent = message;
@@ -82,12 +91,22 @@ function showLogin(p, message = '', intent = 'menu') {
 }
 async function tryRemembered(p, intent = 'menu') {
     const session = state.sessions[String(p.id)];
-    if (!session) { showLogin(p, '', intent); return; }
+    if (!session) {
+        if (legacyPlayerId === String(p.id) && p.hasAccessId === true) {
+            const out = await migrateLegacyPlayer(p.id);
+            if (out.ok) { acceptSession(out, p.id, intent); return; }
+            if (out.code !== 'LEGACY_UNAVAILABLE') throw Error(out.error || 'No se pudo recuperar el jugador.');
+            showLogin(p, out.error, intent);
+            return;
+        }
+        showLogin(p, '', intent);
+        return;
+    }
     const out = await resumePlayer(p.id, session.sessionToken);
     if (!out.ok && out.code === 'SESSION_INVALID') {
         forgetPlayer(p.id);
         updateHeader();
-        showLogin(p, 'Vuelve a introducir tu ID para registrar este dispositivo.', intent);
+        showLogin(p, p.hasAccessId === false ? '' : 'Vuelve a introducir tu ID para registrar este dispositivo.', intent);
         return;
     }
     acceptSession(out, p.id, intent);
@@ -103,7 +122,7 @@ export async function openPlayers(auto = false) {
         const out = await fetchPlayers();
         if (token !== requestToken) return;
         if (!out.ok) throw Error(out.error);
-        if (out.authVersion !== 1 || out.groupsVersion !== 1) throw Error('Actualiza la implementación de Apps Script para utilizar los grupos de jugadores.');
+        if (out.authVersion !== 1 || out.groupsVersion !== 1 || out.accessVersion !== 2) throw Error('Actualiza la implementación de Apps Script para utilizar los grupos de jugadores.');
         if (!Array.isArray(out.players)) throw Error('Respuesta de jugadores inválida');
         players = sortPlayers(out.players);
         if (state.current !== null && !players.some(p=>String(p.id)===state.current)) {
@@ -114,9 +133,10 @@ export async function openPlayers(auto = false) {
         renderPlayers();
         $('playerError').textContent = players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos. Crea uno para empezar.';
         const remembered = players.find(p=>String(p.id)===state.current);
-        // Las antiguas instalaciones solo conservaban un ID interno, no una sesión.
-        // Solicitar el código una vez antes de permitir que jueguen con ese nombre.
-        if (auto && remembered && state.sessions[String(remembered.id)]) await tryRemembered(remembered);
+        // Recuperar una sesión firmada o, durante la migración autorizada,
+        // convertir la selección guardada por una versión anterior.
+        if (auto && remembered && (state.sessions[String(remembered.id)] || legacyPlayerId === String(remembered.id)))
+            await tryRemembered(remembered);
     } catch (error) {
         if (token !== requestToken) return;
         players = [];
@@ -219,8 +239,21 @@ export function initPlayers() {
         }
         busy = true;
         updateControls();
-        $('loginPlayerError').textContent = 'Comprobando ID…';
-        try { acceptSession(await loginPlayer(loginTarget.id, code), loginTarget.id, loginIntent); }
+        $('loginPlayerError').textContent = loginMode === 'assign' ? 'Guardando ID…' : 'Comprobando ID…';
+        try {
+            const out = loginMode === 'assign'
+                ? await assignAccessId(loginTarget.id, code)
+                : await loginPlayer(loginTarget.id, code);
+            if (!out.ok && out.code === 'ID_NOT_CONFIGURED') {
+                showLogin(loginTarget, '', loginIntent, 'assign');
+                return;
+            }
+            if (!out.ok && out.code === 'ID_ALREADY_ASSIGNED') {
+                showLogin(loginTarget, out.error, loginIntent, 'login');
+                return;
+            }
+            acceptSession(out, loginTarget.id, loginIntent);
+        }
         catch (error) { $('loginPlayerError').textContent = error.message || String(error); }
         finally { busy = false; updateControls(); }
     };
