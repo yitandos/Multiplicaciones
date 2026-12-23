@@ -1,13 +1,13 @@
 // game — Multiplicaciones
-import { $ } from './dom.js?v=20261222.4';
-import { show } from './navigation.js?v=20261222.4';
-import { boxes, update, randomQuestion } from './tables.js?v=20261222.4';
-import { finalGraph, celebration, titleColor } from './titles.js?v=20261222.4';
-import { publishResult } from './ranking.js?v=20261222.4';
-import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261222.4';
-import { feedback as practiceFeedback } from './practice.js?v=20261222.4';
-import { focusAnswer } from './viewport.js?v=20261222.4';
-import { score, SCORE_VERSION } from './scoring.js?v=20261222.4';
+import { $ } from './dom.js?v=20261223.1';
+import { show } from './navigation.js?v=20261223.1';
+import { boxes, update, randomQuestion } from './tables.js?v=20261223.1';
+import { finalGraph, celebration, titleColor } from './titles.js?v=20261223.1';
+import { publishResult } from './ranking.js?v=20261223.1';
+import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261223.1';
+import { feedback as practiceFeedback } from './practice.js?v=20261223.1';
+import { focusAnswer } from './viewport.js?v=20261223.1';
+import { score, SCORE_VERSION } from './scoring.js?v=20261223.1';
 let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = 60, locked = false, active = false, selected = [], lastAnswer = '';
 export function stop() { active = false; locked = true; clearTimeout(feedbackTimer); clearInterval(clockTimer); clearInterval(countdownTimer); }
 function setup(m) {
@@ -16,6 +16,7 @@ function setup(m) {
     $('setupTitle').textContent = m === 'competition' ? '🚀 Misión Especial' : '💪 Entrenamiento';
     $('duration').hidden = m !== 'competition';
     $('rankingHint').hidden = m !== 'competition';
+    $('trainingHint').hidden = m === 'competition';
     show('setup');
     update();
 }
@@ -47,7 +48,7 @@ function finish() {
     $('finalMedal').textContent = celebration(g, seconds);
     $('finalMedal').style.color = titleColor(g, seconds);
     finalGraph(g, seconds);
-    $('summary').textContent = `${g + e ? Math.round(100 * g / (g + e)) : 0}% de acierto · ${seconds / 60} min`;
+    $('summary').textContent = `${g + e ? Math.round(100 * g / (g + e)) : 0}% de acierto - ${seconds / 60} min`;
     $('resultTables').textContent = 'Tablas: ' + selected.join(', ');
     show('result');
     publishResult({ scoreVersion: SCORE_VERSION, duration: seconds, tables: [...selected], correct: g, errors: e });

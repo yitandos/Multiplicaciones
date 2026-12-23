@@ -1,321 +1,341 @@
 <!DOCTYPE html>
 <html lang="es">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width,initial-scale=1" name="viewport"/>
-  <title>
-   Multiplicaciones
-  </title>
-  <link rel="stylesheet" href="./css/styles.css?v=20261222.4"/>
-  <link rel="stylesheet" href="./css/responsive.css?v=20261222.4"/>
- </head>
- <body>
-  <main>
-   <p id="startupStatus" role="alert">Iniciando el juego…</p>
-   <h1>
-    ¡Máster de las tablas!
-   </h1>
-    <div class="playerline" id="playerHeader">
-     <strong id="currentPlayer">
-      👤 Sin jugador seleccionado
-     </strong>
-     <div class="player-controls"><button class="secondary" id="switchPlayer">
-      Jugadores
-     </button>
-     </div>
-    </div>
-   <nav class="navigation" id="topNavigation" aria-label="Navegación" hidden>
-    <div id="gameActions" hidden>
-     <button class="secondary" id="reset">Reiniciar</button>
-     <button class="secondary" id="change">Tablas</button>
-    </div>
-    <button class="secondary" id="topHome" data-home>Menú</button>
-   </nav>
-   <section hidden id="menu">
-    <p>
-     Elige una modalidad
-    </p>
-    <button class="consult" id="consult">
-     📖 Consultar tablas
-    </button>
-    <button id="practice">
-     💪 Entrenamiento
-    </button>
-    <button class="competition" id="compete">
-     🚀 Misión Especial
-    </button>
-    <button id="rankingButton">
-     🥇 Ranking
-    </button>
-    <button class="secondary" id="recordsButton">
-     ⭐ Mis récords
-    </button>
-   </section>
-   <section hidden="" id="players">
-    <h2>
-     ¿Quién va a jugar?
-    </h2>
-    <p class="hint">
-     Selecciona tu nombre. Si todavía no tienes ID, elige uno. En este dispositivo quedará recordado y solo tendrás que escribirlo al entrar desde otro.
-    </p>
-    <select aria-label="Jugadores disponibles" id="savedPlayers">
-    </select>
-    <button id="choosePlayer">
-     Elegir jugador
-    </button>
-    <button class="secondary" id="configureGroup">Cambiar grupo</button>
-    <p id="playerError" role="status"></p>
-    <button class="secondary" id="newPlayer">Crear jugador</button>
-    <button class="secondary" id="retryPlayers">
-     Actualizar
-    </button>
-   </section>
-   <section hidden id="new-player">
-    <h2>Crear jugador</h2>
-    <p class="hint">Elige tu nombre y un ID del 0 al 99 que puedas recordar. Te servirá para entrar en otros dispositivos; en este dispositivo quedará guardada tu sesión.</p>
-    <form id="createPlayerForm" class="player-form">
-     <label for="playerName">Nombre de usuario</label>
-     <input id="playerName" type="text" maxlength="30" minlength="2" autocomplete="off" placeholder="Tu nombre" required/>
-     <label for="playerCode">Tu ID (0 a 99)</label>
-     <input id="playerCode" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" placeholder="00–99" required/>
-     <label for="newPlayerGroup">Grupo</label>
-     <select id="newPlayerGroup" required>
-      <option value="" disabled selected>Elige tu grupo</option>
-      <option value="Ninguno">Ninguno</option>
-      <option value="Clase 2ºA">Clase 2ºA</option>
-      <option value="Clase 2ºB">Clase 2ºB</option>
-      <option value="Clase 2ºC">Clase 2ºC</option>
-      <option value="Clase 2ºD">Clase 2ºD</option>
-     </select>
-     <p id="createPlayerError" role="status" class="player-status"></p>
-     <button id="savePlayer" type="submit">Crear y jugar</button>
-    </form>
-   </section>
-   <section hidden id="login-player">
-    <h2><span id="loginHeading">Entrar como </span><span id="loginPlayerName"></span></h2>
-    <p class="hint" id="loginHint">Introduce tu ID para registrar este dispositivo. Después podrás elegir tu jugador sin volver a escribirlo.</p>
-    <form id="loginPlayerForm" class="player-form">
-     <label for="loginCode">Tu ID (0 a 99)</label>
-     <input id="loginCode" type="password" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" placeholder="00–99" required/>
-     <p id="loginPlayerError" role="status" class="player-status"></p>
-     <button id="loginButton" type="submit">Entrar y jugar</button>
-    </form>
-   </section>
-   <section hidden id="edit-group">
-    <h2 id="groupTitle">Cambiar grupo</h2>
-    <p class="hint">Jugador: <strong id="groupPlayerName"></strong></p>
-    <form id="editGroupForm" class="player-form">
-     <label for="editPlayerGroup">Grupo</label>
-     <select id="editPlayerGroup" required>
-      <option value="" disabled selected>Elige tu grupo</option>
-      <option value="Ninguno">Ninguno</option>
-      <option value="Clase 2ºA">Clase 2ºA</option>
-      <option value="Clase 2ºB">Clase 2ºB</option>
-      <option value="Clase 2ºC">Clase 2ºC</option>
-      <option value="Clase 2ºD">Clase 2ºD</option>
-     </select>
-     <p class="hint" id="groupHint">Tus récords se conservan y pasan a la clasificación de tu grupo actual.</p>
-     <p id="groupError" class="player-status" role="status"></p>
-     <button id="saveGroup" type="submit">Guardar grupo</button>
-    </form>
-   </section>
-   <section hidden="" id="ranking">
-    <h2 id="rankTitle">🏆 Ranking global</h2>
-    <div class="rankselect">
-     <select aria-label="Duración" id="rankDuration">
-      <option value="60">
-       1 min
-      </option>
-      <option value="180">
-       3 min
-      </option>
-      <option value="300">
-       5 min
-      </option>
-     </select>
-     <select aria-label="Ranking y periodo" id="rankPeriod">
-      <option value="all" selected>Histórico</option>
-      <option value="day">Hoy</option>
-      <option value="week">Semana</option>
-      <option value="month">Mes</option>
-      <optgroup label="Clases · Histórico">
-       <option value="group:Clase 2ºA">Clase 2ºA</option>
-       <option value="group:Clase 2ºB">Clase 2ºB</option>
-       <option value="group:Clase 2ºC">Clase 2ºC</option>
-       <option value="group:Clase 2ºD">Clase 2ºD</option>
-      </optgroup>
-     </select>
-    </div>
-    <p id="rankStatus" role="status">
-    </p>
-    <div class="rankscroll" id="rankContent">
-    </div>
-    <button class="secondary" id="refreshRank">
-     Actualizar
-    </button>
-   </section>
-   <section hidden="" id="records">
-    <h2>
-     ⭐ Mis récords
-    </h2>
-    <div class="rankselect">
-     <select aria-label="Periodo" id="recordPeriod">
-      <option value="all">
-       Histórico
-      </option>
-      <option value="day">
-       Hoy
-      </option>
-      <option value="week">
-       Semana
-      </option>
-      <option value="month">
-       Mes
-      </option>
-     </select>
-    </div>
-    <div id="recordContent">
-    </div>
-    <button class="secondary" id="refreshRecords">Actualizar</button>
-   </section>
-   <section hidden="" id="lookup">
-    <h2>
-     Consultar tablas
-    </h2>
-    <div class="lookup-layout">
-     <div>
-      <h2 id="tableTitle"></h2>
-      <div id="tableRows"></div>
-     </div>
-     <div>
-      <h2>Elegir tabla</h2>
-      <div class="choices" id="tableChoices"></div>
-     </div>
-    </div>
-   </section>
-   <section hidden="" id="setup">
-    <h2 id="setupTitle">
-    </h2>
-    <div id="rankingHint" class="mission-hint" hidden>
-     <p><strong>Objetivo:</strong> consigue el mayor número de puntos.</p>
-     <p><strong>Ranking:</strong> ¡si eres de los mejores, entras!</p>
-     <p><strong>+ Tablas</strong> = + Puntos</p>
-     <p><strong>+ Dificultad</strong> = + Puntos</p>
-    </div>
-    <p>
-     Selecciona las tablas
-    </p>
-    <div class="choices" id="choices">
-     <div class="selection-actions">
-      <button type="button" id="all">Todas</button>
-      <button type="button" id="none">Ninguna</button>
-     </div>
-    </div>
-    <div hidden="" id="duration">
-     <h2>
-      Duración de la misión
-     </h2>
-     <div class="times">
-      <label>
-       <input checked="" name="time" type="radio" value="60"/>
-       🚀 Misión rápida (1 min)
-      </label>
-      <label>
-       <input name="time" type="radio" value="180"/>
-       ⚔️ Gran desafío (3 min)
-      </label>
-      <label>
-       <input name="time" type="radio" value="300"/>
-       🔥 Desafío épico (5 min)
-      </label>
-     </div>
-    </div>
-    <button id="start">
-     Empezar
-    </button>
-   </section>
-   <section hidden id="countdown">
-    <h2>🚀 ¡Prepárate!</h2>
-    <p>La misión empieza en…</p>
-    <div id="countdownNumber" role="status" aria-live="polite">3</div>
-   </section>
-   <section hidden="" id="game">
-    <h2 id="gameTitle">
-    </h2>
-    <div hidden="" id="clock" role="timer">
-     00:00
-    </div>
-    <div class="stats" id="missionStats" hidden>
-     <div>Puntos <strong id="liveScore">0</strong></div>
-     <div>Aciertos <strong id="missionCorrect">0</strong></div>
-    </div>
-    <div class="stats" id="trainingStats" hidden>
-     <div>Aciertos <strong id="good">0</strong></div>
-     <div>Fallos <strong id="bad">0</strong></div>
-     <div>Nota <strong id="grade">0,0</strong></div>
-    </div>
-    <div hidden="" id="medals">
-    </div>
-    <div aria-live="polite" id="question" role="status">
-    </div>
-    <form id="form">
-     <input aria-label="Resultado" autocomplete="off" enterkeyhint="go" id="answer" inputmode="numeric" autocorrect="off" autocapitalize="off" spellcheck="false" pattern="[0-9]+" placeholder="?" required="" type="text"/>
-     <button id="check">
-      Comprobar
-     </button>
-    </form>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Multiplicaciones</title>
+    <link rel="stylesheet" href="./css/styles.css?v=20261223.1">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261223.1">
+</head>
+<body>
+    <!-- Página única: navigation.js muestra únicamente la sección activa. -->
+    <main>
+        <p id="startupStatus" role="alert">Iniciando el juego…</p>
+        <h1>¡Máster de las tablas!</h1>
 
-   </section>
-   <section hidden="" id="result">
-    <h2>
-     🏁 ¡Tiempo terminado!
-    </h2>
-    <div style="font-size:36px;font-weight:800">
-     00:00
-    </div>
-    <div class="final-metrics">
-     <div class="final-metric"><strong id="finalScore">0</strong><span>Puntos</span></div>
-     <div class="final-metric"><strong id="finalCorrect">0</strong><span>Aciertos</span></div>
-    </div>
-    <h2 id="finalMedal">
-    </h2>
-    <div aria-label="Posición en la escala de rangos" id="finalGraph">
-    </div>
-    <p id="summary">
-    </p>
-    <p class="hint" id="resultTables">
-    </p>
-    <p class="result-notice" id="personalResult">
-    </p>
-    <p class="result-notice" id="globalResult" role="status">
-    </p>
-    <div id="missionStanding" aria-live="polite" hidden></div>
-    <button class="secondary" id="retrySave" hidden>Reintentar guardado</button>
-    <button class="secondary" id="resultRank">
-     Ver ranking
-    </button>
-    <button id="again">
-     Repetir Misión Especial
-    </button>
-    <button class="secondary" id="options">
-     Configurar Misión Especial
-    </button>
-   </section>
-  </main>
-  <script>
-  window.gameStartupError = function(message) {
-    var status = document.getElementById('startupStatus');
-    status.hidden = false;
-    status.textContent = 'Error al iniciar el juego: ' + message;
-  };
-  window.addEventListener('error', function(event) {
-    if (!document.getElementById('startupStatus').hidden) window.gameStartupError(event.message || 'No se pudo cargar un recurso');
-  }, true);
-  window.addEventListener('unhandledrejection', function(event) {
-    if (!document.getElementById('startupStatus').hidden) window.gameStartupError(String(event.reason));
-  });
- </script>
- <script type="module" src="./js/app.js?v=20261222.4" onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
- <noscript>Activa JavaScript para jugar.</noscript>
- </body>
+        <!-- CABECERA COMÚN: perfil confirmado y acciones del jugador actual. -->
+        <div class="playerline" id="playerHeader">
+            <div class="player-avatar" aria-hidden="true">👤</div>
+            <div class="player-info" id="currentPlayer">
+                <strong id="currentPlayerName">Sin jugador seleccionado</strong>
+                <span id="currentPlayerMeta" class="player-access" hidden></span>
+            </div>
+            <div class="player-controls">
+                <button class="secondary" id="editPlayer" type="button" hidden>Editar</button>
+                <button class="secondary" id="switchPlayer" type="button">Cambiar</button>
+            </div>
+        </div>
+
+        <!-- NAVEGACIÓN COMÚN: las acciones de partida solo aparecen al jugar. -->
+        <nav class="navigation" id="topNavigation" aria-label="Navegación" hidden>
+            <div id="gameActions" hidden>
+                <button class="secondary" id="reset">Reiniciar</button>
+                <button class="secondary" id="change">Tablas</button>
+            </div>
+            <button class="secondary" id="topHome" data-home>Menú</button>
+        </nav>
+
+        <!-- MENÚ PRINCIPAL -->
+        <section id="menu" hidden>
+            <div class="screen-description">
+                <h2>Elige tu aventura</h2>
+                <p>¡Practica y demuestra lo que sabes!</p>
+            </div>
+            <button class="consult" id="consult">📖 Consultar tablas</button>
+            <button id="practice">💪 Entrenamiento</button>
+            <button class="competition" id="compete">🚀 Misión Especial</button>
+            <button id="rankingButton">🥇 Ranking</button>
+            <button class="secondary" id="recordsButton">⭐ Mis récords</button>
+        </section>
+
+        <!-- JUGADORES: primero los conocidos y luego el resto, sin duplicados. -->
+        <section id="players" hidden>
+            <div class="screen-description">
+                <h2>¿Quién va a jugar?</h2>
+                <p>Toca tu nombre para empezar.</p>
+            </div>
+            <div id="knownPlayersSection" class="player-list-section" hidden>
+                <h3>Jugadores conocidos</h3>
+                <div class="player-list" id="knownPlayers" aria-label="Jugadores conocidos"></div>
+            </div>
+            <div id="otherPlayersSection" class="player-list-section">
+                <div class="player-list-heading">
+                    <h3>Otros jugadores <span class="player-sort">A-Z</span></h3>
+                    <div class="player-search">
+                        <span class="search-icon" aria-hidden="true"></span>
+                        <input id="playerSearch" type="search" aria-label="Buscar jugadores por nombre"
+                               placeholder="Buscar nombre…" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    </div>
+                </div>
+                <div class="player-list" id="otherPlayers" aria-label="Otros jugadores"></div>
+            </div>
+            <p id="playerError" role="status" class="player-status"></p>
+            <button id="newPlayer">+ Crear jugador</button>
+        </section>
+
+        <!-- ALTA: nombre único, código memorable y clase elegida explícitamente. -->
+        <section id="new-player" hidden>
+            <div class="screen-description">
+                <h2>Crear jugador</h2>
+                <p>Elige un ID del 0 al 99 que recuerdes fácilmente, como tu número favorito o el día de tu cumpleaños.</p>
+            </div>
+            <form id="createPlayerForm" class="player-form">
+                <label for="playerName">Tu nombre</label>
+                <input id="playerName" type="text" maxlength="30" minlength="2" autocomplete="off" placeholder="Escribe tu nombre" required>
+                <label for="playerCode">Tu ID (0 a 99)</label>
+                <input id="playerCode" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" placeholder="00–99" required>
+                <label for="newPlayerGroup">Tu grupo</label>
+                <select id="newPlayerGroup" required>
+                    <option value="" disabled selected>Elige tu grupo</option>
+                    <option value="Ninguno">Ninguno</option>
+                    <option value="Clase 2ºA">Clase 2ºA</option>
+                    <option value="Clase 2ºB">Clase 2ºB</option>
+                    <option value="Clase 2ºC">Clase 2ºC</option>
+                    <option value="Clase 2ºD">Clase 2ºD</option>
+                </select>
+                <p id="createPlayerError" role="status" class="player-status"></p>
+                <button id="savePlayer" type="submit">Crear y jugar</button>
+            </form>
+        </section>
+
+        <!-- IDENTIFICACIÓN: código solo en dispositivos nuevos o sin sesión. -->
+        <section id="login-player" hidden>
+            <div class="screen-description">
+                <h2><span id="loginHeading">Entrar como </span><span id="loginPlayerName"></span></h2>
+                <p id="loginHint">Introduce tu ID para recuperar tu jugador y tus récords.</p>
+            </div>
+            <form id="loginPlayerForm" class="player-form">
+                <label for="loginCode">Tu ID (0 a 99)</label>
+                <input id="loginCode" type="password" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" placeholder="00–99" required>
+                <p id="loginPlayerError" role="status" class="player-status"></p>
+                <button id="loginButton" type="submit">Entrar y jugar</button>
+            </form>
+            <div id="forgotCode">
+                <p class="hint">Si no recuerdas tu ID, puedes crear otro jugador con un nombre diferente. Empezarás con récords nuevos.</p>
+                <button class="secondary" id="createAnother">Crear otro jugador</button>
+            </div>
+        </section>
+
+        <!-- GRUPO PENDIENTE: solo aparece al entrar si Sheets no tiene grupo. -->
+        <section id="edit-group" hidden>
+            <div class="screen-description">
+                <h2 id="groupTitle">Elige tu grupo</h2>
+                <p id="groupHint">Selecciona tu clase o Ninguno si no perteneces a una.</p>
+            </div>
+            <form id="editGroupForm" class="player-form">
+                <label for="editPlayerGroup">Grupo</label>
+                <select id="editPlayerGroup" required>
+                    <option value="" disabled selected>Elige tu grupo</option>
+                    <option value="Ninguno">Ninguno</option>
+                    <option value="Clase 2ºA">Clase 2ºA</option>
+                    <option value="Clase 2ºB">Clase 2ºB</option>
+                    <option value="Clase 2ºC">Clase 2ºC</option>
+                    <option value="Clase 2ºD">Clase 2ºD</option>
+                </select>
+                <p id="groupError" class="player-status" role="status"></p>
+                <button id="saveGroup" type="submit">Guardar grupo</button>
+            </form>
+        </section>
+
+        <!-- EDITAR PERFIL: únicamente el jugador identificado puede editarse. -->
+        <section id="edit-profile" hidden>
+            <div class="screen-description">
+                <h2>Edita tu perfil</h2>
+                <p>Tus récords se conservan. Puedes cambiar tu nombre, ID o grupo.</p>
+            </div>
+            <form id="editProfileForm" class="player-form">
+                <label for="editPlayerName">Nombre</label>
+                <input id="editPlayerName" type="text" maxlength="30" minlength="2" autocomplete="off" required>
+                <label for="editPlayerCode">ID de acceso (0 a 99)</label>
+                <input id="editPlayerCode" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" required>
+                <label for="editProfileGroup">Grupo</label>
+                <select id="editProfileGroup" required>
+                    <option value="Ninguno">Ninguno</option>
+                    <option value="Clase 2ºA">Clase 2ºA</option>
+                    <option value="Clase 2ºB">Clase 2ºB</option>
+                    <option value="Clase 2ºC">Clase 2ºC</option>
+                    <option value="Clase 2ºD">Clase 2ºD</option>
+                </select>
+                <p id="editProfileError" class="player-status" role="status"></p>
+                <button id="saveProfile" type="submit">Guardar cambios</button>
+            </form>
+            <button class="secondary" id="backToPlayers">Volver a jugadores</button>
+        </section>
+
+        <!-- RANKING: clasificaciones temporales, históricas y por clase. -->
+        <section id="ranking" hidden>
+            <div class="screen-description">
+                <h2 id="rankTitle">🏆 Ranking global</h2>
+                <p>Elige duración y periodo.</p>
+            </div>
+            <div class="rankselect">
+                <select aria-label="Duración" id="rankDuration">
+                    <option value="60">1 min</option>
+                    <option value="180">3 min</option>
+                    <option value="300">5 min</option>
+                </select>
+                <select aria-label="Ranking y periodo" id="rankPeriod">
+                    <option value="all" selected>Histórico</option>
+                    <option value="day">Hoy</option>
+                    <option value="week">Semana</option>
+                    <option value="month">Mes</option>
+                    <optgroup label="Clases - Histórico">
+                        <option value="group:Clase 2ºA">Clase 2ºA</option>
+                        <option value="group:Clase 2ºB">Clase 2ºB</option>
+                        <option value="group:Clase 2ºC">Clase 2ºC</option>
+                        <option value="group:Clase 2ºD">Clase 2ºD</option>
+                    </optgroup>
+                </select>
+            </div>
+            <p id="rankStatus" role="status"></p>
+            <div class="rankscroll" id="rankContent"></div>
+            <button class="secondary" id="refreshRank">Actualizar</button>
+        </section>
+
+        <!-- RÉCORDS PERSONALES: mejor marca por duración y periodo. -->
+        <section id="records" hidden>
+            <div class="screen-description">
+                <h2>⭐ Mis récords</h2>
+                <p>Tus mejores marcas en cada duración.</p>
+            </div>
+            <div class="rankselect">
+                <select aria-label="Periodo" id="recordPeriod">
+                    <option value="all">Histórico</option>
+                    <option value="day">Hoy</option>
+                    <option value="week">Semana</option>
+                    <option value="month">Mes</option>
+                </select>
+            </div>
+            <div id="recordContent"></div>
+            <button class="secondary" id="refreshRecords">Actualizar</button>
+        </section>
+
+        <!-- CONSULTAR: selector vertical y tabla completa del 0 al 10. -->
+        <section id="lookup" hidden>
+            <div class="screen-description">
+                <h2>Consultar tablas</h2>
+                <p>Elige una tabla para repasarla.</p>
+            </div>
+            <div class="lookup-layout">
+                <div>
+                    <h2 id="tableTitle"></h2>
+                    <div id="tableRows"></div>
+                </div>
+                <div>
+                    <h2>Elegir tabla</h2>
+                    <div class="choices" id="tableChoices"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONFIGURACIÓN COMPARTIDA: entrenamiento y misión especial. -->
+        <section id="setup" hidden>
+            <div class="screen-description">
+                <h2 id="setupTitle"></h2>
+                <p id="trainingHint">Practica a tu ritmo, sin límite de tiempo.</p>
+                <div id="rankingHint" class="mission-hint" hidden>
+                    <p><strong>Objetivo:</strong> consigue el mayor número de puntos.</p>
+                    <p><strong>Ranking:</strong> ¡si eres de los mejores, entras!</p>
+                    <p><strong>+ Tablas</strong> = + Puntos</p>
+                    <p><strong>+ Dificultad</strong> = + Puntos</p>
+                </div>
+            </div>
+            <p>Selecciona las tablas</p>
+            <div class="choices" id="choices">
+                <div class="selection-actions">
+                    <button type="button" id="all">Todas</button>
+                    <button type="button" id="none">Ninguna</button>
+                </div>
+            </div>
+            <div id="duration" hidden>
+                <h2>Duración de la misión</h2>
+                <div class="times">
+                    <label><input checked name="time" type="radio" value="60"> 🚀 Misión rápida (1 min)</label>
+                    <label><input name="time" type="radio" value="180"> ⚔️ Gran desafío (3 min)</label>
+                    <label><input name="time" type="radio" value="300"> 🔥 Desafío épico (5 min)</label>
+                </div>
+            </div>
+            <button id="start">Empezar</button>
+        </section>
+
+        <!-- CUENTA ATRÁS: los 3 segundos no consumen tiempo de misión. -->
+        <section id="countdown" hidden>
+            <div class="screen-description">
+                <h2>🚀 ¡Prepárate!</h2>
+                <p>La misión empieza en…</p>
+            </div>
+            <div id="countdownNumber" role="status" aria-live="polite">3</div>
+        </section>
+
+        <!-- PARTIDA: burbuja compacta para que el teclado no oculte la respuesta. -->
+        <section id="game" hidden>
+            <div class="screen-description game-description">
+                <h2 id="gameTitle"></h2>
+            </div>
+            <div id="clock" role="timer" hidden>00:00</div>
+            <div class="stats" id="missionStats" hidden>
+                <div>Puntos <strong id="liveScore">0</strong></div>
+                <div>Aciertos <strong id="missionCorrect">0</strong></div>
+            </div>
+            <div class="stats" id="trainingStats" hidden>
+                <div>Aciertos <strong id="good">0</strong></div>
+                <div>Fallos <strong id="bad">0</strong></div>
+                <div>Nota <strong id="grade">0,0</strong></div>
+            </div>
+            <div id="medals" hidden></div>
+            <div id="question" aria-live="polite" role="status"></div>
+            <form id="form">
+                <input id="answer" aria-label="Resultado" autocomplete="off" enterkeyhint="go"
+                       inputmode="numeric" autocorrect="off" autocapitalize="off" spellcheck="false"
+                       pattern="[0-9]+" placeholder="?" required type="text">
+                <button id="check">Comprobar</button>
+            </form>
+        </section>
+
+        <!-- RESULTADO DE MISIÓN: título, récords y clasificación actual. -->
+        <section id="result" hidden>
+            <div class="screen-description">
+                <h2>🏁 ¡Tiempo terminado!</h2>
+            </div>
+            <div class="final-clock">00:00</div>
+            <div class="final-metrics">
+                <div class="final-metric"><strong id="finalScore">0</strong><span>Puntos</span></div>
+                <div class="final-metric"><strong id="finalCorrect">0</strong><span>Aciertos</span></div>
+            </div>
+            <h2 id="finalMedal"></h2>
+            <div id="finalGraph" aria-label="Posición en la escala de rangos"></div>
+            <p id="summary"></p>
+            <p id="resultTables" class="hint"></p>
+            <p id="personalResult" class="result-notice"></p>
+            <p id="globalResult" class="result-notice" role="status"></p>
+            <div id="missionStanding" aria-live="polite" hidden></div>
+            <button class="secondary" id="retrySave" hidden>Reintentar guardado</button>
+            <button class="secondary" id="resultRank">Ver ranking</button>
+            <button id="again">Repetir Misión Especial</button>
+            <button class="secondary" id="options">Configurar Misión Especial</button>
+        </section>
+    </main>
+
+    <!-- Diagnóstico de arranque: funciona incluso si un módulo no llega a cargar. -->
+    <script>
+        window.gameStartupError = function(message) {
+            var status = document.getElementById('startupStatus');
+            status.hidden = false;
+            status.textContent = 'Error al iniciar el juego: ' + message;
+        };
+        window.addEventListener('error', function(event) {
+            if (!document.getElementById('startupStatus').hidden) {
+                window.gameStartupError(event.message || 'No se pudo cargar un recurso');
+            }
+        }, true);
+        window.addEventListener('unhandledrejection', function(event) {
+            if (!document.getElementById('startupStatus').hidden) {
+                window.gameStartupError(String(event.reason));
+            }
+        });
+    </script>
+    <script type="module" src="./js/app.js?v=20261223.1"
+            onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
+    <noscript>Activa JavaScript para jugar.</noscript>
+</body>
 </html>

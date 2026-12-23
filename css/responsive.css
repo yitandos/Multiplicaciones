@@ -22,21 +22,10 @@
 #gameActions button, .selection-actions button { margin:0; }
 .navigation button { flex:1; min-width:0; white-space:nowrap; padding-inline:4px; }
 
-/* Cabecera estable y acciones en la duodécima casilla. */
-.player-controls { display:grid; gap:4px; flex:0 0 132px; }
-.playerline .player-controls button { width:132px; height:36px; min-height:36px; margin:0; padding:4px; font-size:14px; line-height:20px; white-space:nowrap; }
-.playerline strong { font-size:16px; }
-
 #choices { grid-template-columns:repeat(4,minmax(0,1fr)); }
 #choices .selection-actions { display:grid; grid-template-columns:1fr; grid-template-rows:1fr 1fr; gap:3px; margin:0; min-width:0; }
 #choices .selection-actions button { min-height:0; padding:2px; font-size:clamp(10px,3vw,14px); line-height:1.15; border-radius:8px; }
 
-/* Cabecera: Menú alineado bajo Cambiar; tres controles durante el juego. */
-.navigation { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-.navigation #topHome { grid-column:3; justify-self:end; width:100%; }
-.player-controls { flex:0 0 calc((100% - 12px) / 3); min-width:0; }
-.playerline .player-controls button { width:100%; }
-.navigation button { height:36px; min-height:36px; }
 /* Misma anchura y presencia visual que las demás pantallas. */
 .playing { padding:16px; min-height:100dvh; }
 .playing main { padding:24px; border-radius:24px; }
@@ -63,18 +52,6 @@
     #gameTitle { margin:4px 0; }
     #clock { font-size:34px; margin:4px 0; }
     #question { margin:8px 0; }
-}
-
-/* Cabecera: ambos botones comparten exactamente la misma columna y dimensiones. */
-.playerline { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap:6px; }
-.playerline strong { grid-column:1 / 3; }
-.player-controls { grid-column:3; width:100%; min-width:0; }
-.playerline #switchPlayer, .navigation #topHome { width:100%; height:36px; min-height:36px; padding:4px; margin:0; font-size:14px; line-height:20px; box-sizing:border-box; }
-.navigation:not([hidden]) { display:grid; }
-/* Mantener la anchura de la cabecera incluso en el ranking. */
-.ranking-view .playerline, .ranking-view .navigation { width:100%; max-width:412px; margin-inline:auto; }
-@media (max-width:480px) {
-    .ranking-view .playerline, .ranking-view .navigation { max-width:calc(100% - 16px); }
 }
 
 /* Resultado de misión y cabecera */
@@ -115,12 +92,11 @@
 .player-form { display:grid; gap:7px; margin-top:14px; padding:14px; border:1px solid #bfdbfe; border-radius:12px; text-align:left; }
 .player-form label { display:block; font-size:14px; font-weight:700; margin-top:3px; }
 .player-form input, .player-form select { width:100%; min-width:0; border:1px solid #93c5fd; border-radius:8px; padding:10px; height:45px; font:inherit; font-size:16px; color:#172554; background:#fff; }
-.player-form #playerCode, .player-form #loginCode { text-align:center; font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
-.player-form button, #players #newPlayer, #players #retryPlayers, #players #configureGroup { font-size:16px; min-height:42px; padding:10px; }
+.player-form #playerCode, .player-form #loginCode, .player-form #editPlayerCode { text-align:center; font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+.player-form button, #players #newPlayer, #edit-profile #backToPlayers { font-size:16px; min-height:42px; padding:10px; }
 .player-form button { margin:2px 0 0; }
 .player-status { color:#b91c1c; font-size:13px; font-weight:600; line-height:1.4; margin:4px 0; overflow-wrap:anywhere; }
 .player-status:empty { display:none; }
-#currentPlayer .player-access { display:inline-block; font-size:12px; color:#475569; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .ranktable th:nth-child(2) { text-align:left; }
 .recordscore { font-size:clamp(24px,6.6vw,36px); font-variant-numeric:tabular-nums; }
 .ranktable { min-width:330px; }
@@ -204,3 +180,109 @@ body.playing {
 /* Mantener el selector de clase legible sin ensanchar el panel en móviles. */
 #rankDuration { flex:0 0 34%; min-width:0; }
 #rankPeriod { flex:1; min-width:0; }
+
+/* ─── Cabecera común y navegación ────────────────────────────────────── */
+main { --profile-button:72px; }
+.playerline {
+    display:flex; align-items:center; gap:7px; padding:8px;
+    background:#f1f5f9; border:1px solid #dbe3ee; border-radius:12px;
+    min-height:60px; margin-bottom:8px;
+}
+.player-avatar {
+    display:grid; place-items:center; flex:0 0 32px; height:32px;
+    border-radius:10px; background:#e2e8f0; font-size:18px;
+}
+.player-info { flex:1; min-width:0; text-align:left; overflow-wrap:anywhere; }
+#currentPlayerName { display:block; font-size:16px; line-height:1.2; }
+#currentPlayerMeta { display:block; font-size:11px; color:#475569; line-height:1.4; font-variant-numeric:tabular-nums; }
+.player-controls { display:flex; flex:0 0 auto; align-items:center; gap:5px; }
+.playerline .player-controls button,
+.navigation #topHome {
+    width:var(--profile-button); height:36px; min-height:36px;
+    margin:0; padding:4px; font-size:13px; line-height:20px; white-space:nowrap;
+}
+.navigation:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) var(--profile-button); gap:6px; margin-right:9px; }
+.navigation #topHome { grid-column:3; justify-self:end; }
+.navigation button { margin:0; height:36px; min-height:36px; }
+.ranking-view .playerline,.ranking-view .screen-description,.ranking-view .navigation {
+    width:100%; max-width:412px; margin-inline:auto;
+}
+.ranking-view .navigation { grid-template-columns:repeat(2,minmax(0,1fr)) var(--profile-button); }
+
+/* ─── Panel descriptivo reutilizado en todas las pantallas ────────────── */
+.screen-description {
+    display:grid; align-content:center; gap:4px; min-height:74px;
+    background:#eff6ff; border:1px solid #dbeafe; border-radius:12px;
+    padding:10px 12px; margin:0 0 10px; text-align:center;
+}
+.screen-description h2 { margin:0; font-size:19px; line-height:1.25; overflow-wrap:anywhere; }
+.screen-description p { margin:0; font-size:13px; line-height:1.4; color:#475569; }
+.screen-description .mission-hint { background:transparent; padding:0; text-align:left; }
+.screen-description .mission-hint p { margin:3px 0; }
+.final-clock { font-size:32px; font-weight:800; margin:7px 0; font-variant-numeric:tabular-nums; }
+
+/* ─── Selector de jugadores: listas acotadas con desplazamiento propio ── */
+body.players-view { place-items:start center; }
+.player-list-section { margin:14px 0 0; text-align:left; }
+.player-list-section h3 { font-size:13px; margin:0 0 6px; color:#334155; line-height:1.25; }
+.player-list-heading { display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:center; gap:8px; margin-bottom:6px; }
+.player-list-heading h3 { margin:0; }
+.player-sort { color:#64748b; font-size:10px; font-weight:600; white-space:nowrap; }
+.player-search { display:flex; position:relative; align-items:center; min-width:0; }
+.player-search input {
+    width:100%; min-width:0; height:36px; border:1px solid #cbd5e1;
+    border-radius:8px; background:#fff; color:#172554; font:inherit;
+    font-size:16px; padding:5px 5px 5px 25px;
+}
+.player-search input::placeholder { font-size:12px; }
+.search-icon { position:absolute; left:8px; width:11px; height:11px; border:1.5px solid #64748b; border-radius:50%; pointer-events:none; }
+.search-icon::after { content:""; position:absolute; width:5px; height:1.5px; background:#64748b; transform:rotate(45deg); right:-4px; bottom:-2px; }
+.player-list {
+    display:grid; align-content:start; gap:4px; padding:4px;
+    background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;
+    max-height:230px; max-height:clamp(112px,28vh,230px);
+    overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+}
+.player-list.is-long { height:230px; height:clamp(112px,28vh,230px); }
+.player-list .player-row {
+    display:grid; grid-template-columns:minmax(0,1fr) 66px 15px 9px;
+    align-items:center; gap:7px; min-height:40px; margin:0; padding:7px;
+    border:1px solid #e2e8f0; border-radius:8px; background:#fff; color:#172554;
+    font-size:14px; line-height:1.25; text-align:left;
+}
+.player-row-name { display:flex; align-items:center; flex-wrap:wrap; gap:4px; min-width:0; overflow-wrap:anywhere; }
+.player-row-name > span:first-child { min-width:0; }
+.player-current { font-size:10px; font-weight:600; color:#166534; background:#dcfce7; border-radius:5px; padding:2px 4px; }
+.player-row-group { font-size:11px; font-weight:600; color:#64748b; text-align:right; white-space:nowrap; }
+.player-chevron { color:#94a3b8; font-size:19px; font-weight:400; text-align:right; }
+.player-lock { position:relative; width:15px; height:18px; color:#64748b; justify-self:center; }
+.player-lock::before { content:""; position:absolute; width:12px; height:9px; background:currentColor; bottom:0; left:1px; border-radius:2px; }
+.player-lock::after { content:""; position:absolute; width:8px; height:7px; border:1.8px solid currentColor; border-bottom:0; border-radius:5px 5px 0 0; top:2px; left:3px; }
+.player-lock.unlocked { color:#16a34a; }
+.player-lock.unlocked::after { transform:translate(4px,-2px); border-right-color:transparent; }
+.player-empty { font-size:13px; color:#64748b; text-align:center; margin:12px 4px; }
+.player-status.is-success { color:#166534; }
+#forgotCode .hint { margin:14px 0 5px; }
+#forgotCode button,#edit-profile #backToPlayers { min-height:42px; font-size:16px; padding:10px; }
+
+/* El teclado conserva la misma cabecera, reduciendo solo el espacio vertical. */
+.playing .playerline { min-height:0; padding-block:5px; margin-bottom:5px; }
+.playing .game-description { min-height:0; padding:4px 8px; margin-bottom:4px; }
+.playing .game-description #gameTitle { margin:0; font-size:19px; }
+.playing.compact-game .playerline { padding-block:3px; }
+.playing.compact-game .game-description #gameTitle { margin:0; font-size:18px; }
+.playing.tiny-game .game-description #gameTitle { font-size:16px; }
+.playing.tiny-game .playerline .player-controls button { height:30px; min-height:30px; }
+@media (max-width:380px) {
+    main { --profile-button:62px; }
+    .playerline { gap:5px; padding-inline:6px; }
+    .player-avatar { flex-basis:26px; height:28px; font-size:16px; }
+    #currentPlayerName { font-size:14px; }
+    #currentPlayerMeta { font-size:10px; }
+    .playerline .player-controls button { font-size:12px; }
+    .navigation:not([hidden]) { margin-right:7px; }
+    .player-list-heading { gap:5px; }
+    .player-list-heading h3 { font-size:12px; }
+    .player-list .player-row { grid-template-columns:minmax(0,1fr) 62px 14px 8px; gap:5px; }
+    .player-row-group { font-size:10.5px; }
+}

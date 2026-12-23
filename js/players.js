@@ -1,84 +1,148 @@
-// players — Multiplicaciones
-import { $ } from './dom.js?v=20261222.4';
-import { GROUPS } from './config.js?v=20261222.4';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId } from './storage.js?v=20261222.4';
-import { show } from './navigation.js?v=20261222.4';
-import { active, stop } from './game.js?v=20261222.4';
-import { fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup, assignAccessId, migrateLegacyPlayer } from './api.js?v=20261222.4';
+// Jugadores — lista, identificación, sesiones locales y edición del perfil.
+import { $ } from './dom.js?v=20261223.1';
+import { GROUPS } from './config.js?v=20261223.1';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId } from './storage.js?v=20261223.1';
+import { show } from './navigation.js?v=20261223.1';
+import { active, stop } from './game.js?v=20261223.1';
+import {
+    fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
+    assignAccessId, migrateLegacyPlayer, updatePlayerProfile
+} from './api.js?v=20261223.1';
 
-let players = [], requestToken = 0, busy = false, loading = false, loginTarget = null, loginIntent = 'menu', loginMode = 'login', groupEditDestination = 'players';
+let players = [], busy = false, loading = false, profileSupported = false;
+let loginTarget = null, loginIntent = 'menu', loginMode = 'login';
+let groupEditDestination = 'menu';
 const sortPlayers = list => [...list].sort((a,b) => a.name.localeCompare(b.name, 'es', { sensitivity:'base', numeric:true }));
+const remembered = p => Boolean(state.sessions[String(p.id)]) || legacyPlayerId === String(p.id);
+const searchText = text => String(text).normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('es').trim();
+const formatCode = code => String(code).padStart(2, '0');
+
 export function player() {
     const p = players.find(p => String(p.id) === state.current);
     const session = p && state.sessions[String(p.id)];
     return session ? { ...p, ...session } : null;
 }
+
+// Cabecera compartida por todas las pantallas.
 function updateHeader() {
-    const p = player(), header = $('currentPlayer');
-    header.replaceChildren();
-    if (!p) { header.textContent = '👤 Sin jugador seleccionado'; return; }
-    header.append(document.createTextNode('👤 ' + p.name + ' '));
-    const code = document.createElement('span');
-    code.className = 'player-access';
-    if (Number.isInteger(p.accessId)) {
-        code.textContent = '· ID ' + String(p.accessId).padStart(2, '0');
-        header.append(code);
+    const p = player();
+    $('currentPlayerName').textContent = p?.name || 'Sin jugador seleccionado';
+    $('currentPlayerMeta').hidden = !p;
+    $('currentPlayerMeta').textContent = p
+        ? (Number.isInteger(p.accessId) ? 'ID ' + formatCode(p.accessId) : 'ID pendiente')
+            + ' - ' + (p.group === 'Ninguno' ? 'Sin grupo' : p.group ?? 'Grupo pendiente')
+        : '';
+    $('editPlayer').hidden = !p;
+}
+
+function status(message = '', success = false) {
+    $('playerError').textContent = message;
+    $('playerError').classList.toggle('is-success', success);
+}
+
+function updateControls() {
+    const waiting = loading || busy;
+    for (const id of ['switchPlayer','editPlayer','newPlayer','playerSearch','backToPlayers','createAnother'])
+        $(id).disabled = waiting;
+    for (const id of ['knownPlayers','otherPlayers'])
+        $(id).querySelectorAll('button').forEach(button => button.disabled = waiting);
+    for (const id of ['savePlayer','loginButton','playerName','playerCode','loginCode','newPlayerGroup',
+        'editPlayerGroup','saveGroup','editPlayerName','editPlayerCode','editProfileGroup','saveProfile'])
+        $(id).disabled = waiting;
+}
+
+// Las dos listas comparten el mismo diseño. Solo se filtra la lista de otros jugadores.
+function playerRow(p) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'player-row';
+    row.value = String(p.id);
+    row.disabled = busy || loading;
+    const known = remembered(p), current = String(p.id) === state.current && Boolean(player());
+    const name = document.createElement('span');
+    name.className = 'player-row-name';
+    const nameText = document.createElement('span');
+    nameText.textContent = p.name;
+    name.append(nameText);
+    if (current) {
+        const marker = document.createElement('span');
+        marker.className = 'player-current';
+        marker.textContent = 'Actual';
+        name.append(marker);
+    }
+    const group = document.createElement('span');
+    group.className = 'player-row-group';
+    group.textContent = p.group && p.group !== 'Ninguno' ? p.group : '';
+    const lock = document.createElement('span');
+    lock.className = 'player-lock ' + (known ? 'unlocked' : 'locked');
+    lock.setAttribute('aria-hidden', 'true');
+    const arrow = document.createElement('span');
+    arrow.className = 'player-chevron';
+    arrow.textContent = '›';
+    arrow.setAttribute('aria-hidden','true');
+    row.setAttribute('aria-label', [p.name, group.textContent, current ? 'Jugador actual' : '',
+        known ? 'Jugador conocido' : p.hasAccessId ? 'Identificación necesaria' : 'Elegir ID'].filter(Boolean).join(', '));
+    row.append(name, group, lock, arrow);
+    row.onclick = () => choosePlayer(p);
+    return row;
+}
+function renderList(id, list, total, emptyMessage) {
+    const el = $(id);
+    el.replaceChildren(...list.map(playerRow));
+    el.classList.toggle('is-long', total > 5);
+    if (!list.length) {
+        const empty = document.createElement('p');
+        empty.className = 'player-empty';
+        empty.textContent = emptyMessage;
+        el.append(empty);
     }
 }
+function renderPlayers() {
+    const known = players.filter(remembered);
+    // El jugador actual, si lo hay, va primero; los demás permanecen ordenados A-Z.
+    known.sort((a,b) => Number(String(b.id) === state.current) - Number(String(a.id) === state.current));
+    const others = players.filter(p => !remembered(p));
+    const query = searchText($('playerSearch').value);
+    $('knownPlayersSection').hidden = !known.length;
+    renderList('knownPlayers', known, known.length, '');
+    renderList('otherPlayers', others.filter(p => searchText(p.name).includes(query)), others.length,
+        query ? 'No hay coincidencias.' : 'No hay otros jugadores.');
+}
+
+// Solo una respuesta autenticada de la API confirma el perfil y la sesión.
 function acceptSession(out, expectedId = null, destination = 'menu') {
     const p = out.player;
+    const validCode = p && (p.accessId === null || (Number.isInteger(p.accessId) && p.accessId >= 0 && p.accessId <= 99));
     if (!out.ok || !p || !Number.isSafeInteger(Number(p.id)) || Number(p.id) < 1 ||
         (expectedId !== null && String(p.id) !== String(expectedId)) ||
         typeof p.name !== 'string' || typeof out.sessionToken !== 'string' || !out.sessionToken ||
-        !Number.isInteger(p.accessId) || p.accessId < 0 || p.accessId > 99 || (p.group !== null && !GROUPS.includes(p.group)))
+        !validCode || (p.group !== null && !GROUPS.includes(p.group)))
         throw Error(out.error || 'Respuesta de identificación inválida. Actualiza Apps Script.');
-    // El ID de acceso solo se conserva en las sesiones identificadas.
-    const publicPlayer = { id:p.id, name:p.name, group:p.group, hasAccessId:true };
-    players = sortPlayers([...players.filter(x=>String(x.id)!==String(p.id)),publicPlayer]);
+    const publicPlayer = { id:p.id, name:p.name, group:p.group, hasAccessId:p.accessId !== null };
+    players = sortPlayers([...players.filter(x => String(x.id) !== String(p.id)), publicPlayer]);
     rememberPlayer(p.id, out.sessionToken, p.accessId);
     $('playerCode').value = $('loginCode').value = '';
     updateHeader();
-    if (destination === 'group' || p.group === null) {
-        const needsGroup = p.group === null;
-        groupEditDestination = destination === 'group' ? 'players' : destination;
-        $('groupTitle').textContent = needsGroup ? 'Elige tu grupo' : 'Cambiar grupo';
-        $('groupHint').textContent = needsGroup
-            ? 'Selecciona tu clase o Ninguno si no perteneces a una.'
-            : 'Tus récords se conservan y pasan a la clasificación de tu grupo actual.';
-        $('groupPlayerName').textContent = p.name;
-        $('editPlayerGroup').value = p.group ?? '';
+    if (p.accessId === null) {
+        showLogin(publicPlayer, '', destination, 'assign');
+    } else if (p.group === null) {
+        groupEditDestination = destination;
+        $('groupTitle').textContent = 'Elige tu grupo';
+        $('editPlayerGroup').value = '';
         $('groupError').textContent = '';
         show('edit-group');
+    } else if (destination === 'edit-profile') {
+        $('editPlayerName').value = p.name;
+        $('editPlayerCode').value = formatCode(p.accessId);
+        $('editProfileGroup').value = p.group;
+        $('editProfileError').textContent = '';
+        show('edit-profile');
     } else {
         if (destination === 'players') renderPlayers();
         show(destination);
     }
 }
-function selectedPlayer() {
-    return players.find(p => String(p.id) === $('savedPlayers').value);
-}
-function renderPlayers() {
-    const list = $('savedPlayers');
-    list.replaceChildren();
-    for (const p of players) {
-        const option = document.createElement('option');
-        option.value = String(p.id);
-        option.textContent = p.name;
-        list.append(option);
-    }
-    if (state.current && players.some(p=>String(p.id)===state.current)) list.value = state.current;
-}
-function updateControls() {
-    const waiting = loading || busy;
-    $('choosePlayer').disabled = waiting || !players.length;
-    $('savedPlayers').disabled = waiting || !players.length;
-    $('configureGroup').disabled = waiting || !players.length;
-    $('retryPlayers').disabled = waiting;
-    $('newPlayer').disabled = waiting;
-    $('switchPlayer').disabled = waiting;
-    for (const id of ['savePlayer','loginButton','playerName','playerCode','loginCode','newPlayerGroup','editPlayerGroup','saveGroup'])
-        $(id).disabled = busy;
-}
+
 function showLogin(p, message = '', intent = 'menu', mode = p.hasAccessId === false ? 'assign' : 'login') {
     loginTarget = p;
     loginIntent = intent;
@@ -86,15 +150,17 @@ function showLogin(p, message = '', intent = 'menu', mode = p.hasAccessId === fa
     const assigning = mode === 'assign';
     $('loginHeading').textContent = assigning ? 'Elige un ID para ' : 'Entrar como ';
     $('loginHint').textContent = assigning
-        ? 'Elige tu ID del 0 al 99. Se guardará en tu perfil y podrás usarlo en otros dispositivos.'
-        : 'Introduce tu ID para registrar este dispositivo. Después podrás elegir tu jugador sin volver a escribirlo.';
+        ? 'Elige un ID del 0 al 99 que recuerdes fácilmente, como el día de tu cumpleaños.'
+        : 'Introduce tu ID para recuperar tu jugador y tus récords. Este dispositivo lo recordará.';
     $('loginCode').type = assigning ? 'text' : 'password';
-    $('loginButton').textContent = assigning ? 'Guardar ID' : (intent === 'group' ? 'Continuar' : 'Entrar y jugar');
+    $('loginButton').textContent = assigning ? 'Guardar ID' : 'Entrar';
+    $('forgotCode').hidden = assigning;
     $('loginPlayerName').textContent = p.name;
     $('loginCode').value = '';
     $('loginPlayerError').textContent = message;
     show('login-player');
 }
+
 async function tryRemembered(p, intent = 'menu') {
     const session = state.sessions[String(p.id)];
     if (!session) {
@@ -108,7 +174,7 @@ async function tryRemembered(p, intent = 'menu') {
         showLogin(p, '', intent);
         return;
     }
-    const out = await resumePlayer(p.id, session.sessionToken);
+    const out = await resumePlayer(p.id, session.sessionToken, session.accessId);
     if (!out.ok && out.code === 'SESSION_INVALID') {
         forgetPlayer(p.id);
         updateHeader();
@@ -117,77 +183,100 @@ async function tryRemembered(p, intent = 'menu') {
     }
     acceptSession(out, p.id, intent);
 }
+
 export async function openPlayers(auto = false) {
-    if (busy) return;
-    const token = ++requestToken;
+    if (busy || loading) return;
     show('players');
     loading = true;
+    $('playerSearch').value = '';
+    renderPlayers();
     updateControls();
-    $('playerError').textContent = 'Cargando jugadores…';
+    status('Cargando jugadores…', true);
     try {
         const out = await fetchPlayers();
-        if (token !== requestToken) return;
         if (!out.ok) throw Error(out.error);
-        if (out.authVersion !== 1 || out.groupsVersion !== 1 || out.accessVersion !== 2) throw Error('Actualiza la implementación de Apps Script para utilizar los grupos de jugadores.');
-        if (!Array.isArray(out.players)) throw Error('Respuesta de jugadores inválida');
-        players = sortPlayers(out.players);
-        if (state.current !== null && !players.some(p=>String(p.id)===state.current)) {
+        if (out.authVersion !== 1 || out.groupsVersion !== 1 || out.accessVersion !== 2)
+            throw Error('Actualiza la implementación de Apps Script.');
+        if (!Array.isArray(out.players)) throw Error('Respuesta de jugadores inválida.');
+        profileSupported = out.profileVersion === 1;
+        players = sortPlayers(out.players.map(p => ({...p,
+            group: p.group !== undefined ? p.group : players.find(old => old.id === p.id)?.group ?? null
+        })));
+        if (state.current !== null && !players.some(p => String(p.id) === state.current)) {
             state.current = null;
             persist();
         }
         updateHeader();
         renderPlayers();
-        $('playerError').textContent = players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos. Crea uno para empezar.';
-        const remembered = players.find(p=>String(p.id)===state.current);
-        // Recuperar una sesión firmada o, durante la migración autorizada,
-        // convertir la selección guardada por una versión anterior.
-        if (auto && remembered && (state.sessions[String(remembered.id)] || legacyPlayerId === String(remembered.id)))
-            await tryRemembered(remembered);
+        status(players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos. Crea uno para empezar.');
+        const current = players.find(p => String(p.id) === state.current);
+        if (auto && current && remembered(current)) await tryRemembered(current);
     } catch (error) {
-        if (token !== requestToken) return;
-        players = [];
-        renderPlayers();
-        updateHeader();
-        $('playerError').textContent = 'No se pudo acceder: ' + (error.message || String(error)) + '. Pulsa Actualizar.';
+        // No borrar las sesiones locales por un fallo transitorio de conexión.
+        status('No se pudo acceder: ' + (error.message || String(error)) + '. Pulsa Cambiar para reintentar.');
         console.error(error);
-    } finally {
-        if (token === requestToken) {
-            loading = false;
-            updateControls();
-        }
-    }
+    } finally { loading = false; updateControls(); }
 }
+
+async function choosePlayer(p, intent = 'menu') {
+    if (busy || loading) return;
+    busy = true;
+    updateControls();
+    status();
+    try { await tryRemembered(p, intent); }
+    catch (error) {
+        show('players');
+        renderPlayers();
+        status('No se pudo acceder: ' + (error.message || String(error)) + '.');
+    } finally { busy = false; updateControls(); }
+}
+
 function codeValue(input) {
     const value = input.value.trim();
     return /^\d{1,2}$/.test(value) ? Number(value) : null;
 }
+function formProfile(nameId, codeId, groupId, errorId) {
+    const name = $(nameId).value.normalize('NFC').trim().replace(/\s+/g, ' ');
+    const code = codeValue($(codeId)), group = $(groupId).value;
+    if (name.length < 2 || name.length > 30 || code === null || !GROUPS.includes(group)) {
+        $(errorId).textContent = 'Introduce un nombre de 2 a 30 caracteres, un ID de 0 a 99 y tu grupo.';
+        return null;
+    }
+    return { name, code, group };
+}
+function openCreate() {
+    if (busy || loading) return;
+    $('playerName').value = $('playerCode').value = '';
+    $('createPlayerError').textContent = '';
+    $('newPlayerGroup').value = '';
+    show('new-player');
+}
+function leaveGame(message) {
+    if ((active || !$('countdown').hidden) && !confirm(message)) return false;
+    stop();
+    return true;
+}
+
 export function initPlayers() {
     $('switchPlayer').onclick = () => {
-        if ((active || !$('countdown').hidden) && !confirm('¿Cambiar de jugador? Se perderá la partida actual.')) return;
-        stop();
-        $('playerCode').value = $('loginCode').value = '';
+        if (!leaveGame('¿Cambiar de jugador? Se perderá la partida actual.')) return;
+        $('playerCode').value = $('loginCode').value = $('editPlayerCode').value = '';
         openPlayers();
     };
-    $('choosePlayer').onclick = async () => {
-        const p = selectedPlayer();
+    $('editPlayer').onclick = () => {
+        const p = player();
         if (!p || busy || loading) return;
-        busy = true;
-        updateControls();
-        $('playerError').textContent = '';
-        try { await tryRemembered(p); }
-        catch (error) { $('playerError').textContent = 'No se pudo entrar: ' + (error.message || String(error)); }
-        finally { busy = false; updateControls(); }
+        if (!profileSupported) {
+            alert('La edición requiere la nueva versión de Apps Script.');
+            return;
+        }
+        if (!leaveGame('¿Editar tu perfil? Se perderá la partida actual.')) return;
+        choosePlayer(p, 'edit-profile');
     };
-    $('configureGroup').onclick = async () => {
-        const p = selectedPlayer();
-        if (!p || busy || loading) return;
-        busy = true;
-        updateControls();
-        $('playerError').textContent = '';
-        try { await tryRemembered(p, 'group'); }
-        catch (error) { $('playerError').textContent = 'No se pudo abrir la configuración: ' + (error.message || String(error)); }
-        finally { busy = false; updateControls(); }
-    };
+    $('playerSearch').addEventListener('input', renderPlayers);
+    $('newPlayer').onclick = $('createAnother').onclick = openCreate;
+    $('backToPlayers').onclick = () => openPlayers();
+
     $('editGroupForm').onsubmit = async ev => {
         ev.preventDefault();
         const p = player(), group = $('editPlayerGroup').value;
@@ -200,42 +289,56 @@ export function initPlayers() {
             if (!out.ok && out.code === 'SESSION_INVALID') {
                 forgetPlayer(p.id);
                 updateHeader();
-                showLogin(p, 'Vuelve a introducir tu ID para guardar el grupo.', groupEditDestination === 'menu' ? 'menu' : 'group');
+                showLogin(p, 'Vuelve a introducir tu ID para guardar el grupo.', groupEditDestination);
                 return;
             }
             if (out.ok && out.player?.group !== group) throw Error('El servidor no confirmó el grupo seleccionado.');
-            const destination = groupEditDestination;
-            acceptSession(out, p.id, destination);
-            if (destination === 'players') $('playerError').textContent = 'Grupo actualizado: ' + group + '.';
+            acceptSession(out, p.id, groupEditDestination);
         } catch (error) {
             $('groupError').textContent = 'No se pudo confirmar el cambio: ' + (error.message || String(error)) + '.';
         } finally { busy = false; updateControls(); }
     };
-    $('retryPlayers').onclick = () => openPlayers();
-    $('newPlayer').onclick = () => {
-        $('playerName').value = $('playerCode').value = '';
-        $('createPlayerError').textContent = '';
-        $('newPlayerGroup').value = '';
-        show('new-player');
-        $('playerName').focus();
+
+    $('editProfileForm').onsubmit = async ev => {
+        ev.preventDefault();
+        const p = player();
+        if (!p || busy || loading) return;
+        const data = formProfile('editPlayerName','editPlayerCode','editProfileGroup','editProfileError');
+        if (!data) return;
+        busy = true;
+        updateControls();
+        $('editProfileError').textContent = 'Guardando cambios…';
+        try {
+            const out = await updatePlayerProfile(p.id, p.sessionToken, data.name, data.code, data.group);
+            if (!out.ok && out.code === 'SESSION_INVALID') {
+                forgetPlayer(p.id);
+                updateHeader();
+                showLogin(p, 'Vuelve a introducir tu ID para editar tu perfil.', 'edit-profile');
+                return;
+            }
+            if (out.ok && (out.player?.name !== data.name || out.player?.accessId !== data.code || out.player?.group !== data.group))
+                throw Error('El servidor no confirmó los cambios.');
+            acceptSession(out, p.id, 'players');
+            status('Cambios guardados.', true);
+        } catch (error) {
+            $('editProfileError').textContent = 'No se pudo confirmar el cambio: ' + (error.message || String(error));
+        } finally { busy = false; updateControls(); }
     };
+
     $('createPlayerForm').onsubmit = async ev => {
         ev.preventDefault();
         if (busy || loading) return;
-        const name = $('playerName').value.trim().replace(/\s+/g, ' ');
-        const code = codeValue($('playerCode')), group = $('newPlayerGroup').value;
-        if (name.length < 2 || name.length > 30 || code === null || !GROUPS.includes(group)) {
-            $('createPlayerError').textContent = 'Introduce un nombre de 2 a 30 caracteres y un ID entre 0 y 99 y elige tu grupo.';
-            return;
-        }
+        const data = formProfile('playerName','playerCode','newPlayerGroup','createPlayerError');
+        if (!data) return;
         busy = true;
         updateControls();
         $('createPlayerError').textContent = 'Creando jugador…';
-        try { acceptSession(await createPlayer(name, code, group)); }
+        try { acceptSession(await createPlayer(data.name, data.code, data.group)); }
         catch (error) {
-            $('createPlayerError').textContent = 'No se pudo confirmar el alta: ' + (error.message || String(error)) + '. Si ya se creó, entra desde Jugadores.';
+            $('createPlayerError').textContent = 'No se pudo confirmar el alta: ' + (error.message || String(error)) + '. Si ya se creó, entra desde Cambiar.';
         } finally { busy = false; updateControls(); }
     };
+
     $('loginPlayerForm').onsubmit = async ev => {
         ev.preventDefault();
         if (!loginTarget || busy || loading) return;
@@ -256,12 +359,12 @@ export function initPlayers() {
                 return;
             }
             if (!out.ok && out.code === 'ID_ALREADY_ASSIGNED') {
-                showLogin(loginTarget, out.error, loginIntent, 'login');
+                if (state.sessions[String(loginTarget.id)]) await tryRemembered(loginTarget, loginIntent);
+                else showLogin(loginTarget, out.error, loginIntent, 'login');
                 return;
             }
             acceptSession(out, loginTarget.id, loginIntent);
-        }
-        catch (error) { $('loginPlayerError').textContent = error.message || String(error); }
+        } catch (error) { $('loginPlayerError').textContent = error.message || String(error); }
         finally { busy = false; updateControls(); }
     };
 }

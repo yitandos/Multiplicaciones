@@ -1,12 +1,67 @@
 // Configuración y preparación de Google Sheets
-const CONFIG = {sheet:'Ranking_v2', players:'Jugadores', records:'Records_v2', timezone:'Europe/Madrid', top:20};
+const CONFIG = {sheet:'Ranking', players:'Jugadores', records:'Records', timezone:'Europe/Madrid', top:20};
 const PERIODS = ['day','week','month','all'];
 const DURATIONS = [60,180,300];
 const GROUPS = ['Ninguno','Clase 2ºA','Clase 2ºB','Clase 2ºC','Clase 2ºD'];
 const GROUPS_VERSION = 1;
 const HEADERS = ['ID_JUGADOR','NOMBRE','FECHA_HORA','DURACION','NUM_TABLAS','TABLAS','ACIERTOS','FALLOS','PERIODO','CLAVE_PERIODO','PUNTOS'];
+// Comprueba el esquema antes de tocar las hojas. Una hoja antigua (sin PUNTOS)
+// no se puede utilizar como si contuviera las marcas del sistema actual.
+function hasCurrentRankingHeaders(sheet) {
+    if(!sheet || sheet.getLastRow()===0) return false;
+    const columns=sheet.getRange(1,1,1,HEADERS.length).getValues()[0];
+    return HEADERS.every((header,index)=>columns[index]===header);
+}
+// Compatibilidad durante la publicación: la API nueva puede funcionar tanto
+// antes como después de ejecutar migrarHojasRanking. Las hojas _v2 tienen
+// prioridad mientras existan: nunca escribir en las hojas antiguas por error.
+function resultSheet(ss,name) {
+    const sheet=ss.getSheetByName(name+'_v2') || ss.getSheetByName(name);
+    if(!hasCurrentRankingHeaders(sheet))
+        throw Error('La hoja de datos de '+name+' no existe o no tiene los encabezados actuales.');
+    return sheet;
+}
+// Ejecutar MANUALMENTE una vez desde el editor de Apps Script.
+// Conserva la misma hoja (ID, filas y formatos), no copia ni recalcula datos.
+// Se comprueban las DOS hojas de origen antes de eliminar ninguna antigua.
+// Si se interrumpe el proceso, se puede repetir sin borrar las ya migradas.
+function migrarHojasRanking() {
+    return locked(()=>{
+        const ss=spreadsheet();
+        const plan=[CONFIG.sheet,CONFIG.records].map(name=>{
+            const source=ss.getSheetByName(name+'_v2');
+            const destination=ss.getSheetByName(name);
+            if(!hasCurrentRankingHeaders(source || destination))
+                throw Error('Migración cancelada: falta una hoja actual válida para '+name+'. No se han eliminado hojas.');
+            return {name,source,destination};
+        });
+        const renamed=[];
+        for(const {name,source,destination} of plan) {
+            if(!source) continue; // Ya migrada; conservar la hoja definitiva.
+            if(destination) ss.deleteSheet(destination); // Solo la pestaña antigua.
+            source.setName(name); // Mantener la hoja actual y sus datos intactos.
+            SpreadsheetApp.flush();
+            renamed.push(name);
+        }
+        const message=renamed.length
+            ? 'Migración completada: '+renamed.join(', ')+'.'
+            : 'Las hojas Ranking y Records ya están migradas.';
+        console.log(message);
+        return message;
+    });
+}
 function setup() {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
+    // setup no sobreescribe una hoja del sistema antiguo ni crea una segunda
+    // copia mientras exista una pestaña v2. Para versiones incompatibles,
+    // archivar primero las hojas antiguas (por ejemplo, con sufijo _v1).
+    for(const name of [CONFIG.sheet,CONFIG.records]) {
+        if(ss.getSheetByName(name+'_v2'))
+            throw Error('Ya existen datos v2. Ejecuta migrarHojasRanking, no setup.');
+        const sheet=ss.getSheetByName(name);
+        if(sheet && sheet.getLastRow()>0 && !hasCurrentRankingHeaders(sheet))
+            throw Error('Archiva la hoja antigua '+name+' antes de ejecutar setup.');
+    }
     PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID',ss.getId());
     ss.setSpreadsheetTimeZone(CONFIG.timezone);
     for (const name of [CONFIG.sheet, CONFIG.records]) {
@@ -66,6 +121,8 @@ function calculateScore(correct,tables) {
 // elegido por el jugador, de 0 a 99. No se publica en el listado ni el ranking.
 const AUTH_VERSION = 1;
 const ACCESS_VERSION = 2;
+const SESSION_VERSION = 2;
+const PROFILE_VERSION = 1;
 function normalizeAccessId(value) {
     if(typeof value!=='string' && typeof value!=='number') return null;
     const raw=String(value).trim();
@@ -136,7 +193,8 @@ function changeGroup(data) {
     requireGroupColumn(sheet);
     sheet.getRange(player.row,6,1,1).setValues([[group]]);
     SpreadsheetApp.flush();
-    return sessionResponse({...player,group},data.sessionToken);
+    const updated={...player,group};
+    return data.sessionToken.startsWith('v2.')?sessionResponse(updated,data.sessionToken):issueSession(updated);
 }
 function authError(message,code='SESSION_INVALID') {
     const error=Error(message);
@@ -152,9 +210,17 @@ function sessionSecret() {
     }
     return secret;
 }
+// Firma antigua: se conserva para migrar sesiones v1 y autorizaciones pendientes.
 function signature(player,nonce) {
     return Utilities.computeHmacSha256Signature(
         'v1:'+player.id+':'+player.accessId+':'+nonce,sessionSecret()
+    ).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
+}
+// Sesión v2: el ID interno es permanente; el código de acceso y el nombre
+// pueden cambiar sin invalidar un dispositivo previamente autorizado.
+function sessionSignature(player,nonce) {
+    return Utilities.computeHmacSha256Signature(
+        'v2:'+player.id+':'+nonce,sessionSecret()
     ).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
 }
 function sameToken(a,b) {
@@ -168,19 +234,35 @@ function sessionResponse(player,token) {
 }
 function issueSession(player) {
     const nonce=Utilities.getUuid().replace(/-/g,'');
-    const response=sessionResponse(player,nonce+'.'+signature(player,nonce));
+    const response=sessionResponse(player,'v2.'+nonce+'.'+sessionSignature(player,nonce));
     discardLegacyMigration(player.id);
     return response;
 }
 function verifySession(players,data) {
     const player=players.find(p=>p.id===Number(data.playerId)&&p.active);
     const token=data.sessionToken;
-    if(!player||player.accessId===null||typeof token!=='string'||!/^([a-f0-9]{32})\.[a-f0-9]{64}$/.test(token))
-        authError('Vuelve a entrar desde Jugadores para identificarte.');
-    const [nonce,digest]=token.split('.');
-    if(!sameToken(digest,signature(player,nonce))) authError('Tu sesión ya no es válida. Vuelve a entrar desde Jugadores.');
+    if(!player||typeof token!=='string') authError('Vuelve a entrar desde Jugadores para identificarte.');
+    const modern=/^v2\.([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(token);
+    const legacy=/^([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(token);
+    let valid=false;
+    if(modern) valid=sameToken(modern[2],sessionSignature(player,modern[1]));
+    else if(legacy) {
+        // Verifica la firma anterior con el código vigente o, al recuperar
+        // una sesión, con el código que ya estaba guardado en ese navegador.
+        // Un código sin la firma válida no autoriza a nadie.
+        if(player.accessId!==null)
+            valid=sameToken(legacy[2],signature(player,legacy[1]));
+        const previous=data.action==='resume'?normalizeAccessId(data.previousAccessId):null;
+        if(!valid&&previous!==null)
+            valid=sameToken(legacy[2],signature({...player,accessId:previous},legacy[1]));
+    }
+    if(!valid) authError('Tu sesión ya no es válida. Vuelve a entrar desde Jugadores.');
     discardLegacyMigration(player.id);
     return player;
+}
+function resumeSession(data) {
+    const player=verifySession(listPlayers(),data);
+    return data.sessionToken.startsWith('v2.')?sessionResponse(player,data.sessionToken):issueSession(player);
 }
 function loginPlayer(data) {
     const player=listPlayers().find(p=>p.id===Number(data.playerId)&&p.active);
@@ -274,6 +356,42 @@ function assignAccessId(data) {
     PropertiesService.getScriptProperties().deleteProperty('AUTH_FAIL_'+player.id);
     return issueSession({...player,accessId});
 }
+// El nombre es único incluso entre jugadores inactivos. Al editar, excluir
+// únicamente el mismo ID interno de la comprobación de duplicados.
+function validatePlayerName(rawName,players,exceptId=null) {
+    if(typeof rawName!=='string') throw Error('Introduce un nombre válido');
+    const name=rawName.normalize('NFC').trim().replace(/\s+/g,' ');
+    if(name.length<2||name.length>30||!/^\p{L}[\p{L}\p{M}\p{N} _'’-]*$/u.test(name))
+        throw Error('Usa de 2 a 30 caracteres: letras, números, espacios o guiones');
+    if(players.some(p=>p.id!==exceptId&&p.name.toLowerCase()===name.toLowerCase()))
+        throw Error('Ese nombre ya existe. Elige otro alias o selecciona el jugador existente.');
+    return name;
+}
+// Actualiza solo el propio perfil. La operación se ejecuta bajo el bloqueo
+// común de doPost y conserva ID interno, estado y fecha de creación.
+function updatePlayer(data) {
+    const players=listPlayers(), player=verifySession(players,data);
+    const name=validatePlayerName(data.name,players,player.id);
+    const accessId=normalizeAccessId(data.accessId);
+    if(accessId===null) throw Error('Introduce un ID entre 0 y 99.');
+    const group=validateGroup(data.group);
+    const sheet=spreadsheet().getSheetByName(CONFIG.players);
+    requireGroupColumn(sheet);
+    if(sheet.getRange(1,5,1,1).getValues()[0][0]!=='ID_ACCESO') throw Error('El administrador debe ejecutar prepararGrupos.');
+    // Una sola escritura de B:F, preservando los valores de ACTIVO y FECHA_CREACION.
+    const fields=sheet.getRange(player.row,2,1,5);
+    const current=fields.getValues()[0];
+    const formulas=typeof fields.getFormulas==='function'?fields.getFormulas()[0]:[];
+    for(const i of [1,2]) if(formulas[i]) current[i]=formulas[i];
+    current[0]=name;
+    current[3]=accessId;
+    current[4]=group;
+    fields.setValues([current]);
+    SpreadsheetApp.flush();
+    if(accessId!==player.accessId) PropertiesService.getScriptProperties().deleteProperty('AUTH_FAIL_'+player.id);
+    const updated={...player,name,accessId,group};
+    return data.sessionToken.startsWith('v2.')?sessionResponse(updated,data.sessionToken):issueSession(updated);
+}
 // Alta de jugadores bajo el mismo bloqueo de escritura que el ranking.
 // El ID no se recicla aunque se elimine manualmente el último jugador.
 function createPlayer(rawName,rawAccessId,rawGroup) {
@@ -283,13 +401,8 @@ function createPlayer(rawName,rawAccessId,rawGroup) {
     const sheet=spreadsheet().getSheetByName(CONFIG.players);
     if(sheet.getRange(1,5,1,1).getValues()[0][0]!=='ID_ACCESO') throw Error('El administrador debe ejecutar prepararIdentificacion');
     requireGroupColumn(sheet);
-    if(typeof rawName!=='string') throw Error('Introduce un nombre válido');
-    const name=rawName.normalize('NFC').trim().replace(/\s+/g,' ');
-    if(name.length<2||name.length>30||!/^\p{L}[\p{L}\p{M}\p{N} _'’-]*$/u.test(name))
-        throw Error('Usa de 2 a 30 caracteres: letras, números, espacios o guiones');
     const players=listPlayers();
-    if(players.some(p=>p.name.toLowerCase()===name.toLowerCase()))
-        throw Error('Ese nombre ya existe. Elige otro alias o selecciona el jugador existente.');
+    const name=validatePlayerName(rawName,players);
     const props=PropertiesService.getScriptProperties();
     const lastId=players.reduce((max,p)=>Math.max(max,p.id),Number(props.getProperty('LAST_PLAYER_ID'))||0);
     const id=lastId+1;
@@ -339,8 +452,8 @@ function saveRows(sheet,rows) {
     if(rows.length) sheet.getRange(2,1,rows.length,HEADERS.length).setValues(rows);
     if(old>rows.length) sheet.getRange(rows.length+2,1,old-rows.length,HEADERS.length).clearContent();
 }
-// Records_v2 conserva las mejores marcas de todos los jugadores, incluso
-// los inactivos. Ranking_v2 es una proyección del Top 20 de jugadores activos.
+// Records conserva las mejores marcas de todos los jugadores, incluso
+// los inactivos. Ranking es una proyección del Top 20 de jugadores activos.
 // Así, el siguiente jugador activo entra aunque antes estuviese fuera del Top 20.
 function activeRankingRows(records,players) {
     const activeIds = new Set(players.filter(p=>p.active).map(p=>Number(p.id)));
@@ -361,7 +474,7 @@ function activeRankingRows(records,players) {
 function recalcularPuntuaciones() {
     return locked(()=>{
         const ss=spreadsheet(), players=listPlayers(), keys=periodKeys(new Date());
-        const recordSheet=ss.getSheetByName(CONFIG.records), rankSheet=ss.getSheetByName(CONFIG.sheet);
+        const recordSheet=resultSheet(ss,CONFIG.records), rankSheet=resultSheet(ss,CONFIG.sheet);
         const records=readRows(recordSheet,keys,players), rows=activeRankingRows(records,players);
         saveRows(recordSheet,records);
         saveRows(rankSheet,rows);
@@ -370,7 +483,7 @@ function recalcularPuntuaciones() {
     });
 }
 // Acuse temporal de guardado para confirmar un POST cuya respuesta se perdió.
-// No se crea un historial de partidas: la caché caduca y las marcas siguen en Records_v2.
+// No se crea un historial de partidas: la caché caduca y las marcas siguen en Records.
 function validSubmissionId(id) { return typeof id==='string' && /^[a-f0-9]{32}$/.test(id); }
 function getReceipt(id) {
     if(!validSubmissionId(id)) return null;
@@ -403,16 +516,16 @@ function doGet(e) {
             requireGroupColumn(spreadsheet().getSheetByName(CONFIG.players));
             const players=listPlayers();
             initializeLegacyMigration(players);
-            return json({ok:true,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,players:players.filter(p=>p.active).map(({id,name,accessId})=>({id,name,hasAccessId:accessId!==null}))});
+            return json({ok:true,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,sessionVersion:SESSION_VERSION,profileVersion:PROFILE_VERSION,players:players.filter(p=>p.active).map(({id,name,accessId,group})=>({id,name,group,hasAccessId:accessId!==null}))});
         });
         if(q.action==='records') authError('Identifícate para consultar tus récords.');
-        if(q.action!=='ranking') return json({ok:true,scoreVersion:SCORE_VERSION,receiptVersion:1,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,legacyMigrationVersion:3,groupSelectionVersion:1});
+        if(q.action!=='ranking') return json({ok:true,scoreVersion:SCORE_VERSION,receiptVersion:1,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,legacyMigrationVersion:3,groupSelectionVersion:1,sessionVersion:SESSION_VERSION,profileVersion:PROFILE_VERSION,sheetNamesVersion:2});
         const duration=Number(q.duration), period=q.period, group=q.group||null;
         if(!DURATIONS.includes(duration)||!PERIODS.includes(period)) throw Error('Parámetros inválidos');
         if(group!==null && (period!=='all'||!GROUPS.slice(1).includes(group)))
             throw Error('Los rankings de clase son exclusivamente históricos.');
         return locked(()=>{
-            const ss=spreadsheet(), sheet=ss.getSheetByName(CONFIG.sheet), recordSheet=ss.getSheetByName(CONFIG.records);
+            const ss=spreadsheet(), sheet=resultSheet(ss,CONFIG.sheet), recordSheet=resultSheet(ss,CONFIG.records);
             const keys=periodKeys(new Date()), players=listPlayers();
             // Nunca filtrar los récords personales por ACTIVO: deben poder recuperarse.
             const records=readRows(recordSheet,keys,players);
@@ -439,14 +552,15 @@ function doPost(e) {
             initializeLegacyMigration();
             if(data.action==='createPlayer') return json(createPlayer(data.name,data.accessId,data.group));
             if(data.action==='changeGroup') return json(changeGroup(data));
+            if(data.action==='updatePlayer') return json(updatePlayer(data));
             if(data.action==='login') return json(loginPlayer(data));
             if(data.action==='assignAccessId') return json(assignAccessId(data));
             if(data.action==='migrateLegacyPlayer') return json(migrateLegacyPlayer(data));
-            if(data.action==='resume') return json(sessionResponse(verifySession(listPlayers(),data),data.sessionToken));
+            if(data.action==='resume') return json(resumeSession(data));
             if(data.action==='records') {
                 const players=listPlayers(), player=verifySession(players,data), period=data.period;
                 if(!PERIODS.includes(period)) throw Error('Periodo inválido');
-                const sheet=spreadsheet().getSheetByName(CONFIG.records), keys=periodKeys(new Date());
+                const sheet=resultSheet(spreadsheet(),CONFIG.records), keys=periodKeys(new Date());
                 const rows=readRows(sheet,keys,players);
                 saveRows(sheet,rows);
                 const records=rows.filter(r=>Number(r[0])===player.id&&r[8]===period).map(r=>({duration:Number(r[3]),tableCount:r[4],score:r[10],correct:r[6],errors:r[7],date:new Date(r[2]).toISOString()}));
@@ -461,8 +575,8 @@ function doPost(e) {
             const tables=Array.isArray(data.tables)?[...new Set(data.tables)].sort((a,b)=>a-b):[];
             if(!player||!DURATIONS.includes(duration)||!tables.length||tables.some(n=>!Number.isInteger(n)||!TABLES.includes(n))||!Number.isInteger(correct)||!Number.isInteger(errors)||correct<0||errors<0||correct+errors>Math.ceil(duration/.15)+1) throw Error('Resultado inválido');
             const points=calculateScore(correct,tables);
-            const now=new Date(), keys=periodKeys(now), sheet=spreadsheet().getSheetByName(CONFIG.sheet);
-            const recordSheet=spreadsheet().getSheetByName(CONFIG.records);
+            const now=new Date(), keys=periodKeys(now), sheet=resultSheet(spreadsheet(),CONFIG.sheet);
+            const recordSheet=resultSheet(spreadsheet(),CONFIG.records);
             let records=readRows(recordSheet,keys,players);
             const personal={}, recordScores={}, results={};
             const previousRanking=activeRankingRows(records,players);

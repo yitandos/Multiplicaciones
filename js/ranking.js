@@ -1,12 +1,12 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261222.4';
-import { show } from './navigation.js?v=20261222.4';
-import { player } from './players.js?v=20261222.4';
-import { seconds } from './game.js?v=20261222.4';
-import { periods, TIMEZONE } from './config.js?v=20261222.4';
-import { periodLabel } from './periods.js?v=20261222.4';
-import { SCORE_VERSION, score } from './scoring.js?v=20261222.4';
-import { fetchRanking, submitResult, newSubmissionId } from './api.js?v=20261222.4';
+import { $ } from './dom.js?v=20261223.1';
+import { show } from './navigation.js?v=20261223.1';
+import { player } from './players.js?v=20261223.1';
+import { seconds } from './game.js?v=20261223.1';
+import { periods, TIMEZONE } from './config.js?v=20261223.1';
+import { periodLabel } from './periods.js?v=20261223.1';
+import { SCORE_VERSION, score } from './scoring.js?v=20261223.1';
+import { fetchRanking, submitResult, newSubmissionId } from './api.js?v=20261223.1';
 let resultToken = 0, pendingResult = null;
 export function publishResult(result) {
     const p = player();
@@ -117,7 +117,7 @@ async function loadRanking() {
             throw Error(out.error || 'Backend pendiente de actualizar');
         if (token !== rankToken)
             return;
-        $('rankStatus').textContent = periodLabel(p, out.periodKey) + (out.ranking.length ? '' : ' · Todavía no hay resultados');
+        $('rankStatus').textContent = periodLabel(p, out.periodKey) + (out.ranking.length ? '' : ' - Todavía no hay resultados');
         $('rankContent').append(makeTable(['Pos.', 'Jugador', 'Tablas', 'Puntos', 'Fecha y hora'], out.ranking.map(x => [x.position, x.name, x.tableCount, x.score, new Date(x.date).toLocaleString('es-ES', { timeZone: TIMEZONE, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', year: '2-digit' })])));
     }
     catch (err) {
