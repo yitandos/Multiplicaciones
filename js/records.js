@@ -1,11 +1,11 @@
 // records — Multiplicaciones
-import { $ } from './dom.js?v=20261223.4';
-import { fetchRecords } from './api.js?v=20261223.4';
-import { player } from './players.js?v=20261223.4';
-import { show } from './navigation.js?v=20261223.4';
-import { periodLabel } from './periods.js?v=20261223.4';
-import { DURATIONS } from './config.js?v=20261223.4';
-import { SCORE_VERSION } from './scoring.js?v=20261223.4';
+import { $ } from './dom.js?v=20261223.5';
+import { fetchRecords } from './api.js?v=20261223.5';
+import { player } from './players.js?v=20261223.5';
+import { show } from './navigation.js?v=20261223.5';
+import { periodLabel } from './periods.js?v=20261223.5';
+import { DURATIONS } from './config.js?v=20261223.5';
+import { SCORE_VERSION } from './scoring.js?v=20261223.5';
 let requestToken = 0;
 async function renderRecords() {
     const p = player(), period = $('recordPeriod').value, token = ++requestToken;

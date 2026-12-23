@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
-    <link rel="stylesheet" href="./css/styles.css?v=20261223.4">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261223.4">
+    <link rel="stylesheet" href="./css/styles.css?v=20261223.5">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261223.5">
 </head>
 <body>
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -301,7 +301,6 @@
             <div class="screen-description">
                 <h2>🏁 ¡Tiempo terminado!</h2>
             </div>
-            <div class="final-clock">00:00</div>
             <div class="final-metrics">
                 <div class="final-metric"><strong id="finalScore">0</strong><span>Puntos</span></div>
                 <div class="final-metric"><strong id="finalCorrect">0</strong><span>Aciertos</span></div>
@@ -310,6 +309,13 @@
             <div id="finalGraph" aria-label="Posición en la escala de rangos"></div>
             <p id="summary"></p>
             <p id="resultTables" class="hint"></p>
+            <!-- Celebración únicamente tras confirmar un nuevo puesto global. -->
+            <div class="rank-celebration" id="rankCelebration" role="status" aria-live="polite" hidden>
+                <span class="rank-celebration-icon" aria-hidden="true">🏆</span>
+                <h2>¡NUEVO PUESTO EN EL RANKING!</h2>
+                <p id="rankCongratulations"></p>
+                <div class="rank-celebration-places" id="rankCelebrationPlaces"></div>
+            </div>
             <p id="personalResult" class="result-notice"></p>
             <p id="globalResult" class="result-notice" role="status"></p>
             <div id="missionStanding" aria-live="polite" hidden></div>
@@ -338,7 +344,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261223.4"
+    <script type="module" src="./js/app.js?v=20261223.5"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261223.4';
-import { GROUPS } from './config.js?v=20261223.4';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer } from './storage.js?v=20261223.4';
-import { show } from './navigation.js?v=20261223.4';
-import { active, stop } from './game.js?v=20261223.4';
+import { $ } from './dom.js?v=20261223.5';
+import { GROUPS } from './config.js?v=20261223.5';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer } from './storage.js?v=20261223.5';
+import { show } from './navigation.js?v=20261223.5';
+import { active, stop } from './game.js?v=20261223.5';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261223.4';
+} from './api.js?v=20261223.5';
 
 let players = [], busy = false, loading = false, profileSupported = false;
 let listLoaded = false, refreshToken = 0;
@@ -22,6 +22,11 @@ export function player() {
     const p = players.find(p => String(p.id) === state.current);
     const session = p && state.sessions[String(p.id)];
     return session ? { ...p, ...session } : null;
+}
+
+// Copia de los grupos públicos, sin exponer códigos ni sesiones.
+export function playerGroups() {
+    return new Map(players.map(p => [String(p.id), p.group]));
 }
 
 // Cabecera compartida por todas las pantallas.

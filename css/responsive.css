@@ -201,6 +201,8 @@ main { --profile-button:64px; --switch-button:86px; }
 #switchPlayer { width:var(--switch-button); white-space:normal; }
 .navigation:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:0; }
 .navigation button, .description-actions button { margin:0; height:36px; min-height:36px; }
+.navigation.mission-actions:not([hidden]) { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+.navigation.mission-actions #change { white-space:normal; line-height:1.08; font-size:clamp(11px,3.3vw,13px); padding:3px 4px; }
 .description-actions { display:flex; gap:6px; margin-top:4px; }
 .description-actions button { flex:1; min-width:0; padding:4px; font-size:13px; line-height:1.15; }
 
@@ -225,7 +227,6 @@ main { --profile-button:64px; --switch-button:86px; }
 @media (prefers-reduced-motion:reduce) { .loading-spinner { animation:none; } }
 .screen-description .mission-hint { background:transparent; padding:0; text-align:left; }
 .screen-description .mission-hint p { margin:3px 0; }
-.final-clock { font-size:32px; font-weight:800; margin:7px 0; font-variant-numeric:tabular-nums; }
 
 /* ─── Selector de jugadores: listas acotadas con desplazamiento propio ── */
 .player-list-section { margin:14px 0 0; text-align:left; }
@@ -291,3 +292,23 @@ main { --profile-button:64px; --switch-button:86px; }
     .player-list .player-row { grid-template-columns:minmax(0,1fr) 62px 18px 8px; gap:5px; }
     .player-row-group { font-size:10.5px; }
 }
+
+/* La clase no ocupa una columna adicional, incluso en teléfonos pequeños. */
+.rank-player-name { display:block; }
+.rank-player-group { display:block; color:#475569; font-size:10px; font-weight:500; line-height:1.35; margin-top:2px; }
+.ranktable tr.mine { background:#dbeafe; }
+.ranktable tr.mine .rank-player-name { font-weight:800; color:#172554; }
+.standing-table .standing-group td { background:#eff6ff; }
+/* Celebración confirmada por los rankings globales, no por una previsión local. */
+.rank-celebration {
+    display:grid; justify-items:center; gap:8px;
+    background:#fef3c7; color:#78350f; border:2px solid #f59e0b;
+    border-radius:16px; padding:14px 10px; margin:12px 0;
+}
+.rank-celebration-icon { font-size:34px; line-height:1.1; }
+.rank-celebration h2 { margin:0; font-size:clamp(19px,5.4vw,25px); line-height:1.15; font-weight:900; }
+.rank-celebration p { margin:0; font-size:15px; font-weight:700; overflow-wrap:anywhere; }
+.rank-celebration-places { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; width:100%; }
+.rank-celebration-places > div { background:#fff; border:1px solid #fcd34d; border-radius:10px; flex:1 1 92px; max-width:142px; padding:6px 4px; }
+.rank-celebration-places span { display:block; font-size:12px; }
+.rank-celebration-places strong { display:block; font-size:25px; font-variant-numeric:tabular-nums; }

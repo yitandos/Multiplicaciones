@@ -16,7 +16,7 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 | Gran desafío | 3 minutos |
 | Desafío épico | 5 minutos |
 
-La misión empieza con una cuenta atrás de 3 segundos sin botón de cancelar que no consume tiempo de juego. Durante la misión se muestran el cronómetro, los puntos y los aciertos; al finalizar aparecen los puntos, los aciertos, el título, la barra de niveles y una tabla con el récord personal (en puntos) y puesto de ranking actual para cada periodo.
+La misión empieza con una cuenta atrás de 3 segundos sin botón de cancelar que no consume tiempo de juego. Durante la misión se muestran el cronómetro, los puntos y los aciertos, con Reiniciar y Configurar Misión Especial; al finalizar (sin repetir el reloj 00:00) aparecen los puntos, los aciertos, el título, la barra de niveles y una tabla con el récord personal (en puntos) y puesto de ranking actual para cada periodo.
 
 ## Puntuación v3
 
@@ -141,15 +141,15 @@ Los periodos usan `Europe/Madrid` y la numeración semanal ISO 8601.
 2. Menor número de fallos, en caso de empate.
 3. Fecha y hora más antigua, si persiste el empate.
 
-El mismo criterio se aplica a los récords personales. La bonificación aumenta con el número de tablas, aunque el valor medio de la selección también influye en la puntuación final. Cada jugador puede ocupar una única posición por duración y periodo. Una marca mejor sustituye a la anterior. Todas las misiones finalizadas optan a los cuatro periodos.
+El mismo criterio se aplica a los récords personales. La bonificación aumenta con el número de tablas, aunque el valor medio de la selección también influye en la puntuación final. Cada jugador puede ocupar una única posición por duración y periodo. Una marca mejor sustituye a la anterior. Todas las misiones finalizadas optan a los cuatro periodos. Si el servidor confirma la entrada o la mejora de una posición en alguno de los cuatro rankings globales, el resultado muestra una celebración con los periodos y puestos logrados. La consulta de clase solo devuelve el puesto actual, no confirma si es nuevo.
 
 Se conservan hasta 240 registros activos en `Ranking`, que se reconstruye desde los récords personales de los jugadores activos en cada consulta de ranking o envío de una misión. Los jugadores inactivos no ocupan puestos del Top 20: sus récords siguen guardados en `Records` (con la caducidad habitual de los periodos temporales). Los periodos caducados se eliminan al consultar o enviar resultados, no mediante una tarea programada.
 
 ### Rankings históricos por clase
 
-En la pantalla de ranking, después de los cuatro periodos globales, aparece únicamente el histórico de la clase del jugador actual. Si su grupo es Ninguno, solo aparecen los periodos globales. Este filtro es de interfaz; la API de ranking continúa siendo pública. La duración se valida antes de consultar: se conserva la selección válida, se utiliza la duración de la misión al entrar desde su resultado o se selecciona 1 min si no hay una válida.
+En la pantalla de ranking, después de los cuatro periodos globales, aparece únicamente el histórico de la clase del jugador actual. Si su grupo es Ninguno, solo aparecen los periodos globales. Este filtro es de interfaz; la API de ranking continúa siendo pública. La duración se valida antes de consultar: se conserva la selección válida, se utiliza la duración de la misión al entrar desde su resultado o se selecciona 1 min si no hay una válida. En las clasificaciones, el grupo se muestra bajo el nombre y la fila del jugador actual se resalta en azul por su ID interno; la información pública de grupos se actualiza sin bloquear la tabla.
 
-Los rankings de clase son exclusivamente históricos, con un Top 20 independiente para 1, 3 y 5 minutos. Se calculan desde los mejores récords históricos de **todos los jugadores activos de la clase**, no desde los 20 primeros globales. Son vistas de `Records` que utilizan la pertenencia actual de `Jugadores`; no se crean hojas duplicadas ni se reinicia ninguna marca. El resultado de Misión Especial sigue mostrando los cuatro puestos globales.
+Los rankings de clase son exclusivamente históricos, con un Top 20 independiente para 1, 3 y 5 minutos. Se calculan desde los mejores récords históricos de **todos los jugadores activos de la clase**, no desde los 20 primeros globales. Son vistas de `Records` que utilizan la pertenencia actual de `Jugadores`; no se crean hojas duplicadas ni se reinicia ninguna marca. El resultado de Misión Especial muestra los cuatro puestos globales y, si el jugador pertenece a una clase, su puesto histórico de clase como una fila adicional. Se consulta tras confirmar el guardado; si esta consulta falla, el récord y los puestos globales siguen confirmados. La clase utiliza el mismo récord personal histórico.
 
 ## Preguntas y corrección
 
@@ -261,4 +261,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261223.4` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261223.5` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

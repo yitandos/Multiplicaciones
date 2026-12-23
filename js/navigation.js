@@ -1,9 +1,9 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261223.4';
-import { GROUPS } from './config.js?v=20261223.4';
-import { player } from './players.js?v=20261223.4';
-import { setGameViewport, initViewport } from './viewport.js?v=20261223.4';
-import { stop } from './game.js?v=20261223.4';
+import { $ } from './dom.js?v=20261223.5';
+import { GROUPS } from './config.js?v=20261223.5';
+import { player } from './players.js?v=20261223.5';
+import { setGameViewport, initViewport } from './viewport.js?v=20261223.5';
+import { stop } from './game.js?v=20261223.5';
 // El encabezado reúne el perfil y las acciones disponibles en cada pantalla.
 function canGoHome(p) {
     return p && Number.isInteger(p.accessId) && GROUPS.includes(p.group);
