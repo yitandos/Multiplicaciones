@@ -91,7 +91,7 @@
 .player-form label { display:block; font-size:14px; font-weight:700; margin-top:3px; }
 .player-form input, .player-form select { width:100%; min-width:0; border:1px solid #93c5fd; border-radius:8px; padding:10px; height:45px; font:inherit; font-size:16px; color:#172554; background:#fff; }
 .player-form #playerCode, .player-form #loginCode, .player-form #editPlayerCode { text-align:center; font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
-.player-form button, #players #newPlayer, #edit-profile #backToPlayers { font-size:16px; min-height:42px; padding:10px; }
+.player-form button, #forgotCode button, #edit-profile #backToPlayers { font-size:16px; min-height:42px; padding:10px; line-height:22px; }
 .player-form button { margin:2px 0 0; }
 .player-status { color:#b91c1c; font-size:13px; font-weight:600; line-height:1.4; margin:4px 0; overflow-wrap:anywhere; }
 .player-status:empty { display:none; }
@@ -107,6 +107,7 @@
 #choices .stars-filled { color:#b45309; }
 #choices .stars-empty { color:#64748b; }
 #recordsButton { background:#cbd5e1; color:#334155; }
+#menu > button { min-height:54px; font-size:18px; line-height:1.2; padding:12px 10px; }
 #missionStats > div { flex:1; }
 #missionCorrect { color:#4338ca; font-variant-numeric:tabular-nums; }
 .final-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:stretch; margin:12px 0; }
@@ -200,11 +201,12 @@ main { --profile-button:64px; --switch-button:86px; }
 }
 #switchPlayer { width:var(--switch-button); white-space:normal; }
 .navigation:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:0; }
-.navigation button, .description-actions button { margin:0; height:36px; min-height:36px; }
-.navigation.mission-actions:not([hidden]) { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
-.navigation.mission-actions #change { white-space:normal; line-height:1.08; font-size:clamp(11px,3.3vw,13px); padding:3px 4px; }
+/* Las acciones de una pantalla comparten altura y tipografía. */
+.navigation button, .description-actions button { margin:0; height:42px; min-height:42px; font-size:13px; line-height:1.15; padding:4px; }
+#topNavigation:not([hidden]) { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+#topNavigation #change { white-space:normal; line-height:1.12; padding:3px 4px; }
 .description-actions { display:flex; gap:6px; margin-top:4px; }
-.description-actions button { flex:1; min-width:0; padding:4px; font-size:13px; line-height:1.15; }
+.description-actions button { flex:1; min-width:0; white-space:normal; }
 
 /* ─── Panel descriptivo reutilizado en todas las pantallas ────────────── */
 .screen-description {
@@ -267,7 +269,6 @@ main { --profile-button:64px; --switch-button:86px; }
 .player-lock.unlocked { color:#16a34a; }
 .player-empty { font-size:13px; color:#64748b; text-align:center; margin:12px 4px; }
 .player-status.is-success { color:#166534; }
-#forgotCode button,#edit-profile #backToPlayers { min-height:42px; font-size:16px; padding:10px; }
 
 /* El teclado conserva la misma cabecera, reduciendo solo el espacio vertical. */
 .playing .playerline { min-height:0; padding-block:5px; margin-bottom:5px; }
@@ -275,11 +276,11 @@ main { --profile-button:64px; --switch-button:86px; }
 .playing .game-description #gameTitle { margin:0; font-size:19px; }
 .playing.compact-game .playerline { padding-block:3px; }
 .playing.compact-game .playerline .player-controls button { height:36px; min-height:36px; }
-.playing.compact-game .game-description .navigation button { height:32px; min-height:32px; padding-block:3px; }
+.playing.compact-game .game-description .navigation button { height:36px; min-height:36px; padding-block:3px; }
 .playing.compact-game .game-description #gameTitle { margin:0; font-size:18px; }
 .playing.tiny-game .game-description #gameTitle { font-size:16px; }
 .playing.tiny-game .playerline .player-controls button { height:30px; min-height:30px; line-height:1.1; padding-block:2px; }
-.playing.tiny-game .game-description .navigation button { height:30px; min-height:30px; }
+.playing.tiny-game .game-description .navigation button { height:30px; min-height:30px; font-size:12px; }
 @media (max-width:380px) {
     main { --profile-button:58px; --switch-button:76px; }
     .playerline { gap:5px; padding-inline:6px; }
@@ -312,3 +313,34 @@ main { --profile-button:64px; --switch-button:86px; }
 .rank-celebration-places > div { background:#fff; border:1px solid #fcd34d; border-radius:10px; flex:1 1 92px; max-width:142px; padding:6px 4px; }
 .rank-celebration-places span { display:block; font-size:12px; }
 .rank-celebration-places strong { display:block; font-size:25px; font-variant-numeric:tabular-nums; }
+
+/* Intro de arranque: sin espera artificial, respeta movimiento reducido. */
+body.startup-view { background:#101a3c; padding:0; }
+.startup-view main {
+    width:min(100%,460px); min-height:100vh; min-height:100dvh;
+    display:grid; align-content:center; padding:36px 22px;
+    background:radial-gradient(ellipse at 50% 30%,#284b9e 0%,#172554 48%,#101a3c 100%);
+    color:#fff; border-radius:0; box-shadow:none;
+}
+.startup-intro { display:grid; justify-items:center; gap:30px; }
+.startup-emblem {
+    display:grid; justify-items:center; align-content:center;
+    width:118px; height:118px; border:3px solid #93c5fd;
+    border-radius:30px; background:linear-gradient(145deg,#3b82f6,#1d4ed8);
+    box-shadow:0 12px 40px #60a5fa50,inset 0 1px 5px #bfdbfe50;
+    transform:rotate(-5deg); animation:intro-float 2s ease-in-out infinite;
+}
+.startup-symbol { font-size:78px; font-weight:900; line-height:.9; }
+.startup-stars { color:#fbbf24; font-size:15px; line-height:1.1; white-space:nowrap; }
+.startup-stars strong { font-size:21px; }
+.startup-title {
+    color:#fff; font-size:clamp(28px,8.5vw,40px); font-weight:900;
+    margin:0; line-height:1.12; letter-spacing:-.025em; text-shadow:0 3px 12px #0f172a70;
+}
+.startup-title span { display:block; color:#fbbf24; }
+.startup-progress { display:flex; align-items:center; justify-content:center; gap:10px; color:#dbeafe; font-size:15px; }
+.startup-progress p { margin:0; }
+.startup-progress .loading-spinner { border-color:#93c5fd40; border-top-color:#93c5fd; }
+#startupStatus { color:#fecaca; font-size:14px; margin:0; overflow-wrap:anywhere; }
+@keyframes intro-float { 0%,100% { transform:translateY(0) rotate(-5deg); } 50% { transform:translateY(-8px) rotate(3deg); } }
+@media (prefers-reduced-motion:reduce) { .startup-emblem { animation:none; } }

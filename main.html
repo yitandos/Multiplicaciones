@@ -4,13 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
-    <link rel="stylesheet" href="./css/styles.css?v=20261223.5">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261223.5">
+    <link rel="stylesheet" href="./css/styles.css?v=20261223.6">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261223.6">
 </head>
-<body>
+<body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
     <main>
-        <p id="startupStatus" role="alert">Cargando datos…</p>
         <h1 id="appTitle" hidden>¡Máster de las tablas!</h1>
 
         <!-- CABECERA COMÚN: perfil confirmado y acciones del jugador actual. -->
@@ -26,9 +25,22 @@
             </div>
         </div>
 
-        <!-- CARGA: no mostrar el selector hasta confirmar los datos y la sesión. -->
-        <section id="loading" hidden>
-            <div class="loading-description" role="status">
+        <!-- INTRO: visible desde el HTML, incluso antes de cargar los módulos.
+             Después del arranque solo se usa el mensaje de carga compacto. -->
+        <section id="loading">
+            <div class="startup-intro" id="startupIntro">
+                <div class="startup-emblem" aria-hidden="true">
+                    <span class="startup-symbol">×</span>
+                    <span class="startup-stars">★ <strong>★</strong> ★</span>
+                </div>
+                <h1 class="startup-title">¡MÁSTER DE <span>LAS TABLAS!</span></h1>
+                <div class="startup-progress" id="introLoadingStatus" role="status">
+                    <span class="loading-spinner" aria-hidden="true"></span>
+                    <p>Cargando datos…</p>
+                </div>
+                <p id="startupStatus" role="alert" hidden></p>
+            </div>
+            <div class="loading-description" id="sessionLoading" role="status" hidden>
                 <span class="loading-spinner" aria-hidden="true"></span>
                 <h2>Cargando datos…</h2>
             </div>
@@ -40,7 +52,7 @@
                 <h2>Elige tu aventura</h2>
                 <p>¡Practica y demuestra lo que sabes!</p>
             </div>
-            <button class="consult" id="consult">📖 Aprender tablas</button>
+            <button class="consult" id="consult">📖 Ver Tablas</button>
             <button id="practice">💪 Entrenamiento</button>
             <button class="competition" id="compete">🚀 Misión Especial</button>
             <button id="rankingButton">🥇 Ranking</button>
@@ -210,7 +222,7 @@
         <!-- APRENDER: selector vertical y tabla completa del 0 al 10. -->
         <section id="lookup" hidden>
             <div class="screen-description">
-                <h2>Aprender tablas</h2>
+                <h2>Ver Tablas</h2>
                 <p>Elige una tabla para repasarla.</p>
             </div>
             <div class="lookup-layout">
@@ -272,7 +284,7 @@
                 <nav class="navigation" id="topNavigation" aria-label="Navegación" hidden>
                     <div id="gameActions" hidden>
                         <button class="secondary" id="reset">Reiniciar</button>
-                        <button class="secondary" id="change">Tablas</button>
+                        <button class="secondary" id="change">Configurar Entrenamiento</button>
                     </div>
                 </nav>
             </div>
@@ -328,23 +340,25 @@
 
     <!-- Diagnóstico de arranque: funciona incluso si un módulo no llega a cargar. -->
     <script>
+        window.gameStartupReady = false;
         window.gameStartupError = function(message) {
             var status = document.getElementById('startupStatus');
+            document.getElementById('introLoadingStatus').hidden = true;
             status.hidden = false;
             status.textContent = 'Error al iniciar el juego: ' + message;
         };
         window.addEventListener('error', function(event) {
-            if (!document.getElementById('startupStatus').hidden) {
+            if (!window.gameStartupReady) {
                 window.gameStartupError(event.message || 'No se pudo cargar un recurso');
             }
         }, true);
         window.addEventListener('unhandledrejection', function(event) {
-            if (!document.getElementById('startupStatus').hidden) {
+            if (!window.gameStartupReady) {
                 window.gameStartupError(String(event.reason));
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261223.5"
+    <script type="module" src="./js/app.js?v=20261223.6"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

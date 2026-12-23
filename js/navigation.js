@@ -1,9 +1,11 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261223.5';
-import { GROUPS } from './config.js?v=20261223.5';
-import { player } from './players.js?v=20261223.5';
-import { setGameViewport, initViewport } from './viewport.js?v=20261223.5';
-import { stop } from './game.js?v=20261223.5';
+import { $ } from './dom.js?v=20261223.6';
+import { GROUPS } from './config.js?v=20261223.6';
+import { player } from './players.js?v=20261223.6';
+import { setGameViewport, initViewport } from './viewport.js?v=20261223.6';
+import { stop } from './game.js?v=20261223.6';
+// La intro solo se utiliza en el primer arranque del documento.
+let initialLoading = true;
 // El encabezado reúne el perfil y las acciones disponibles en cada pantalla.
 function canGoHome(p) {
     return p && Number.isInteger(p.accessId) && GROUPS.includes(p.group);
@@ -12,6 +14,11 @@ function canGoHome(p) {
 export function show(id) {
     for (const s of document.querySelectorAll('main>section'))
         s.hidden = s.id !== id;
+    if (id !== 'loading') initialLoading = false;
+    const intro = id === 'loading' && initialLoading;
+    document.body.classList.toggle('startup-view', intro);
+    $('startupIntro').hidden = !intro;
+    $('sessionLoading').hidden = id !== 'loading' || intro;
     document.body.classList.toggle('playing', id === 'game');
     const p = player();
     $('appTitle').hidden = id === 'loading';

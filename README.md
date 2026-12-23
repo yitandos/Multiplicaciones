@@ -6,7 +6,7 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 
 ## Modalidades
 
-- **📖 Aprender tablas:** repaso de las tablas del 0 al 10.
+- **📖 Ver Tablas:** repaso de las tablas del 0 al 10.
 - **💪 Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
 
@@ -16,7 +16,7 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 | Gran desafío | 3 minutos |
 | Desafío épico | 5 minutos |
 
-La misión empieza con una cuenta atrás de 3 segundos sin botón de cancelar que no consume tiempo de juego. Durante la misión se muestran el cronómetro, los puntos y los aciertos, con Reiniciar y Configurar Misión Especial; al finalizar (sin repetir el reloj 00:00) aparecen los puntos, los aciertos, el título, la barra de niveles y una tabla con el récord personal (en puntos) y puesto de ranking actual para cada periodo.
+La misión empieza con una cuenta atrás de 3 segundos sin botón de cancelar que no consume tiempo de juego. Durante la misión se muestran el cronómetro, los puntos y los aciertos, con Reiniciar y Configurar Misión Especial; en entrenamiento, Reiniciar y Configurar Entrenamiento; al finalizar (sin repetir el reloj 00:00) aparecen los puntos, los aciertos, el título, la barra de niveles y una tabla con el récord personal (en puntos) y puesto de ranking actual para cada periodo.
 
 ## Puntuación v3
 
@@ -83,7 +83,7 @@ La barra final muestra los nombres e iconos centrados, con la flecha dentro del 
 - **Crear jugador** abre una pantalla propia: nombre o alias de 2 a 30 caracteres, grupo e ID del 0 al 99. El ID permite entrar y recuperar los récords desde otros dispositivos. Se recomienda un número fácil de recordar, como el día del cumpleaños. Se muestra con dos cifras (por ejemplo, 07); se admite escribir 7 o 07.
 - El nombre es único, ignorando mayúsculas/minúsculas y espacios redundantes, incluso entre jugadores inactivos. Distintos jugadores pueden elegir el mismo ID.
 - Si un perfil existente aún no tiene ID en Sheets, cuando se selecciona se pide elegirlo. Si ya tiene un código, un navegador nuevo deberá introducirlo. Para los jugadores con un código provisional que nunca han accedido, el administrador debe dejar vacía su celda `ID_ACCESO` antes de que elijan uno por primera vez.
-- Durante la consulta inicial y la recuperación de la sesión, se muestra únicamente **Cargando datos…**. Las siguientes consultas de la lista se realizan en segundo plano sin bloquear la selección. Una vez identificado, el navegador conserva la sesión del jugador. Cambiar entre jugadores conocidos no exige volver a escribir el ID. Si falta el código local, se recupera de Sheets con la sesión firmada.
+- Al abrir el juego se muestra una intro de ¡Máster de las tablas! mientras se cargan los datos y se restaura la sesión, sin añadir tiempo de espera. Las identificaciones posteriores muestran únicamente **Cargando datos…**. Las siguientes consultas de la lista se realizan en segundo plano sin bloquear la selección. Una vez identificado, el navegador conserva la sesión del jugador. Cambiar entre jugadores conocidos no exige volver a escribir el ID. Si falta el código local, se recupera de Sheets con la sesión firmada.
 - **Editar** conserva el ID interno y la fecha de creación, permite cambiar el nombre, el código y la clase, y mantiene todos los récords. Los dispositivos autorizados conservan su sesión aunque cambie el número de acceso; los nuevos utilizan el código vigente.
 - Si se borran todas las sesiones y el jugador olvida su ID, puede crear otro perfil con un alias diferente. Comenzará con récords nuevos, sin borrar ni transferir los anteriores.
 - El listado público contiene el alias y la clase, no el código de acceso ni la fecha de creación. En Sheets, `Jugadores` conserva el ID interno único y permanente (`ID`), alias, estado, fecha de creación, `ID_ACCESO` y `GRUPO`. No se debe cambiar ni reutilizar el ID interno.
@@ -150,6 +150,10 @@ Se conservan hasta 240 registros activos en `Ranking`, que se reconstruye desde 
 En la pantalla de ranking, después de los cuatro periodos globales, aparece únicamente el histórico de la clase del jugador actual. Si su grupo es Ninguno, solo aparecen los periodos globales. Este filtro es de interfaz; la API de ranking continúa siendo pública. La duración se valida antes de consultar: se conserva la selección válida, se utiliza la duración de la misión al entrar desde su resultado o se selecciona 1 min si no hay una válida. En las clasificaciones, el grupo se muestra bajo el nombre y la fila del jugador actual se resalta en azul por su ID interno; la información pública de grupos se actualiza sin bloquear la tabla.
 
 Los rankings de clase son exclusivamente históricos, con un Top 20 independiente para 1, 3 y 5 minutos. Se calculan desde los mejores récords históricos de **todos los jugadores activos de la clase**, no desde los 20 primeros globales. Son vistas de `Records` que utilizan la pertenencia actual de `Jugadores`; no se crean hojas duplicadas ni se reinicia ninguna marca. El resultado de Misión Especial muestra los cuatro puestos globales y, si el jugador pertenece a una clase, su puesto histórico de clase como una fila adicional. Se consulta tras confirmar el guardado; si esta consulta falla, el récord y los puestos globales siguen confirmados. La clase utiliza el mismo récord personal histórico.
+
+## Navegación móvil
+
+La interfaz intenta evitar la recarga accidental mediante el gesto de arrastrar hacia abajo al llegar al borde superior, sin bloquear el desplazamiento normal de la página y de las listas. Se usa CSS y una protección táctil que deja disponibles el zoom y los gestos laterales. El comportamiento depende del navegador. Los botones de acción de cada pantalla tienen una altura común; la partida reduce sus controles cuando falta espacio con el teclado.
 
 ## Preguntas y corrección
 
@@ -261,4 +265,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261223.5` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261223.6` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

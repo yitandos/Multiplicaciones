@@ -1,5 +1,7 @@
 * {
     box-sizing:border-box}
+/* Evitar el gesto de recarga del documento sin bloquear el scroll normal. */
+html,body { overscroll-behavior-y:none; }
 body {
     font-family:system-ui,sans-serif;
     background:#eff6ff;

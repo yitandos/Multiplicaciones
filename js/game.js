@@ -1,13 +1,13 @@
 // game — Multiplicaciones
-import { $ } from './dom.js?v=20261223.5';
-import { show } from './navigation.js?v=20261223.5';
-import { boxes, update, randomQuestion } from './tables.js?v=20261223.5';
-import { finalGraph, celebration, titleColor } from './titles.js?v=20261223.5';
-import { publishResult } from './ranking.js?v=20261223.5';
-import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261223.5';
-import { feedback as practiceFeedback } from './practice.js?v=20261223.5';
-import { focusAnswer } from './viewport.js?v=20261223.5';
-import { score, SCORE_VERSION } from './scoring.js?v=20261223.5';
+import { $ } from './dom.js?v=20261223.6';
+import { show } from './navigation.js?v=20261223.6';
+import { boxes, update, randomQuestion } from './tables.js?v=20261223.6';
+import { finalGraph, celebration, titleColor } from './titles.js?v=20261223.6';
+import { publishResult } from './ranking.js?v=20261223.6';
+import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261223.6';
+import { feedback as practiceFeedback } from './practice.js?v=20261223.6';
+import { focusAnswer } from './viewport.js?v=20261223.6';
+import { score, SCORE_VERSION } from './scoring.js?v=20261223.6';
 let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = 60, locked = false, active = false, selected = [], lastAnswer = '';
 export function stop() { active = false; locked = true; clearTimeout(feedbackTimer); clearInterval(clockTimer); clearInterval(countdownTimer); }
 function setup(m) {
@@ -87,8 +87,7 @@ function beginGame() {
     locked = false;
     show('game');
     $('gameTitle').textContent = mode === 'competition' ? '🚀 Misión Especial' : '💪 Entrenamiento';
-    $('change').textContent = mode === 'competition' ? 'Configurar Misión Especial' : 'Tablas';
-    $('topNavigation').classList.toggle('mission-actions', mode === 'competition');
+    $('change').textContent = mode === 'competition' ? 'Configurar Misión Especial' : 'Configurar Entrenamiento';
     $('clock').hidden = mode !== 'competition';
     $('medals').hidden = true;
     $('missionStats').hidden = mode !== 'competition';
