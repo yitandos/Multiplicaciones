@@ -210,14 +210,13 @@ main { --profile-button:64px; --switch-button:86px; }
 
 /* ─── Panel descriptivo reutilizado en todas las pantallas ────────────── */
 .screen-description {
-    display:grid; align-content:center; gap:4px; min-height:94px;
+    display:grid; align-content:center; gap:4px; min-height:80px;
     background:#eff6ff; border:1px solid #dbeafe; border-radius:12px;
     padding:10px 12px; margin:0 0 10px; text-align:center;
 }
 .screen-description h2 { margin:0; font-size:19px; line-height:1.25; overflow-wrap:anywhere; }
 .screen-description p { margin:0; font-size:13px; line-height:1.4; color:#475569; }
 .screen-description.profile-description p { text-align:left; }
-.screen-description.profile-description { gap:8px; }
 /* Durante una carga a pantalla completa solo se muestra este estado. */
 .loading-description { display:flex; align-items:center; justify-content:center; gap:10px; padding-block:24px; }
 .loading-description h2 { font-size:18px; margin:0; }
@@ -227,8 +226,8 @@ main { --profile-button:64px; --switch-button:86px; }
 }
 @keyframes loading-spin { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion:reduce) { .loading-spinner { animation:none; } }
-.screen-description .mission-hint { background:transparent; padding:0; text-align:left; }
-.screen-description .mission-hint p { margin:3px 0; }
+.screen-description .mission-hint { display:grid; gap:4px; background:transparent; padding:0; text-align:left; }
+.screen-description .mission-hint p { margin:0; }
 
 /* ─── Selector de jugadores: listas acotadas con desplazamiento propio ── */
 .player-list-section { margin:14px 0 0; text-align:left; }
@@ -309,10 +308,11 @@ main { --profile-button:64px; --switch-button:86px; }
 .rank-celebration-icon { font-size:34px; line-height:1.1; }
 .rank-celebration h2 { margin:0; font-size:clamp(19px,5.4vw,25px); line-height:1.15; font-weight:900; }
 .rank-celebration p { margin:0; font-size:15px; font-weight:700; overflow-wrap:anywhere; }
-.rank-celebration-places { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; width:100%; }
-.rank-celebration-places > div { background:#fff; border:1px solid #fcd34d; border-radius:10px; flex:1 1 92px; max-width:142px; padding:6px 4px; }
-.rank-celebration-places span { display:block; font-size:12px; }
-.rank-celebration-places strong { display:block; font-size:25px; font-variant-numeric:tabular-nums; }
+/* Cuatro periodos como máximo, en una sola fila incluso en el móvil. */
+.rank-celebration-places { display:flex; flex-wrap:nowrap; justify-content:center; gap:4px; width:100%; }
+.rank-celebration-places > div { background:#fff; border:1px solid #fcd34d; border-radius:10px; flex:1 1 0; min-width:0; max-width:142px; padding:6px 2px; }
+.rank-celebration-places span { display:block; font-size:clamp(9px,2.7vw,12px); white-space:nowrap; line-height:1.2; }
+.rank-celebration-places strong { display:block; font-size:clamp(18px,5.5vw,25px); font-variant-numeric:tabular-nums; line-height:1.2; }
 
 /* Intro de arranque: sin espera artificial, respeta movimiento reducido. */
 body.startup-view { background:#101a3c; padding:0; }

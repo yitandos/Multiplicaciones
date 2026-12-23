@@ -1,12 +1,12 @@
 // titles — Multiplicaciones
-import { $ } from './dom.js?v=20261223.6';
-import { THRESHOLDS } from './config.js?v=20261223.6';
+import { $ } from './dom.js?v=20261223.7';
+import { THRESHOLDS } from './config.js?v=20261223.7';
 export const TITLES = [
-    { name:'Aprendiz', icon:'📖', color:'#475569', text:'#ffffff', message:'¡ERES UN APRENDIZ!' },
-    { name:'Guardián', icon:'🛡️', color:'#0f766e', text:'#ffffff', message:'¡ERES UN GUARDIÁN!' },
-    { name:'Héroe', icon:'🦸', color:'#4338ca', text:'#ffffff', message:'¡ERES UN HÉROE!' },
-    { name:'Superhéroe', icon:'⚡', color:'#be185d', text:'#ffffff', message:'¡ERES UN SUPERHÉROE!' },
-    { name:'Leyenda', icon:'🌟', color:'#f59e0b', text:'#422006', message:'¡ERES UNA LEYENDA!' }
+    { name:'Aprendiz', icon:'📖', color:'#475569', text:'#ffffff' },
+    { name:'Guardián', icon:'🛡️', color:'#0f766e', text:'#ffffff' },
+    { name:'Héroe', icon:'🦸', color:'#4338ca', text:'#ffffff' },
+    { name:'Superhéroe', icon:'⚡', color:'#be185d', text:'#ffffff' },
+    { name:'Leyenda', icon:'🌟', color:'#f59e0b', text:'#422006' }
 ];
 export function goals(seconds) { return THRESHOLDS[seconds] || THRESHOLDS[60]; }
 export function level(g, seconds) { return goals(seconds).filter(n => g >= n).length; }
@@ -28,5 +28,5 @@ export function finalGraph(g, seconds) {
 }
 export function celebration(g, seconds) {
     const t = TITLES[level(g, seconds)];
-    return t.icon + ' ' + t.message;
+    return 'TU NIVEL ES: ' + t.icon + ' ' + t.name.toLocaleUpperCase('es');
 }

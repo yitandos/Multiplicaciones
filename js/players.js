@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261223.6';
-import { GROUPS } from './config.js?v=20261223.6';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer } from './storage.js?v=20261223.6';
-import { show } from './navigation.js?v=20261223.6';
-import { active, stop } from './game.js?v=20261223.6';
+import { $ } from './dom.js?v=20261223.7';
+import { GROUPS } from './config.js?v=20261223.7';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer } from './storage.js?v=20261223.7';
+import { show } from './navigation.js?v=20261223.7';
+import { active, stop } from './game.js?v=20261223.7';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261223.6';
+} from './api.js?v=20261223.7';
 
 let players = [], busy = false, loading = false, profileSupported = false;
 let listLoaded = false, refreshToken = 0;
@@ -77,7 +77,7 @@ function playerRow(p) {
     }
     const group = document.createElement('span');
     group.className = 'player-row-group';
-    group.textContent = p.group && p.group !== 'Ninguno' ? p.group : '';
+    group.textContent = p.group && p.group !== 'Ninguno' ? p.group : 'Sin grupo';
     const lock = document.createElement('span');
     lock.className = 'player-lock ' + (known ? 'unlocked' : 'locked');
     lock.setAttribute('aria-hidden', 'true');
@@ -160,8 +160,8 @@ function showLogin(p, message = '', intent = 'menu', mode = p.hasAccessId === fa
     const assigning = mode === 'assign';
     $('loginHeading').textContent = assigning ? 'Elige un ID para ' : 'Entrar como ';
     $('loginHint').textContent = assigning
-        ? 'El ID es un número del 0 al 99 para acceder desde otros dispositivos. Elige uno que recuerdes fácilmente, como el día de tu cumpleaños.'
-        : 'Introduce tu ID para recuperar tu jugador y tus récords. Este dispositivo lo recordará.';
+        ? 'El ID es un número del 0 al 99 para acceder desde otros dispositivos. Una vez iniciada la sesión, aparecerá debajo de tu nombre en la tarjeta de jugador. Elige uno que recuerdes fácilmente, como el día de tu cumpleaños.'
+        : 'Introduce tu ID para recuperar tu jugador y tus récords. Si tienes una sesión iniciada en otro dispositivo, encontrarás el ID debajo de tu nombre en la tarjeta de jugador.';
     $('loginCode').type = assigning ? 'text' : 'password';
     $('loginButton').textContent = assigning ? 'Guardar ID' : 'Entrar';
     $('forgotCode').hidden = $('forgotCodeHint').hidden = assigning;

@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
-    <link rel="stylesheet" href="./css/styles.css?v=20261223.6">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261223.6">
+    <link rel="stylesheet" href="./css/styles.css?v=20261223.7">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261223.7">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -91,7 +91,7 @@
         <section id="new-player" hidden>
             <div class="screen-description profile-description">
                 <h2>Crear jugador</h2>
-                <p>El ID es un número del 0 al 99 que te permite acceder a tu jugador y recuperar tus récords desde otros dispositivos.</p>
+                <p>El ID es un número del 0 al 99 que te permite acceder a tu jugador y recuperar tus récords desde otros dispositivos. Una vez iniciada la sesión, aparecerá debajo de tu nombre en la tarjeta de jugador.</p>
                 <p>Elige uno que recuerdes fácilmente, como tu número favorito o el día de tu cumpleaños.</p>
             </div>
             <form id="createPlayerForm" class="player-form">
@@ -117,7 +117,7 @@
         <section id="login-player" hidden>
             <div class="screen-description profile-description">
                 <h2><span id="loginHeading">Entrar como </span><span id="loginPlayerName"></span></h2>
-                <p id="loginHint">Introduce tu ID para recuperar tu jugador y tus récords.</p>
+                <p id="loginHint">Introduce tu ID para recuperar tu jugador y tus récords. Si tienes una sesión iniciada en otro dispositivo, encontrarás el ID debajo de tu nombre en la tarjeta de jugador.</p>
                 <p id="forgotCodeHint">Si no recuerdas tu ID, puedes crear otro jugador con un nombre diferente. Empezarás con récords nuevos.</p>
             </div>
             <form id="loginPlayerForm" class="player-form">
@@ -157,7 +157,7 @@
             <div class="screen-description profile-description">
                 <h2>Editar jugador</h2>
                 <p>Puedes cambiar tu nombre, ID o grupo. Tus récords se conservan.</p>
-                <p>El ID es el número del 0 al 99 que utilizas para acceder desde otros dispositivos.</p>
+                <p>El ID es el número del 0 al 99 que utilizas para acceder desde otros dispositivos. Puedes consultarlo debajo de tu nombre en la tarjeta de jugador de una sesión iniciada.</p>
             </div>
             <form id="editProfileForm" class="player-form">
                 <label for="editPlayerName">Nombre</label>
@@ -358,7 +358,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261223.6"
+    <script type="module" src="./js/app.js?v=20261223.7"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

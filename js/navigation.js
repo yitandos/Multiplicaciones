@@ -1,9 +1,9 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261223.6';
-import { GROUPS } from './config.js?v=20261223.6';
-import { player } from './players.js?v=20261223.6';
-import { setGameViewport, initViewport } from './viewport.js?v=20261223.6';
-import { stop } from './game.js?v=20261223.6';
+import { $ } from './dom.js?v=20261223.7';
+import { GROUPS } from './config.js?v=20261223.7';
+import { player } from './players.js?v=20261223.7';
+import { setGameViewport, initViewport } from './viewport.js?v=20261223.7';
+import { stop } from './game.js?v=20261223.7';
 // La intro solo se utiliza en el primer arranque del documento.
 let initialLoading = true;
 // El encabezado reúne el perfil y las acciones disponibles en cada pantalla.
