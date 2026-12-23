@@ -1,5 +1,5 @@
 // api — Multiplicaciones
-import { API } from './config.js?v=20261223.2';
+import { API } from './config.js?v=20261223.3';
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 function endpoint(params) {
@@ -17,7 +17,12 @@ async function request(url, options = {}, timeout = 20000) {
         });
         if (options.mode === 'no-cors') return null; // No confirma la escritura.
         if (!response.ok) throw Error('HTTP ' + response.status);
-        try { return await response.json(); }
+        try {
+            const out = await response.json();
+            // Unificar la terminología visible sin cambiar el contrato de Apps Script.
+            if (typeof out?.error === 'string') out.error = out.error.replace(/ID de acceso/gi, 'ID');
+            return out;
+        }
         catch { throw Error('La API no devolvió JSON. Comprueba la implementación de Apps Script.'); }
     } catch (error) {
         if (error.name === 'AbortError') throw Error('La API tardó demasiado en responder.');

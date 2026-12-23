@@ -1,12 +1,12 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261223.2';
-import { show } from './navigation.js?v=20261223.2';
-import { player } from './players.js?v=20261223.2';
-import { seconds } from './game.js?v=20261223.2';
-import { periods, TIMEZONE } from './config.js?v=20261223.2';
-import { periodLabel } from './periods.js?v=20261223.2';
-import { SCORE_VERSION, score } from './scoring.js?v=20261223.2';
-import { fetchRanking, submitResult, newSubmissionId } from './api.js?v=20261223.2';
+import { $ } from './dom.js?v=20261223.3';
+import { show } from './navigation.js?v=20261223.3';
+import { player } from './players.js?v=20261223.3';
+import { seconds } from './game.js?v=20261223.3';
+import { periods, TIMEZONE, GROUPS } from './config.js?v=20261223.3';
+import { periodLabel } from './periods.js?v=20261223.3';
+import { SCORE_VERSION, score } from './scoring.js?v=20261223.3';
+import { fetchRanking, submitResult, newSubmissionId } from './api.js?v=20261223.3';
 let resultToken = 0, pendingResult = null;
 export function publishResult(result) {
     const p = player();
@@ -103,11 +103,33 @@ function makeTable(headers, rows) {
     }
     return t;
 }
+// Cada jugador ve los periodos globales y, si pertenece a una clase, su histórico.
+function ownGroup() {
+    const group = player()?.group;
+    return GROUPS.slice(1).includes(group) ? group : null;
+}
+
+function setRankPeriods() {
+    const select = $('rankPeriod'), previous = select.value;
+    const entries = ['all', 'day', 'week', 'month'].map(id => [id, periods[id]]);
+    const group = ownGroup();
+    if (group) entries.push(['group:' + group, group]);
+    select.replaceChildren(...entries.map(([value, label]) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        return option;
+    }));
+    select.value = entries.some(([value]) => value === previous) ? previous : 'all';
+}
+
 let rankToken = 0;
 async function loadRanking() {
-    const token = ++rankToken, d = $('rankDuration').value, selection = $('rankPeriod').value;
-    const group = selection.startsWith('group:') ? selection.slice(6) : null;
-    const p = group ? 'all' : selection;
+    const token = ++rankToken, d = $('rankDuration').value, select = $('rankPeriod');
+    const selection = select.value, allowedGroup = ownGroup();
+    const group = allowedGroup && selection === 'group:' + allowedGroup ? allowedGroup : null;
+    const p = group ? 'all' : (Object.keys(periods).includes(selection) ? selection : 'all');
+    if (!group && selection !== p) select.value = p;
     $('rankTitle').textContent = '🏆 ' + (group || 'Ranking global');
     $('rankStatus').textContent = 'Cargando…';
     $('rankContent').replaceChildren();
@@ -126,7 +148,7 @@ async function loadRanking() {
         console.error(err);
     }
 }
-function openRanking() { show('ranking'); loadRanking(); }
+function openRanking() { setRankPeriods(); show('ranking'); loadRanking(); }
 export function initRanking() {
     $('retrySave').onclick = () => savePendingResult();
     $('rankingButton').onclick = openRanking;

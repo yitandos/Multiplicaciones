@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
-    <link rel="stylesheet" href="./css/styles.css?v=20261223.2">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261223.2">
+    <link rel="stylesheet" href="./css/styles.css?v=20261223.3">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261223.3">
 </head>
 <body>
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
     <main>
-        <p id="startupStatus" role="alert">Iniciando el juego…</p>
+        <p id="startupStatus" role="alert">Cargando datos…</p>
         <h1>¡Máster de las tablas!</h1>
 
         <!-- CABECERA COMÚN: perfil confirmado y acciones del jugador actual. -->
-        <div class="playerline" id="playerHeader">
+        <div class="playerline" id="playerHeader" hidden>
             <div class="player-avatar" aria-hidden="true">👤</div>
             <div class="player-info" id="currentPlayer">
                 <strong id="currentPlayerName">Sin jugador seleccionado</strong>
@@ -23,17 +23,25 @@
             <div class="player-controls">
                 <button class="secondary" id="editPlayer" type="button" hidden>Editar</button>
                 <button class="secondary" id="switchPlayer" type="button">Cambiar</button>
+                <button class="secondary" id="topHome" type="button" data-home hidden>Menú</button>
             </div>
         </div>
 
-        <!-- NAVEGACIÓN COMÚN: las acciones de partida solo aparecen al jugar. -->
+        <!-- ACCIONES DE PARTIDA: solo aparecen al jugar. Menú está en la cabecera. -->
         <nav class="navigation" id="topNavigation" aria-label="Navegación" hidden>
             <div id="gameActions" hidden>
                 <button class="secondary" id="reset">Reiniciar</button>
                 <button class="secondary" id="change">Tablas</button>
             </div>
-            <button class="secondary" id="topHome" data-home>Menú</button>
         </nav>
+
+        <!-- CARGA: no mostrar el selector hasta confirmar los datos y la sesión. -->
+        <section id="loading" hidden>
+            <div class="screen-description loading-description" role="status">
+                <span class="loading-spinner" aria-hidden="true"></span>
+                <h2>Cargando datos…</h2>
+            </div>
+        </section>
 
         <!-- MENÚ PRINCIPAL -->
         <section id="menu" hidden>
@@ -75,14 +83,15 @@
 
         <!-- ALTA: nombre único, código memorable y clase elegida explícitamente. -->
         <section id="new-player" hidden>
-            <div class="screen-description">
+            <div class="screen-description profile-description">
                 <h2>Crear jugador</h2>
-                <p>Elige un ID del 0 al 99 que recuerdes fácilmente, como tu número favorito o el día de tu cumpleaños.</p>
+                <p>El ID es un número del 0 al 99 que te permite acceder a tu jugador y recuperar tus récords desde otros dispositivos.</p>
+                <p>Elige uno que recuerdes fácilmente, como tu número favorito o el día de tu cumpleaños.</p>
             </div>
             <form id="createPlayerForm" class="player-form">
                 <label for="playerName">Tu nombre</label>
                 <input id="playerName" type="text" maxlength="30" minlength="2" autocomplete="off" placeholder="Escribe tu nombre" required>
-                <label for="playerCode">Tu ID (0 a 99)</label>
+                <label for="playerCode">ID (0 a 99)</label>
                 <input id="playerCode" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" placeholder="00–99" required>
                 <label for="newPlayerGroup">Tu grupo</label>
                 <select id="newPlayerGroup" required>
@@ -100,12 +109,12 @@
 
         <!-- IDENTIFICACIÓN: código solo en dispositivos nuevos o sin sesión. -->
         <section id="login-player" hidden>
-            <div class="screen-description">
+            <div class="screen-description profile-description">
                 <h2><span id="loginHeading">Entrar como </span><span id="loginPlayerName"></span></h2>
                 <p id="loginHint">Introduce tu ID para recuperar tu jugador y tus récords.</p>
             </div>
             <form id="loginPlayerForm" class="player-form">
-                <label for="loginCode">Tu ID (0 a 99)</label>
+                <label for="loginCode">ID (0 a 99)</label>
                 <input id="loginCode" type="password" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" placeholder="00–99" required>
                 <p id="loginPlayerError" role="status" class="player-status"></p>
                 <button id="loginButton" type="submit">Entrar y jugar</button>
@@ -139,14 +148,15 @@
 
         <!-- EDITAR PERFIL: únicamente el jugador identificado puede editarse. -->
         <section id="edit-profile" hidden>
-            <div class="screen-description">
-                <h2>Edita tu perfil</h2>
-                <p>Tus récords se conservan. Puedes cambiar tu nombre, ID o grupo.</p>
+            <div class="screen-description profile-description">
+                <h2>Editar jugador</h2>
+                <p>Puedes cambiar tu nombre, ID o grupo. Tus récords se conservan.</p>
+                <p>El ID es el número del 0 al 99 que utilizas para acceder desde otros dispositivos.</p>
             </div>
             <form id="editProfileForm" class="player-form">
                 <label for="editPlayerName">Nombre</label>
                 <input id="editPlayerName" type="text" maxlength="30" minlength="2" autocomplete="off" required>
-                <label for="editPlayerCode">ID de acceso (0 a 99)</label>
+                <label for="editPlayerCode">ID (0 a 99)</label>
                 <input id="editPlayerCode" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" required>
                 <label for="editProfileGroup">Grupo</label>
                 <select id="editProfileGroup" required>
@@ -179,12 +189,6 @@
                     <option value="day">Hoy</option>
                     <option value="week">Semana</option>
                     <option value="month">Mes</option>
-                    <optgroup label="Clases - Histórico">
-                        <option value="group:Clase 2ºA">Clase 2ºA</option>
-                        <option value="group:Clase 2ºB">Clase 2ºB</option>
-                        <option value="group:Clase 2ºC">Clase 2ºC</option>
-                        <option value="group:Clase 2ºD">Clase 2ºD</option>
-                    </optgroup>
                 </select>
             </div>
             <p id="rankStatus" role="status"></p>
@@ -207,7 +211,6 @@
                 </select>
             </div>
             <div id="recordContent"></div>
-            <button class="secondary" id="refreshRecords">Actualizar</button>
         </section>
 
         <!-- CONSULTAR: selector vertical y tabla completa del 0 al 10. -->
@@ -334,7 +337,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261223.2"
+    <script type="module" src="./js/app.js?v=20261223.3"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

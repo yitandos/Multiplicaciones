@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261223.2';
-import { GROUPS } from './config.js?v=20261223.2';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer } from './storage.js?v=20261223.2';
-import { show } from './navigation.js?v=20261223.2';
-import { active, stop } from './game.js?v=20261223.2';
+import { $ } from './dom.js?v=20261223.3';
+import { GROUPS } from './config.js?v=20261223.3';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer } from './storage.js?v=20261223.3';
+import { show } from './navigation.js?v=20261223.3';
+import { active, stop } from './game.js?v=20261223.3';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261223.2';
+} from './api.js?v=20261223.3';
 
 let players = [], busy = false, loading = false, profileSupported = false;
 let loginTarget = null, loginIntent = 'menu', loginMode = 'login';
@@ -32,7 +32,6 @@ function updateHeader() {
         ? (Number.isInteger(p.accessId) ? 'ID ' + formatCode(p.accessId) : 'ID pendiente')
             + ' - ' + (p.group === 'Ninguno' ? 'Sin grupo' : p.group ?? 'Grupo pendiente')
         : '';
-    $('editPlayer').hidden = !p;
 }
 
 function status(message = '', success = false) {
@@ -42,7 +41,7 @@ function status(message = '', success = false) {
 
 function updateControls() {
     const waiting = loading || busy;
-    for (const id of ['switchPlayer','editPlayer','newPlayer','playerSearch','backToPlayers','createAnother'])
+    for (const id of ['switchPlayer','editPlayer','topHome','newPlayer','playerSearch','backToPlayers','createAnother'])
         $(id).disabled = waiting;
     for (const id of ['knownPlayers','otherPlayers'])
         $(id).querySelectorAll('button').forEach(button => button.disabled = waiting);
@@ -150,7 +149,7 @@ function showLogin(p, message = '', intent = 'menu', mode = p.hasAccessId === fa
     const assigning = mode === 'assign';
     $('loginHeading').textContent = assigning ? 'Elige un ID para ' : 'Entrar como ';
     $('loginHint').textContent = assigning
-        ? 'Elige un ID del 0 al 99 que recuerdes fácilmente, como el día de tu cumpleaños.'
+        ? 'El ID es un número del 0 al 99 para acceder desde otros dispositivos. Elige uno que recuerdes fácilmente, como el día de tu cumpleaños.'
         : 'Introduce tu ID para recuperar tu jugador y tus récords. Este dispositivo lo recordará.';
     $('loginCode').type = assigning ? 'text' : 'password';
     $('loginButton').textContent = assigning ? 'Guardar ID' : 'Entrar';
@@ -186,12 +185,11 @@ async function tryRemembered(p, intent = 'menu') {
 
 export async function openPlayers(auto = false) {
     if (busy || loading) return;
-    show('players');
     loading = true;
+    show('loading');
     $('playerSearch').value = '';
-    renderPlayers();
     updateControls();
-    status('Cargando jugadores…', true);
+    status();
     try {
         const out = await fetchPlayers();
         if (!out.ok) throw Error(out.error);
@@ -212,8 +210,11 @@ export async function openPlayers(auto = false) {
         status(players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos. Crea uno para empezar.');
         const current = players.find(p => String(p.id) === state.current);
         if (auto && current && remembered(current)) await tryRemembered(current);
+        else show('players');
     } catch (error) {
         // No borrar las sesiones locales por un fallo transitorio de conexión.
+        renderPlayers();
+        show('players');
         status('No se pudo acceder: ' + (error.message || String(error)) + '. Pulsa Cambiar para reintentar.');
         console.error(error);
     } finally { loading = false; updateControls(); }
@@ -266,7 +267,7 @@ export function initPlayers() {
     };
     $('editPlayer').onclick = () => {
         const p = player();
-        if (!p || busy || loading) return;
+        if (!p || busy || loading || $('players').hidden) return;
         if (!profileSupported) {
             alert('La edición requiere la nueva versión de Apps Script.');
             return;

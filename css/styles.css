@@ -8,13 +8,15 @@ body {
     min-height:100vh;
     min-height:100dvh;
     display:grid;
-    place-items:center;
-    padding:16px}
+    grid-template-columns:minmax(0,1fr);
+    place-items:start center;
+    padding:0 16px 16px}
 main {
     background:white;
-    border-radius:24px;
+    border-radius:0 0 24px 24px;
     padding:24px;
     width:min(100%,460px);
+    min-width:0;
     text-align:center;
     box-shadow:0 8px 32px #17255418}
 h1 {
@@ -140,12 +142,12 @@ button:disabled,button[aria-disabled=true] {
 
 .playing {
     display:block;
-    padding:4px 8px;
+    padding:0 8px 4px;
     min-height:0}
 .playing main {
     margin:0 auto;
     padding:8px 12px;
-    border-radius:14px}
+    border-radius:0 0 24px 24px}
 .playing main>h1 {
     display:none}
 #gameTitle {
@@ -412,9 +414,6 @@ button:disabled,button[aria-disabled=true] {
 
 /* Navegación común y distribución compacta para móviles. */
 .navigation { display:flex; gap:6px; margin-bottom:8px; }
-.navigation:has(> #topHome[hidden]):has(> #gameActions[hidden]) { display:none; }
-#topHome { margin:0; flex:1; min-width:0; }
-.playing #topHome { margin:0; }
 #game > .secondary { font-size:14px; padding:8px 10px; margin:6px 2px 0; }
 .lookup-layout { display:grid; grid-template-columns:minmax(0, 65fr) minmax(0, 35fr); gap:12px; align-items:start; }
 #lookup .lookup-layout h2 { margin:0 0 8px; font-size:17px; }
@@ -422,8 +421,6 @@ button:disabled,button[aria-disabled=true] {
 #lookup #tableChoices button { min-height:30px; padding:2px 0; font-size:16px; border-radius:8px; }
 #lookup #tableRows { margin:0; }
 #lookup #tableRows div { white-space:nowrap; padding:4px 2px; font-size:clamp(15px,4.5vw,19px); }
-body.ranking-view { padding-inline:6px; }
-.ranking-view main { width:min(100%,560px); padding-inline:12px; }
 .rankscroll { max-width:100%; overflow-x:auto; }
 .ranktable { min-width:350px; table-layout:auto; }
 .ranktable th,.ranktable td { white-space:nowrap; overflow-wrap:normal; padding:7px 4px; }

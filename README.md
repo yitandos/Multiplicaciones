@@ -78,12 +78,12 @@ La barra final muestra los nombres e iconos centrados, con la flecha dentro del 
 
 ## 👤 Jugadores
 
-- La cabecera común muestra nombre, ID de acceso y grupo del jugador actual. El botón **Cambiar** abre la lista actualizada de jugadores; **Editar** permite cambiar el nombre, el ID o el grupo del jugador identificado.
+- La cabecera común muestra nombre, ID y grupo del jugador actual. El botón **Cambiar** abre la lista actualizada de jugadores. Solo en esa pantalla se muestra **Editar**, que permite cambiar el nombre, el ID o el grupo del jugador identificado. **Menú** se integra en la cabecera de las pantallas secundarias cuando el jugador está identificado y su perfil completo.
 - **Jugadores conocidos** aparecen primero (el actual en primer lugar y el resto A-Z); se reconocen por el candado abierto. Los **Otros jugadores** aparecen ordenados A-Z, con un buscador que no distingue tildes ni mayúsculas. Las listas tienen desplazamiento propio y las clases aparecen alineadas junto al candado.
-- **Crear jugador** abre una pantalla propia: nombre o alias de 2 a 30 caracteres, grupo e ID de acceso del 0 al 99. Se recomienda un número fácil de recordar, como el día del cumpleaños. Se muestra con dos cifras (por ejemplo, 07); se admite escribir 7 o 07.
-- El nombre es único, ignorando mayúsculas/minúsculas y espacios redundantes, incluso entre jugadores inactivos. Distintos jugadores pueden elegir el mismo ID de acceso.
-- Si un perfil existente aún no tiene ID de acceso en Sheets, cuando se selecciona se pide elegirlo. Si ya tiene un código, un navegador nuevo deberá introducirlo. Para los jugadores con un código provisional que nunca han accedido, el administrador debe dejar vacía su celda `ID_ACCESO` antes de que elijan uno por primera vez.
-- Una vez identificado, el navegador conserva la sesión del jugador. Cambiar entre jugadores conocidos no exige volver a escribir el ID. Si falta el código local, se recupera de Sheets con la sesión firmada.
+- **Crear jugador** abre una pantalla propia: nombre o alias de 2 a 30 caracteres, grupo e ID del 0 al 99. El ID permite entrar y recuperar los récords desde otros dispositivos. Se recomienda un número fácil de recordar, como el día del cumpleaños. Se muestra con dos cifras (por ejemplo, 07); se admite escribir 7 o 07.
+- El nombre es único, ignorando mayúsculas/minúsculas y espacios redundantes, incluso entre jugadores inactivos. Distintos jugadores pueden elegir el mismo ID.
+- Si un perfil existente aún no tiene ID en Sheets, cuando se selecciona se pide elegirlo. Si ya tiene un código, un navegador nuevo deberá introducirlo. Para los jugadores con un código provisional que nunca han accedido, el administrador debe dejar vacía su celda `ID_ACCESO` antes de que elijan uno por primera vez.
+- Durante la consulta inicial y la recuperación de la sesión, se muestra **Cargando datos…**. Una vez identificado, el navegador conserva la sesión del jugador. Cambiar entre jugadores conocidos no exige volver a escribir el ID. Si falta el código local, se recupera de Sheets con la sesión firmada.
 - **Editar** conserva el ID interno y la fecha de creación, permite cambiar el nombre, el código y la clase, y mantiene todos los récords. Los dispositivos autorizados conservan su sesión aunque cambie el número de acceso; los nuevos utilizan el código vigente.
 - Si se borran todas las sesiones y el jugador olvida su ID, puede crear otro perfil con un alias diferente. Comenzará con récords nuevos, sin borrar ni transferir los anteriores.
 - El listado público contiene el alias y la clase, no el código de acceso ni la fecha de creación. En Sheets, `Jugadores` conserva el ID interno único y permanente (`ID`), alias, estado, fecha de creación, `ID_ACCESO` y `GRUPO`. No se debe cambiar ni reutilizar el ID interno.
@@ -95,7 +95,7 @@ Cada jugador debe elegir un único grupo entre **Ninguno, Clase 2ºA, Clase 2ºB
 - Los nuevos jugadores deben elegir un grupo al crear su perfil. No hay un grupo preseleccionado.
 - Si el campo GRUPO está vacío, el jugador elige su grupo antes de acceder al menú, incluso si ha recuperado una sesión antigua o ya tenía una sesión guardada en el dispositivo. La selección se guarda en Sheets y no se solicita de nuevo mientras tenga un grupo válido.
 - **Ninguno** es una elección válida, distinta de una celda vacía. Si una versión anterior asignó Ninguno automáticamente y quieres que esos jugadores elijan, borra únicamente sus celdas de la columna F. No se modifican los IDs, las sesiones ni los récords.
-- Identifícate como el jugador y pulsa **Editar** en la cabecera. Selecciona la clase y guarda los cambios.
+- Identifícate como el jugador, abre **Cambiar** y pulsa **Editar** en la cabecera. Selecciona la clase y guarda los cambios.
 - El administrador también puede editar la columna F directamente en Sheets, utilizando los nombres de grupo exactos.
 - Cambiar de grupo no modifica el ID interno, el código de acceso, los récords ni las puntuaciones. El jugador pasa a la clasificación histórica de su grupo actual, con sus mejores marcas ya existentes.
 - La opción Ninguno no tiene clasificación de clase: el jugador sigue participando en el ranking global.
@@ -104,7 +104,7 @@ Cada jugador debe elegir un único grupo entre **Ninguno, Clase 2ºA, Clase 2ºB
 
 Al recargar el juego, si el navegador conserva la selección antigua del jugador (el ID interno en `{ "current": "ID interno" }`, o únicamente el nombre), se busca el perfil activo correspondiente y se recupera una sesión firmada. Para un nombre, la coincidencia es exacta tras normalizar espacios, mayúsculas y codificación Unicode; no se usa el buscador parcial ni se eliminan tildes para identificar a alguien.
 
-| Datos locales | ID de acceso existente | Resultado |
+| Datos locales | ID existente | Resultado |
 | --- | --- | --- |
 | Selección antigua de un jugador elegible | Sí | Recupera el ID vigente y guarda su propia sesión sin solicitarlo. |
 | Selección antigua de un jugador elegible | No | Recupera la sesión y pide elegir el ID; lo guarda junto con los datos del perfil. |
@@ -114,7 +114,7 @@ Al recargar el juego, si el navegador conserva la selección antigua del jugador
 
 Cada navegador antiguo se recupera de forma independiente, aunque el mismo jugador haya entrado antes desde otro. Iniciar sesión, cambiar el código o recuperar una sesión en otro dispositivo ya no consume ninguna autorización de migración. Tras recibir el token, el navegador actualiza su almacenamiento local al formato moderno. Las sesiones firmadas v1 también se actualizan automáticamente a v2 si la firma es válida (si el código había cambiado, es posible validar con el código que ya estaba guardado localmente; si falta, puede ser necesario identificarse una vez).
 
-La compatibilidad con selecciones antiguas se limita a los perfiles que ya existan en la primera consulta de jugadores u operación de esta revisión: se guarda el mayor ID interno existente, no permisos individuales por jugador ni registros de inicio de sesión. Los perfiles creados después requieren su código en dispositivos nuevos. Si falta un ID de acceso o un grupo, se solicita configurarlo antes de jugar. Una instalación nueva empieza sin perfiles antiguos elegibles.
+La compatibilidad con selecciones antiguas se limita a los perfiles que ya existan en la primera consulta de jugadores u operación de esta revisión: se guarda el mayor ID interno existente, no permisos individuales por jugador ni registros de inicio de sesión. Los perfiles creados después requieren su código en dispositivos nuevos. Si falta un ID o un grupo, se solicita configurarlo antes de jugar. Una instalación nueva empieza sin perfiles antiguos elegibles.
 
 **Limitación de seguridad:** antes de la identificación, la selección local no era una credencial; el servidor no puede demostrar que una solicitud de recuperación realmente procede de un navegador antiguo. Por eso un tercero que manipule el almacenamiento o invoque directamente la API podría recuperar un perfil elegible sin conocer su código mientras la compatibilidad esté abierta. Cuando los navegadores antiguos estén actualizados, el administrador puede ejecutar `cerrarMigracionLegada` para cerrar esta excepción sin afectar a los tokens ya guardados. `habilitarMigracionLegada` vuelve a abrirla para los mismos perfiles existentes; no amplía el conjunto a nuevas cuentas. No hay un límite de recuperaciones por jugador ni una fecha de caducidad automática. La interfaz normal siempre exige identificación en navegadores sin información local.
 
@@ -147,7 +147,7 @@ Se conservan hasta 240 registros activos en `Ranking`, que se reconstruye desde 
 
 ### Rankings históricos por clase
 
-En la misma pantalla de ranking, debajo de los cuatro periodos globales del selector, aparece el grupo de opciones **Clases - Histórico** con las cuatro clases.
+En la pantalla de ranking, después de los cuatro periodos globales, aparece únicamente el histórico de la clase del jugador actual. Si su grupo es Ninguno, solo aparecen los periodos globales. Este filtro es de interfaz; la API de ranking continúa siendo pública.
 
 Los rankings de clase son exclusivamente históricos, con un Top 20 independiente para 1, 3 y 5 minutos. Se calculan desde los mejores récords históricos de **todos los jugadores activos de la clase**, no desde los 20 primeros globales. Son vistas de `Records` que utilizan la pertenencia actual de `Jugadores`; no se crean hojas duplicadas ni se reinicia ninguna marca. El resultado de Misión Especial sigue mostrando los cuatro puestos globales.
 
@@ -202,7 +202,7 @@ El backend utiliza exclusivamente las hojas definitivas:
 
 | Hoja | Finalidad |
 | --- | --- |
-| `Jugadores` | Identidad, estado, fecha de alta, ID de acceso y grupo. |
+| `Jugadores` | Identidad, estado, fecha de alta, ID y grupo. |
 | `Records` | Mejores marcas personales por duración y periodo; fuente de datos del ranking. |
 | `Ranking` | Top 20 global por duración y periodo, reconstruido desde los récords vigentes. |
 
@@ -248,10 +248,10 @@ Para probar localmente ejecuta `python -m http.server 8000` desde la carpeta y a
 
 ## Privacidad y limitaciones
 
-- El ID de acceso tiene solo 100 valores posibles. Es una identificación sencilla para evitar confusiones entre niños, **no una contraseña segura**. No utilizarlo para proteger información sensible.
+- El ID tiene solo 100 valores posibles. Es una identificación sencilla para evitar confusiones entre niños, **no una contraseña segura**. No utilizarlo para proteger información sensible.
 - El servidor limita a cinco intentos fallidos por jugador y bloquea otros intentos durante cinco minutos. Un perfil existente sin ID aún no está protegido: la primera persona que seleccione ese perfil puede elegir su código. Si no deseas permitirlo, asigna el código desde Google Sheets antes de compartir el juego. Emite una sesión firmada al identificar al jugador; las consultas de récord personal, la edición de perfiles, los cambios de grupo y los envíos de resultados requieren esa sesión. Las sesiones v2 están vinculadas al ID interno: cambiar el código de acceso no revoca los dispositivos autorizados. Los perfiles inactivos no pueden utilizar sus sesiones mientras sigan inactivos.
-- La lista de alias y grupos activos y los rankings son públicos; el ID de acceso y la fecha de alta no se facilitan en esas consultas. El administrador puede ver el código en Google Sheets. Conviene utilizar alias, especialmente para menores, y restringir el acceso de terceros a la hoja.
-- Un dispositivo compartido permite acceder sin código a cualquier jugador ya registrado en él. `localStorage` conserva la última selección y las sesiones (incluido el ID de acceso que se muestra en la cabecera) de los jugadores identificados en ese navegador. Si solo falta el ID de acceso en local pero se conserva la sesión firmada, el servidor devuelve el ID y se restaura. Al borrar todas las sesiones o utilizar un navegador nuevo, hay que introducir el ID vigente. Si se ha olvidado, se puede crear un perfil diferente sin recuperar los récords del anterior. Una selección local de versiones anteriores sin sesión firmada no demuestra identidad; la recuperación automática es una excepción de compatibilidad para los perfiles elegibles. Puede cerrarse manualmente desde Apps Script. Los récords siguen en Google Sheets.
+- La lista de alias y grupos activos y los rankings son públicos; el ID y la fecha de alta no se facilitan en esas consultas. El administrador puede ver el código en Google Sheets. Conviene utilizar alias, especialmente para menores, y restringir el acceso de terceros a la hoja.
+- Un dispositivo compartido permite acceder sin código a cualquier jugador ya registrado en él. `localStorage` conserva la última selección y las sesiones (incluido el ID que se muestra en la cabecera) de los jugadores identificados en ese navegador. Si solo falta el ID en local pero se conserva la sesión firmada, el servidor devuelve el ID y se restaura. Al borrar todas las sesiones o utilizar un navegador nuevo, hay que introducir el ID vigente. Si se ha olvidado, se puede crear un perfil diferente sin recuperar los récords del anterior. Una selección local de versiones anteriores sin sesión firmada no demuestra identidad; la recuperación automática es una excepción de compatibilidad para los perfiles elegibles. Puede cerrarse manualmente desde Apps Script. Los récords siguen en Google Sheets.
 - No hay protección completa frente a altas masivas o aciertos manipulados desde un cliente modificado. El servidor recalcula los puntos, pero no verifica cada multiplicación.
 - Se necesita conexión a Internet para cargar jugadores, iniciar sesión y guardar resultados. Si el navegador pierde la respuesta de guardado, el juego consulta el acuse por GET y, si falta, reenvía una vez la misma misión. El backend usa un ID de envío y un acuse temporal en caché para evitar duplicados. Si no puede confirmarse, el botón Reintentar guardado reutiliza el ID mientras se conserva la pantalla de resultado. No hay cola persistente de partidas.
 
@@ -261,4 +261,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261223.2` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261223.3` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
