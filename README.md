@@ -102,11 +102,21 @@ Cada jugador debe elegir un único grupo entre **Ninguno, Clase 2ºA, Clase 2ºB
 
 ### Recuperar navegadores de una versión sin identificación
 
-Al recargar el juego, si el navegador conserva una selección con el formato antiguo (`{ "current": "ID interno" }`), la API recupera automáticamente ese jugador y devuelve una sesión nueva sin solicitar el código. Si el perfil todavía no tiene ID de acceso, se le pide que elija uno. Las sesiones firmadas antiguas se convierten automáticamente al formato v2. Si el código había cambiado, se valida la firma antigua con el código que ya estaba guardado en el dispositivo. Si faltase ese código local y hubiese cambiado en Sheets antes de migrar, será necesario identificarse una vez. Las sesiones v2 no dependen del nombre ni del código de acceso. Se conservan en local las sesiones de todos los jugadores identificados y el último jugador elegido.
+Al recargar el juego, si el navegador conserva la selección antigua del jugador (el ID interno en `{ "current": "ID interno" }`, o únicamente el nombre), se busca el perfil activo correspondiente y se recupera una sesión firmada. Para un nombre, la coincidencia es exacta tras normalizar espacios, mayúsculas y codificación Unicode; no se usa el buscador parcial ni se eliminan tildes para identificar a alguien.
 
-La recuperación antigua se inicializa automáticamente al cargar la lista de jugadores o realizar la primera operación de esta versión. No es necesario ejecutar manualmente `habilitarMigracionLegada`. Las autorizaciones de compatibilidad corresponden únicamente a jugadores activos con ID de acceso ya existente en ese momento; no caducan por tiempo. Una recuperación correcta, un inicio de sesión con el ID o una sesión válida consume la autorización pendiente de ese perfil. Modificar el ID de acceso invalida su autorización antigua. No se crean columnas ni registros de inicio de sesión en Sheets; Apps Script conserva únicamente las autorizaciones de migración todavía pendientes.
+| Datos locales | ID de acceso existente | Resultado |
+| --- | --- | --- |
+| Selección antigua de un jugador elegible | Sí | Recupera el ID vigente y guarda su propia sesión sin solicitarlo. |
+| Selección antigua de un jugador elegible | No | Recupera la sesión y pide elegir el ID; lo guarda junto con los datos del perfil. |
+| Sesión firmada válida | Sí | Acceso automático; actualiza los datos desde Sheets. |
+| Sin selección antigua ni sesión válida | Sí | Solicita el código de acceso. |
+| Sin selección antigua ni sesión válida | No | Solicita elegir el código por primera vez. |
 
-**Limitación:** antes de la identificación, el navegador solo guardaba el ID público del último jugador, no una credencial. No se puede comprobar que esa selección realmente perteneciera al navegador antiguo. Por tanto, mientras un perfil tenga una autorización de migración pendiente, alguien que conozca su ID interno y manipule el almacenamiento o la API podría acceder sin introducir el código. El administrador puede ejecutar `cerrarMigracionLegada` para bloquear todas las recuperaciones pendientes cuando se haya completado la transición; `habilitarMigracionLegada` permite reabrir las pendientes, pero no vuelve a crear las consumidas. Después de recuperar un perfil, los demás navegadores antiguos que no tengan su propia sesión firmada deberán introducir el ID. Los dispositivos nuevos siguen solicitando el ID desde la interfaz normal; no se ofrece la recuperación antigua a una instalación sin selección guardada.
+Cada navegador antiguo se recupera de forma independiente, aunque el mismo jugador haya entrado antes desde otro. Iniciar sesión, cambiar el código o recuperar una sesión en otro dispositivo ya no consume ninguna autorización de migración. Tras recibir el token, el navegador actualiza su almacenamiento local al formato moderno. Las sesiones firmadas v1 también se actualizan automáticamente a v2 si la firma es válida (si el código había cambiado, es posible validar con el código que ya estaba guardado localmente; si falta, puede ser necesario identificarse una vez).
+
+La compatibilidad con selecciones antiguas se limita a los perfiles que ya existan en la primera consulta de jugadores u operación de esta revisión: se guarda el mayor ID interno existente, no permisos individuales por jugador ni registros de inicio de sesión. Los perfiles creados después requieren su código en dispositivos nuevos. Si falta un ID de acceso o un grupo, se solicita configurarlo antes de jugar. Una instalación nueva empieza sin perfiles antiguos elegibles.
+
+**Limitación de seguridad:** antes de la identificación, la selección local no era una credencial; el servidor no puede demostrar que una solicitud de recuperación realmente procede de un navegador antiguo. Por eso un tercero que manipule el almacenamiento o invoque directamente la API podría recuperar un perfil elegible sin conocer su código mientras la compatibilidad esté abierta. Cuando los navegadores antiguos estén actualizados, el administrador puede ejecutar `cerrarMigracionLegada` para cerrar esta excepción sin afectar a los tokens ya guardados. `habilitarMigracionLegada` vuelve a abrirla para los mismos perfiles existentes; no amplía el conjunto a nuevas cuentas. No hay un límite de recuperaciones por jugador ni una fecha de caducidad automática. La interfaz normal siempre exige identificación en navegadores sin información local.
 
 ## ⭐ Récords personales
 
@@ -186,66 +196,42 @@ js/api.js              Comunicación HTTP y recuperación de confirmaciones
 backend/Codigo.gs      Backend de Apps Script
 ```
 
-## Normalizar los nombres de las hojas existentes (una vez)
+## Base de datos
 
-Si ya existen `Ranking_v2` y `Records_v2`, son las hojas que contienen las puntuaciones vigentes. Esta actualización recupera los nombres definitivos `Ranking` y `Records`:
+El backend utiliza exclusivamente las hojas definitivas:
 
-| Hoja anterior | Acción |
+| Hoja | Finalidad |
 | --- | --- |
-| `Ranking` (antigua) | Eliminar |
-| `Records` (antigua) | Eliminar |
-| `Ranking_v2` | Renombrar a `Ranking` |
-| `Records_v2` | Renombrar a `Records` |
-| `Jugadores` | Conservar sin cambios |
+| `Jugadores` | Identidad, estado, fecha de alta, ID de acceso y grupo. |
+| `Records` | Mejores marcas personales por duración y periodo; fuente de datos del ranking. |
+| `Ranking` | Top 20 global por duración y periodo, reconstruido desde los récords vigentes. |
 
-1. Haz una copia de seguridad de Google Sheets: las dos pestañas antiguas se eliminan definitivamente.
-2. Sustituye el código completo de Apps Script por `backend/Codigo.gs` y guarda.
-3. Publica una nueva versión de la misma implementación web, conservando su URL. El backend actualizado admite provisionalmente las hojas `_v2`, para que el juego pueda seguir funcionando.
-4. Selecciona la función **`migrarHojasRanking`** en el editor de Apps Script y pulsa Ejecutar.
-5. Comprueba que las hojas vigentes ahora se llaman `Ranking` y `Records` y conservan sus datos.
-
-La migración verifica el esquema de las dos hojas vigentes antes de eliminar las antiguas. Renombra las propias hojas, manteniendo sus IDs, datos y formato, sin ejecutar un recálculo. Puede repetirse si ya se habían renombrado o si una ejecución quedó interrumpida. No ejecutes `setup` para esta operación. La consulta `?action=health` indica `sheetNamesVersion: 2` cuando el código de compatibilidad está publicado (no acredita por sí sola que ya se haya realizado la migración).
+Las migraciones de nombres y columnas de hojas anteriores ya no forman parte del backend. La API valida los encabezados de las hojas existentes y no utiliza archivos históricos como datos activos.
 
 **Criterio para futuras ampliaciones:** si una actualización necesita sustituir una hoja, primero renombrar la existente como copia histórica (por ejemplo `Ranking_backup_20270115`) y después crear la nueva con el nombre canónico `Ranking` o `Records`. No versionar las hojas de trabajo activas. Conservar los datos cuando sean compatibles y no eliminar copias históricas sin autorización.
 
-## Actualizar desde la versión con puntuación v3 o identificación
+### Funciones administrativas
 
-La actualización de perfiles mantiene la puntuación, los títulos y las marcas guardadas, así como la URL de la API. Las sesiones firmadas se actualizan automáticamente al formato v2 cuando se recuperan.
+| Función | Cuándo usarla |
+| --- | --- |
+| `setup()` | Instalación desde cero de las tres hojas con su estructura actual. No es necesario ejecutarla al actualizar. |
+| `recalcularPuntuaciones()` | Recalcular las marcas vigentes y reconstruir el ranking de forma manual. |
+| `cerrarMigracionLegada()` | Cerrar la recuperación excepcional de las selecciones antiguas, sin revocar las sesiones firmadas. |
+| `habilitarMigracionLegada()` | Reabrir la recuperación excepcional para los mismos perfiles elegibles. |
 
-1. Haz una copia de seguridad de Google Sheets.
-2. En Extensiones → Apps Script, sustituye el código completo por `backend/Codigo.gs` y guarda.
-3. En el selector de funciones, elige **`prepararGrupos`** y pulsa Ejecutar. Autoriza los permisos si se solicitan. Añade la columna F (`GRUPO`) a `Jugadores` y deja vacíos los grupos pendientes de elegir, conservando las clases y las elecciones de Ninguno ya asignadas. También prepara la columna E (`ID_ACCESO`) si no existía, sin cambiar los códigos anteriores. Los jugadores sin código conservan la celda vacía hasta que elijan su ID; no se asignan números aleatorios. Puede repetirse sin modificar los grupos o códigos existentes. No toca las marcas.
-4. Asigna las clases de los jugadores existentes en la columna F, si lo deseas. Puedes dejar la columna E vacía para que el jugador elija su ID al entrar o asignarlo tú. Los ID existentes no se borran ni se cambian automáticamente. En ningún caso modifiques la columna A (`ID`).
-5. En Implementar → Gestionar implementaciones, edita la implementación web actual, elige Nueva versión y pulsa Implementar. Mantén su URL.
-6. Si existen hojas con sufijo `_v2`, ejecuta `migrarHojasRanking` siguiendo la sección anterior. Sube el frontend actualizado a GitHub, respetando las carpetas. Espera al despliegue de GitHub Pages y recarga.
-7. Los jugadores con sesiones actuales continúan con ellas; la selección antigua se migra automáticamente si tiene una autorización pendiente. Los demás introducen su ID de acceso una vez por navegador o lo eligen si todavía no tiene ninguno. Comprueba el cambio de grupo y la clasificación de cada clase.
+Los códigos de acceso o grupos pendientes en una fila existente se pueden completar desde el juego. No se necesitan funciones para preparar sus columnas. Las sesiones firmadas antiguas se recuperan automáticamente; las recuperaciones excepcionales de selecciones antiguas pueden repetirse en distintos navegadores para los perfiles elegibles (véase Jugadores).
 
-Si ya tienes las columnas `ID_ACCESO` y `GRUPO` de la versión anterior, para esta mejora publica primero el frontend actualizado y después sustituye el código de Apps Script y publica una nueva versión de la misma implementación. Los grupos vacíos deberán elegirse al entrar; verifica también la edición del perfil y la conservación de sesiones. Si todavía existen las hojas `_v2`, ejecuta `migrarHojasRanking` después de publicar Apps Script. No ejecutes `setup` ni hace falta volver a preparar las columnas.
+### Actualizar una instalación existente
 
-La acción `?action=health` debe indicar `scoreVersion: 3`, `receiptVersion: 1`, `authVersion: 1`, `groupsVersion: 1` y `accessVersion: 2`. La revisión de recuperación automática devuelve además `legacyMigrationVersion: 3` y la selección obligatoria de grupo pendiente devuelve `groupSelectionVersion: 1`. La revisión de perfiles devuelve también `sessionVersion: 2` y `profileVersion: 1`. Los clientes antiguos deberán recargar la web para utilizar la nueva identificación.
+1. Comprueba que existen `Jugadores`, `Ranking` y `Records` con los encabezados actuales.
+2. Haz una copia de seguridad de Google Sheets.
+3. En Extensiones → Apps Script, sustituye el código completo por `backend/Codigo.gs` y guarda.
+4. En Implementar → Gestionar implementaciones, edita la implementación web actual, selecciona **Nueva versión** y publica manteniendo su URL.
+5. Recarga el juego y comprueba la lista de jugadores, los récords y el ranking.
 
-## Actualizar desde la versión de puntuación v2
+No es necesario ejecutar ninguna función manual ni crear o renombrar pestañas. Se conservan las sesiones y las marcas. El sistema de puntuación sigue siendo v3.
 
-Si ya tienes las pestañas `Ranking_v2` y `Records_v2`, no necesitas ejecutar `setup` de nuevo. Sigue los pasos de la actualización desde v3, incluida la ejecución de `prepararGrupos`. Se conservan los mismos jugadores, IDs, fechas, aciertos, fallos, tablas y hojas de las marcas vigentes; las hojas actuales pasan a llamarse `Ranking` y `Records`.
-
-La versión 3 cambia la dificultad de las tablas 3, 4 y 5. El servidor recalcula la columna `PUNTOS` de las marcas guardadas a partir de sus tablas y aciertos; reconstruye el ranking con la nueva escala. Es posible ejecutar `recalcularPuntuaciones` manualmente desde Apps Script para actualizar ambas hojas de inmediato. No es obligatorio: las consultas y las nuevas misiones aplican la escala automáticamente. Es recomendable realizar una copia de seguridad de la hoja antes de la actualización.
-
-Como solo se conserva la mejor marca de cada jugador, duración y periodo, no se puede recuperar una partida descartada que hubiese pasado a ser mejor bajo la nueva escala. El versionado impide guardar resultados de clientes que todavía usan la escala v2.
-
-La acción `?action=health` debe devolver `scoreVersion: 3`, `receiptVersion: 1`, `authVersion: 1`, `groupsVersion: 1` y `accessVersion: 2`. La revisión de recuperación automática devuelve además `legacyMigrationVersion: 3` y la selección obligatoria de grupo pendiente devuelve `groupSelectionVersion: 1`. La revisión de perfiles devuelve también `sessionVersion: 2` y `profileVersion: 1`. Si falla la confirmación de una misión, comprueba el motivo que aparece en el juego y las ejecuciones de Apps Script. No se debe interpretar una respuesta opaca de red como un guardado confirmado.
-
-## Actualizar desde la versión anterior al sistema de puntos
-
-**Importante: el nuevo sistema de puntuación no es compatible con los rankings antiguos.** Si todavía no hay hojas del sistema de puntos, renombra primero las pestañas antiguas `Ranking` y `Records` (por ejemplo, `Ranking_v1` y `Records_v1`). Las nuevas puntuaciones empezarán en las hojas con los nombres definitivos `Ranking` y `Records`. Se mantiene el histórico archivado y la pestaña `Jugadores` con todos sus IDs. Si ya hay hojas vigentes `_v2`, sigue la migración de nombres descrita anteriormente, no este procedimiento.
-
-1. Abre tu Google Sheets existente → Extensiones → Apps Script.
-2. Sustituye el código del backend por `backend/Codigo.gs` completo.
-3. Renombra primero las hojas antiguas como se indica arriba. Guarda y ejecuta la función `setup` **una vez**. Autoriza los permisos si se solicitan. Se añaden las columnas `FECHA_CREACION`, `ID_ACCESO` y `GRUPO` a `Jugadores` y se crean las dos pestañas nuevas.
-4. En Implementar → Gestionar implementaciones, edita la implementación web existente, selecciona **Nueva versión** y pulsa Implementar. Mantén su URL actual.
-5. Sube el frontend actualizado a GitHub conservando las carpetas y espera a que termine el despliegue de Pages. La entrada es `index.html`, que redirige a `main.html`.
-6. Recarga el juego en Safari. Comprueba la lista de jugadores, crea un alias de prueba y finaliza una misión para verificar puntos, récord y ranking.
-
-El backend rechaza resultados de clientes que todavía utilizan el sistema anterior. Si el juego muestra un aviso de API desactualizada, verifica que publicaste la nueva versión de Apps Script y que GitHub Pages terminó el despliegue.
+La consulta `?action=health` indica `scoreVersion: 3`, `receiptVersion: 1`, `authVersion: 1`, `groupsVersion: 1`, `accessVersion: 2`, `sessionVersion: 2` y `profileVersion: 1` y `legacyMigrationVersion: 4` (recuperación por navegador). Si falla el guardado de una misión, comprueba el motivo que aparece en el juego y el registro de ejecuciones de Apps Script.
 
 ### Instalación desde cero
 
@@ -256,6 +242,8 @@ En una hoja nueva, ejecuta `setup` desde Apps Script y publica como aplicación 
 | 1 | Jugador 1 | TRUE | | 07 | Clase 2ºA |
 | 2 | Jugador 2 | TRUE | | 24 | Ninguno |
 
+Encabezados de `Ranking` y `Records` (en este orden): `ID_JUGADOR`, `NOMBRE`, `FECHA_HORA`, `DURACION`, `NUM_TABLAS`, `TABLAS`, `ACIERTOS`, `FALLOS`, `PERIODO`, `CLAVE_PERIODO`, `PUNTOS`.
+
 Para probar localmente ejecuta `python -m http.server 8000` desde la carpeta y abre `http://localhost:8000/`. No uses `file://` con los módulos ES.
 
 ## Privacidad y limitaciones
@@ -263,7 +251,7 @@ Para probar localmente ejecuta `python -m http.server 8000` desde la carpeta y a
 - El ID de acceso tiene solo 100 valores posibles. Es una identificación sencilla para evitar confusiones entre niños, **no una contraseña segura**. No utilizarlo para proteger información sensible.
 - El servidor limita a cinco intentos fallidos por jugador y bloquea otros intentos durante cinco minutos. Un perfil existente sin ID aún no está protegido: la primera persona que seleccione ese perfil puede elegir su código. Si no deseas permitirlo, asigna el código desde Google Sheets antes de compartir el juego. Emite una sesión firmada al identificar al jugador; las consultas de récord personal, la edición de perfiles, los cambios de grupo y los envíos de resultados requieren esa sesión. Las sesiones v2 están vinculadas al ID interno: cambiar el código de acceso no revoca los dispositivos autorizados. Los perfiles inactivos no pueden utilizar sus sesiones mientras sigan inactivos.
 - La lista de alias y grupos activos y los rankings son públicos; el ID de acceso y la fecha de alta no se facilitan en esas consultas. El administrador puede ver el código en Google Sheets. Conviene utilizar alias, especialmente para menores, y restringir el acceso de terceros a la hoja.
-- Un dispositivo compartido permite acceder sin código a cualquier jugador ya registrado en él. `localStorage` conserva la última selección y las sesiones (incluido el ID de acceso que se muestra en la cabecera) de los jugadores identificados en ese navegador. Si solo falta el ID de acceso en local pero se conserva la sesión firmada, el servidor devuelve el ID y se restaura. Al borrar todas las sesiones o utilizar un navegador nuevo, hay que introducir el ID vigente. Si se ha olvidado, se puede crear un perfil diferente sin recuperar los récords del anterior. Una selección local de versiones anteriores sin sesión firmada no demuestra identidad; la recuperación automática solo se permite para autorizaciones antiguas pendientes. Se pueden cerrar manualmente desde Apps Script. Los récords siguen en Google Sheets.
+- Un dispositivo compartido permite acceder sin código a cualquier jugador ya registrado en él. `localStorage` conserva la última selección y las sesiones (incluido el ID de acceso que se muestra en la cabecera) de los jugadores identificados en ese navegador. Si solo falta el ID de acceso en local pero se conserva la sesión firmada, el servidor devuelve el ID y se restaura. Al borrar todas las sesiones o utilizar un navegador nuevo, hay que introducir el ID vigente. Si se ha olvidado, se puede crear un perfil diferente sin recuperar los récords del anterior. Una selección local de versiones anteriores sin sesión firmada no demuestra identidad; la recuperación automática es una excepción de compatibilidad para los perfiles elegibles. Puede cerrarse manualmente desde Apps Script. Los récords siguen en Google Sheets.
 - No hay protección completa frente a altas masivas o aciertos manipulados desde un cliente modificado. El servidor recalcula los puntos, pero no verifica cada multiplicación.
 - Se necesita conexión a Internet para cargar jugadores, iniciar sesión y guardar resultados. Si el navegador pierde la respuesta de guardado, el juego consulta el acuse por GET y, si falta, reenvía una vez la misma misión. El backend usa un ID de envío y un acuse temporal en caché para evitar duplicados. Si no puede confirmarse, el botón Reintentar guardado reutiliza el ID mientras se conserva la pantalla de resultado. No hay cola persistente de partidas.
 
@@ -273,4 +261,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261223.1` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261223.2` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

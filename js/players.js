@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261223.1';
-import { GROUPS } from './config.js?v=20261223.1';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId } from './storage.js?v=20261223.1';
-import { show } from './navigation.js?v=20261223.1';
-import { active, stop } from './game.js?v=20261223.1';
+import { $ } from './dom.js?v=20261223.2';
+import { GROUPS } from './config.js?v=20261223.2';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer } from './storage.js?v=20261223.2';
+import { show } from './navigation.js?v=20261223.2';
+import { active, stop } from './game.js?v=20261223.2';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261223.1';
+} from './api.js?v=20261223.2';
 
 let players = [], busy = false, loading = false, profileSupported = false;
 let loginTarget = null, loginIntent = 'menu', loginMode = 'login';
@@ -164,7 +164,7 @@ function showLogin(p, message = '', intent = 'menu', mode = p.hasAccessId === fa
 async function tryRemembered(p, intent = 'menu') {
     const session = state.sessions[String(p.id)];
     if (!session) {
-        if (legacyPlayerId === String(p.id) && p.hasAccessId === true) {
+        if (legacyPlayerId === String(p.id)) {
             const out = await migrateLegacyPlayer(p.id);
             if (out.ok) { acceptSession(out, p.id, intent); return; }
             if (out.code !== 'LEGACY_UNAVAILABLE') throw Error(out.error || 'No se pudo recuperar el jugador.');
@@ -202,6 +202,7 @@ export async function openPlayers(auto = false) {
         players = sortPlayers(out.players.map(p => ({...p,
             group: p.group !== undefined ? p.group : players.find(old => old.id === p.id)?.group ?? null
         })));
+        resolveLegacyPlayer(players);
         if (state.current !== null && !players.some(p => String(p.id) === state.current)) {
             state.current = null;
             persist();
@@ -359,7 +360,8 @@ export function initPlayers() {
                 return;
             }
             if (!out.ok && out.code === 'ID_ALREADY_ASSIGNED') {
-                if (state.sessions[String(loginTarget.id)]) await tryRemembered(loginTarget, loginIntent);
+                if (state.sessions[String(loginTarget.id)] || legacyPlayerId === String(loginTarget.id))
+                    await tryRemembered({...loginTarget, hasAccessId:true}, loginIntent);
                 else showLogin(loginTarget, out.error, loginIntent, 'login');
                 return;
             }

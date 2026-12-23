@@ -1,6 +1,6 @@
 // titles — Multiplicaciones
-import { $ } from './dom.js?v=20261223.1';
-import { THRESHOLDS } from './config.js?v=20261223.1';
+import { $ } from './dom.js?v=20261223.2';
+import { THRESHOLDS } from './config.js?v=20261223.2';
 export const TITLES = [
     { name:'Aprendiz', icon:'📖', color:'#475569', text:'#ffffff', message:'¡ERES UN APRENDIZ!' },
     { name:'Guardián', icon:'🛡️', color:'#0f766e', text:'#ffffff', message:'¡ERES UN GUARDIÁN!' },
