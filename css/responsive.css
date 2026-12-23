@@ -92,6 +92,10 @@
 .player-form input, .player-form select { width:100%; min-width:0; border:1px solid #93c5fd; border-radius:8px; padding:10px; height:45px; font:inherit; font-size:16px; color:#172554; background:#fff; }
 .player-form #playerCode, .player-form #loginCode, .player-form #editPlayerCode { text-align:center; font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
 .player-form button, #forgotCode button, #edit-profile #backToPlayers { font-size:16px; min-height:42px; padding:10px; line-height:22px; }
+/* Ayuda contextual junto al ID: permanece visible al introducir el número. */
+.field-help { display:flex; align-items:flex-start; gap:7px; padding:8px; border-radius:8px; background:#eff6ff; text-align:left; color:#475569; }
+.field-help p { margin:0; min-width:0; font-size:14px; line-height:1.4; }
+.field-help-icon { flex:0 0 15px; width:15px; height:15px; margin-top:2px; display:grid; place-items:center; border:1.5px solid #2563eb; border-radius:50%; font-size:11px; line-height:1; font-weight:700; color:#2563eb; }
 .player-form button { margin:2px 0 0; }
 .player-status { color:#b91c1c; font-size:13px; font-weight:600; line-height:1.4; margin:4px 0; overflow-wrap:anywhere; }
 .player-status:empty { display:none; }
@@ -215,7 +219,7 @@ main { --profile-button:64px; --switch-button:86px; }
     padding:10px 12px; margin:0 0 10px; text-align:center;
 }
 .screen-description h2 { margin:0; font-size:19px; line-height:1.25; overflow-wrap:anywhere; }
-.screen-description p { margin:0; font-size:13px; line-height:1.4; color:#475569; }
+.screen-description p { margin:0; font-size:14px; line-height:1.4; color:#475569; }
 .screen-description.profile-description p { text-align:left; }
 /* Durante una carga a pantalla completa solo se muestra este estado. */
 .loading-description { display:flex; align-items:center; justify-content:center; gap:10px; padding-block:24px; }
@@ -226,7 +230,7 @@ main { --profile-button:64px; --switch-button:86px; }
 }
 @keyframes loading-spin { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion:reduce) { .loading-spinner { animation:none; } }
-.screen-description .mission-hint { display:grid; gap:4px; background:transparent; padding:0; text-align:left; }
+.screen-description .mission-hint { display:grid; gap:4px; background:transparent; padding:0; text-align:left; font-size:14px; }
 .screen-description .mission-hint p { margin:0; }
 
 /* ─── Selector de jugadores: listas acotadas con desplazamiento propio ── */

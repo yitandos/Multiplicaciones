@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261223.7';
-import { GROUPS } from './config.js?v=20261223.7';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer } from './storage.js?v=20261223.7';
-import { show } from './navigation.js?v=20261223.7';
-import { active, stop } from './game.js?v=20261223.7';
+import { $ } from './dom.js?v=20261223.8';
+import { GROUPS } from './config.js?v=20261223.8';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer } from './storage.js?v=20261223.8';
+import { show } from './navigation.js?v=20261223.8';
+import { active, stop } from './game.js?v=20261223.8';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261223.7';
+} from './api.js?v=20261223.8';
 
 let players = [], busy = false, loading = false, profileSupported = false;
 let listLoaded = false, refreshToken = 0;
@@ -160,10 +160,11 @@ function showLogin(p, message = '', intent = 'menu', mode = p.hasAccessId === fa
     const assigning = mode === 'assign';
     $('loginHeading').textContent = assigning ? 'Elige un ID para ' : 'Entrar como ';
     $('loginHint').textContent = assigning
-        ? 'El ID es un número del 0 al 99 para acceder desde otros dispositivos. Una vez iniciada la sesión, aparecerá debajo de tu nombre en la tarjeta de jugador. Elige uno que recuerdes fácilmente, como el día de tu cumpleaños.'
-        : 'Introduce tu ID para recuperar tu jugador y tus récords. Si tienes una sesión iniciada en otro dispositivo, encontrarás el ID debajo de tu nombre en la tarjeta de jugador.';
+        ? 'Elige un número del 0 al 99 para acceder a tu jugador desde otros dispositivos. Puede ser tu número favorito o el día de tu cumpleaños. Podrás consultar el ID en la tarjeta del jugador, arriba del todo, cuando hayas iniciado sesión.'
+        : 'Introduce el número que elegiste al crear tu jugador. Si tienes una sesión iniciada en otro dispositivo, encontrarás el ID en la tarjeta del jugador, arriba del todo.';
+    $('assignCodeDescription').hidden = !assigning;
     $('loginCode').type = assigning ? 'text' : 'password';
-    $('loginButton').textContent = assigning ? 'Guardar ID' : 'Entrar';
+    $('loginButton').textContent = assigning ? 'Guardar ID' : 'Entrar y jugar';
     $('forgotCode').hidden = $('forgotCodeHint').hidden = assigning;
     $('loginPlayerName').textContent = p.name;
     $('loginCode').value = '';

@@ -2,6 +2,8 @@
     box-sizing:border-box}
 /* Evitar el gesto de recarga del documento sin bloquear el scroll normal. */
 html,body { overscroll-behavior-y:none; }
+/* Mantener la tipografía uniforme sin impedir el zoom del navegador. */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 body {
     font-family:system-ui,sans-serif;
     background:#eff6ff;
@@ -307,9 +309,6 @@ button:disabled,button[aria-disabled=true] {
 #question span {
     display:inline!important;
     flex:none}
- #lookup h2 {
-    font-size:19px;
-    margin:12px 0}
 #lookup .choices {
     gap:6px;
     margin:10px 0}

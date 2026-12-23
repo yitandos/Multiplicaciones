@@ -80,7 +80,7 @@ El resultado indica «TU NIVEL ES» seguido del icono y nombre del nivel logrado
 
 - La cabecera común muestra nombre, ID y grupo del jugador actual. El botón **Cambiar jugador** abre **Elegir jugador**: la lista disponible en memoria se muestra de inmediato y se actualiza en segundo plano. En el panel descriptivo aparecen **Editar jugador** (solo con un perfil identificado y completo) y **Crear jugador**. **Menú** permanece a la derecha de la cabecera cuando procede.
 - **Jugadores conocidos** aparecen primero (el actual en primer lugar y el resto A-Z); se reconocen por el candado abierto. Los **Otros jugadores** aparecen ordenados A-Z, con un buscador que no distingue tildes ni mayúsculas. Las listas tienen desplazamiento propio y las clases aparecen alineadas junto al candado; si el jugador no tiene grupo, aparece Sin grupo.
-- **Crear jugador** abre una pantalla propia: nombre o alias de 2 a 30 caracteres, grupo e ID del 0 al 99. El ID permite entrar y recuperar los récords desde otros dispositivos y puede consultarse debajo del nombre en la tarjeta del jugador de una sesión iniciada. Se recomienda un número fácil de recordar, como el día del cumpleaños. Se muestra con dos cifras (por ejemplo, 07); se admite escribir 7 o 07.
+- **Crear jugador** abre una pantalla propia: nombre o alias de 2 a 30 caracteres, grupo e ID del 0 al 99. El ID permite entrar y recuperar los récords desde otros dispositivos y puede consultarse en la tarjeta del jugador, arriba del todo, en una sesión iniciada. Se recomienda un número fácil de recordar, como el día del cumpleaños. La ayuda del ID se muestra junto a su campo en el alta, identificación, asignación y edición. Se muestra con dos cifras (por ejemplo, 07); se admite escribir 7 o 07.
 - El nombre es único, ignorando mayúsculas/minúsculas y espacios redundantes, incluso entre jugadores inactivos. Distintos jugadores pueden elegir el mismo ID.
 - Si un perfil existente aún no tiene ID en Sheets, cuando se selecciona se pide elegirlo. Si ya tiene un código, un navegador nuevo deberá introducirlo. Para los jugadores con un código provisional que nunca han accedido, el administrador debe dejar vacía su celda `ID_ACCESO` antes de que elijan uno por primera vez.
 - Al abrir el juego se muestra una intro de ¡Máster de las tablas! mientras se cargan los datos y se restaura la sesión, sin añadir tiempo de espera. Las identificaciones posteriores muestran únicamente **Cargando datos…**. Las siguientes consultas de la lista se realizan en segundo plano sin bloquear la selección. Una vez identificado, el navegador conserva la sesión del jugador. Cambiar entre jugadores conocidos no exige volver a escribir el ID. Si falta el código local, se recupera de Sheets con la sesión firmada.
@@ -153,7 +153,7 @@ Los rankings de clase son exclusivamente históricos, con un Top 20 independient
 
 ## Navegación móvil
 
-La interfaz intenta evitar la recarga accidental mediante el gesto de arrastrar hacia abajo al llegar al borde superior, sin bloquear el desplazamiento normal de la página y de las listas. Se usa CSS y una protección táctil que deja disponibles el zoom y los gestos laterales. El comportamiento depende del navegador. Las cajas descriptivas comparten una altura mínima de 80 px y una separación breve entre título y descripción, creciendo cuando necesitan más espacio. Los botones de acción de cada pantalla tienen una altura común; la partida reduce sus controles cuando falta espacio con el teclado.
+La interfaz intenta evitar la recarga accidental mediante el gesto de arrastrar hacia abajo al llegar al borde superior, sin bloquear el desplazamiento normal de la página y de las listas. Se usa CSS y una protección táctil que deja disponibles el zoom y los gestos laterales. El comportamiento depende del navegador. Las cajas descriptivas comparten una altura mínima de 80 px y una separación breve entre título y descripción (19 px y 14 px respectivamente), creciendo cuando necesitan más espacio. Ver Tablas sigue este mismo formato; la partida conserva sus ajustes compactos según el espacio disponible. Los botones de acción de cada pantalla tienen una altura común; la partida reduce sus controles cuando falta espacio con el teclado.
 
 ## Preguntas y corrección
 
@@ -265,4 +265,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261223.7` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261223.8` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
