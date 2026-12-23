@@ -1,12 +1,12 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261223.3';
-import { show } from './navigation.js?v=20261223.3';
-import { player } from './players.js?v=20261223.3';
-import { seconds } from './game.js?v=20261223.3';
-import { periods, TIMEZONE, GROUPS } from './config.js?v=20261223.3';
-import { periodLabel } from './periods.js?v=20261223.3';
-import { SCORE_VERSION, score } from './scoring.js?v=20261223.3';
-import { fetchRanking, submitResult, newSubmissionId } from './api.js?v=20261223.3';
+import { $ } from './dom.js?v=20261223.4';
+import { show } from './navigation.js?v=20261223.4';
+import { player } from './players.js?v=20261223.4';
+import { seconds } from './game.js?v=20261223.4';
+import { periods, TIMEZONE, GROUPS, DURATIONS } from './config.js?v=20261223.4';
+import { periodLabel } from './periods.js?v=20261223.4';
+import { SCORE_VERSION, score } from './scoring.js?v=20261223.4';
+import { fetchRanking, submitResult, newSubmissionId } from './api.js?v=20261223.4';
 let resultToken = 0, pendingResult = null;
 export function publishResult(result) {
     const p = player();
@@ -123,9 +123,18 @@ function setRankPeriods() {
     select.value = entries.some(([value]) => value === previous) ? previous : 'all';
 }
 
+// Safari puede restaurar un selector sin valor. No enviar nunca una duración
+// vacía ni fuera de las tres admitidas por el juego.
+function rankDuration(preferred = $('rankDuration').value) {
+    const valid = DURATIONS.map(String);
+    const selected = valid.includes(String(preferred)) ? String(preferred) : valid[0];
+    $('rankDuration').value = selected;
+    return selected;
+}
+
 let rankToken = 0;
 async function loadRanking() {
-    const token = ++rankToken, d = $('rankDuration').value, select = $('rankPeriod');
+    const token = ++rankToken, d = rankDuration(), select = $('rankPeriod');
     const selection = select.value, allowedGroup = ownGroup();
     const group = allowedGroup && selection === 'group:' + allowedGroup ? allowedGroup : null;
     const p = group ? 'all' : (Object.keys(periods).includes(selection) ? selection : 'all');
@@ -152,7 +161,7 @@ function openRanking() { setRankPeriods(); show('ranking'); loadRanking(); }
 export function initRanking() {
     $('retrySave').onclick = () => savePendingResult();
     $('rankingButton').onclick = openRanking;
-    $('resultRank').onclick = () => { $('rankDuration').value = String(seconds); openRanking(); };
+    $('resultRank').onclick = () => { rankDuration(seconds); openRanking(); };
     $('refreshRank').onclick = loadRanking;
     $('rankDuration').onchange = $('rankPeriod').onchange = loadRanking;
 }

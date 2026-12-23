@@ -180,7 +180,7 @@ body.playing {
 #rankPeriod { flex:1; min-width:0; }
 
 /* ─── Cabecera común y navegación ────────────────────────────────────── */
-main { --profile-button:72px; }
+main { --profile-button:64px; --switch-button:86px; }
 .playerline {
     display:flex; align-items:center; gap:7px; padding:8px;
     background:#f1f5f9; border:1px solid #dbe3ee; border-radius:12px;
@@ -195,18 +195,18 @@ main { --profile-button:72px; }
 #currentPlayerMeta { display:block; font-size:11px; color:#475569; line-height:1.4; font-variant-numeric:tabular-nums; }
 .player-controls { display:flex; flex:0 0 auto; align-items:center; gap:5px; }
 .playerline .player-controls button {
-    width:var(--profile-button); height:36px; min-height:36px;
-    margin:0; padding:4px; font-size:13px; line-height:20px; white-space:nowrap;
+    width:var(--profile-button); height:42px; min-height:42px;
+    margin:0; padding:4px; font-size:13px; line-height:1.15; white-space:nowrap;
 }
-.navigation:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-.navigation button { margin:0; height:36px; min-height:36px; }
-/* Tres acciones solo en Cambiar: una segunda fila conserva el espacio del nombre. */
-.players-view .playerline.has-player { flex-wrap:wrap; }
-.players-view .playerline.has-player .player-controls { flex-basis:100%; justify-content:flex-end; }
+#switchPlayer { width:var(--switch-button); white-space:normal; }
+.navigation:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:0; }
+.navigation button, .description-actions button { margin:0; height:36px; min-height:36px; }
+.description-actions { display:flex; gap:6px; margin-top:4px; }
+.description-actions button { flex:1; min-width:0; padding:4px; font-size:13px; line-height:1.15; }
 
 /* ─── Panel descriptivo reutilizado en todas las pantallas ────────────── */
 .screen-description {
-    display:grid; align-content:center; gap:4px; min-height:74px;
+    display:grid; align-content:center; gap:4px; min-height:94px;
     background:#eff6ff; border:1px solid #dbeafe; border-radius:12px;
     padding:10px 12px; margin:0 0 10px; text-align:center;
 }
@@ -214,7 +214,9 @@ main { --profile-button:72px; }
 .screen-description p { margin:0; font-size:13px; line-height:1.4; color:#475569; }
 .screen-description.profile-description p { text-align:left; }
 .screen-description.profile-description { gap:8px; }
-.loading-description { justify-items:center; gap:12px; padding-block:24px; }
+/* Durante una carga a pantalla completa solo se muestra este estado. */
+.loading-description { display:flex; align-items:center; justify-content:center; gap:10px; padding-block:24px; }
+.loading-description h2 { font-size:18px; margin:0; }
 .loading-spinner {
     width:24px; height:24px; border:3px solid #bfdbfe;
     border-top-color:#2563eb; border-radius:50%; animation:loading-spin .8s linear infinite;
@@ -248,7 +250,7 @@ main { --profile-button:72px; }
 }
 .player-list.is-long { height:230px; height:clamp(112px,28vh,230px); }
 .player-list .player-row {
-    display:grid; grid-template-columns:minmax(0,1fr) 66px 15px 9px;
+    display:grid; grid-template-columns:minmax(0,1fr) 66px 18px 9px;
     align-items:center; gap:7px; min-height:40px; margin:0; padding:7px;
     border:1px solid #e2e8f0; border-radius:8px; background:#fff; color:#172554;
     font-size:14px; line-height:1.25; text-align:left;
@@ -258,14 +260,12 @@ main { --profile-button:72px; }
 .player-current { font-size:10px; font-weight:600; color:#166534; background:#dcfce7; border-radius:5px; padding:2px 4px; }
 .player-row-group { font-size:11px; font-weight:600; color:#64748b; text-align:right; white-space:nowrap; }
 .player-chevron { color:#94a3b8; font-size:19px; font-weight:400; text-align:right; }
-.player-lock { position:relative; width:15px; height:18px; color:#64748b; justify-self:center; }
-.player-lock::before { content:""; position:absolute; width:12px; height:9px; background:currentColor; bottom:0; left:1px; border-radius:2px; }
-.player-lock::after { content:""; position:absolute; width:8px; height:7px; border:1.8px solid currentColor; border-bottom:0; border-radius:5px 5px 0 0; top:2px; left:3px; }
+/* Iconos vectoriales con idéntico marco y grosor en ambos estados. */
+.player-lock { display:grid; place-items:center; width:18px; height:18px; color:#64748b; justify-self:center; }
+.player-lock svg { display:block; width:18px; height:18px; }
 .player-lock.unlocked { color:#16a34a; }
-.player-lock.unlocked::after { transform:translate(4px,-2px); border-right-color:transparent; }
 .player-empty { font-size:13px; color:#64748b; text-align:center; margin:12px 4px; }
 .player-status.is-success { color:#166534; }
-#forgotCode .hint { margin:14px 0 5px; }
 #forgotCode button,#edit-profile #backToPlayers { min-height:42px; font-size:16px; padding:10px; }
 
 /* El teclado conserva la misma cabecera, reduciendo solo el espacio vertical. */
@@ -273,11 +273,14 @@ main { --profile-button:72px; }
 .playing .game-description { min-height:0; padding:4px 8px; margin-bottom:4px; }
 .playing .game-description #gameTitle { margin:0; font-size:19px; }
 .playing.compact-game .playerline { padding-block:3px; }
+.playing.compact-game .playerline .player-controls button { height:36px; min-height:36px; }
+.playing.compact-game .game-description .navigation button { height:32px; min-height:32px; padding-block:3px; }
 .playing.compact-game .game-description #gameTitle { margin:0; font-size:18px; }
 .playing.tiny-game .game-description #gameTitle { font-size:16px; }
-.playing.tiny-game .playerline .player-controls button { height:30px; min-height:30px; }
+.playing.tiny-game .playerline .player-controls button { height:30px; min-height:30px; line-height:1.1; padding-block:2px; }
+.playing.tiny-game .game-description .navigation button { height:30px; min-height:30px; }
 @media (max-width:380px) {
-    main { --profile-button:62px; }
+    main { --profile-button:58px; --switch-button:76px; }
     .playerline { gap:5px; padding-inline:6px; }
     .player-avatar { flex-basis:26px; height:28px; font-size:16px; }
     #currentPlayerName { font-size:14px; }
@@ -285,6 +288,6 @@ main { --profile-button:72px; }
     .playerline .player-controls button { font-size:12px; }
     .player-list-heading { gap:5px; }
     .player-list-heading h3 { font-size:12px; }
-    .player-list .player-row { grid-template-columns:minmax(0,1fr) 62px 14px 8px; gap:5px; }
+    .player-list .player-row { grid-template-columns:minmax(0,1fr) 62px 18px 8px; gap:5px; }
     .player-row-group { font-size:10.5px; }
 }

@@ -6,7 +6,7 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 
 ## Modalidades
 
-- **📖 Consultar tablas:** repaso de las tablas del 0 al 10.
+- **📖 Aprender tablas:** repaso de las tablas del 0 al 10.
 - **💪 Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
 
@@ -78,12 +78,12 @@ La barra final muestra los nombres e iconos centrados, con la flecha dentro del 
 
 ## 👤 Jugadores
 
-- La cabecera común muestra nombre, ID y grupo del jugador actual. El botón **Cambiar** abre la lista actualizada de jugadores. Solo en esa pantalla se muestra **Editar**, que permite cambiar el nombre, el ID o el grupo del jugador identificado. **Menú** se integra en la cabecera de las pantallas secundarias cuando el jugador está identificado y su perfil completo.
+- La cabecera común muestra nombre, ID y grupo del jugador actual. El botón **Cambiar jugador** abre **Elegir jugador**: la lista disponible en memoria se muestra de inmediato y se actualiza en segundo plano. En el panel descriptivo aparecen **Editar jugador** (solo con un perfil identificado y completo) y **Crear jugador**. **Menú** permanece a la derecha de la cabecera cuando procede.
 - **Jugadores conocidos** aparecen primero (el actual en primer lugar y el resto A-Z); se reconocen por el candado abierto. Los **Otros jugadores** aparecen ordenados A-Z, con un buscador que no distingue tildes ni mayúsculas. Las listas tienen desplazamiento propio y las clases aparecen alineadas junto al candado.
 - **Crear jugador** abre una pantalla propia: nombre o alias de 2 a 30 caracteres, grupo e ID del 0 al 99. El ID permite entrar y recuperar los récords desde otros dispositivos. Se recomienda un número fácil de recordar, como el día del cumpleaños. Se muestra con dos cifras (por ejemplo, 07); se admite escribir 7 o 07.
 - El nombre es único, ignorando mayúsculas/minúsculas y espacios redundantes, incluso entre jugadores inactivos. Distintos jugadores pueden elegir el mismo ID.
 - Si un perfil existente aún no tiene ID en Sheets, cuando se selecciona se pide elegirlo. Si ya tiene un código, un navegador nuevo deberá introducirlo. Para los jugadores con un código provisional que nunca han accedido, el administrador debe dejar vacía su celda `ID_ACCESO` antes de que elijan uno por primera vez.
-- Durante la consulta inicial y la recuperación de la sesión, se muestra **Cargando datos…**. Una vez identificado, el navegador conserva la sesión del jugador. Cambiar entre jugadores conocidos no exige volver a escribir el ID. Si falta el código local, se recupera de Sheets con la sesión firmada.
+- Durante la consulta inicial y la recuperación de la sesión, se muestra únicamente **Cargando datos…**. Las siguientes consultas de la lista se realizan en segundo plano sin bloquear la selección. Una vez identificado, el navegador conserva la sesión del jugador. Cambiar entre jugadores conocidos no exige volver a escribir el ID. Si falta el código local, se recupera de Sheets con la sesión firmada.
 - **Editar** conserva el ID interno y la fecha de creación, permite cambiar el nombre, el código y la clase, y mantiene todos los récords. Los dispositivos autorizados conservan su sesión aunque cambie el número de acceso; los nuevos utilizan el código vigente.
 - Si se borran todas las sesiones y el jugador olvida su ID, puede crear otro perfil con un alias diferente. Comenzará con récords nuevos, sin borrar ni transferir los anteriores.
 - El listado público contiene el alias y la clase, no el código de acceso ni la fecha de creación. En Sheets, `Jugadores` conserva el ID interno único y permanente (`ID`), alias, estado, fecha de creación, `ID_ACCESO` y `GRUPO`. No se debe cambiar ni reutilizar el ID interno.
@@ -95,7 +95,7 @@ Cada jugador debe elegir un único grupo entre **Ninguno, Clase 2ºA, Clase 2ºB
 - Los nuevos jugadores deben elegir un grupo al crear su perfil. No hay un grupo preseleccionado.
 - Si el campo GRUPO está vacío, el jugador elige su grupo antes de acceder al menú, incluso si ha recuperado una sesión antigua o ya tenía una sesión guardada en el dispositivo. La selección se guarda en Sheets y no se solicita de nuevo mientras tenga un grupo válido.
 - **Ninguno** es una elección válida, distinta de una celda vacía. Si una versión anterior asignó Ninguno automáticamente y quieres que esos jugadores elijan, borra únicamente sus celdas de la columna F. No se modifican los IDs, las sesiones ni los récords.
-- Identifícate como el jugador, abre **Cambiar** y pulsa **Editar** en la cabecera. Selecciona la clase y guarda los cambios.
+- Identifícate como el jugador, abre **Cambiar jugador** y pulsa **Editar jugador** en el panel descriptivo. Selecciona la clase y guarda los cambios.
 - El administrador también puede editar la columna F directamente en Sheets, utilizando los nombres de grupo exactos.
 - Cambiar de grupo no modifica el ID interno, el código de acceso, los récords ni las puntuaciones. El jugador pasa a la clasificación histórica de su grupo actual, con sus mejores marcas ya existentes.
 - La opción Ninguno no tiene clasificación de clase: el jugador sigue participando en el ranking global.
@@ -147,7 +147,7 @@ Se conservan hasta 240 registros activos en `Ranking`, que se reconstruye desde 
 
 ### Rankings históricos por clase
 
-En la pantalla de ranking, después de los cuatro periodos globales, aparece únicamente el histórico de la clase del jugador actual. Si su grupo es Ninguno, solo aparecen los periodos globales. Este filtro es de interfaz; la API de ranking continúa siendo pública.
+En la pantalla de ranking, después de los cuatro periodos globales, aparece únicamente el histórico de la clase del jugador actual. Si su grupo es Ninguno, solo aparecen los periodos globales. Este filtro es de interfaz; la API de ranking continúa siendo pública. La duración se valida antes de consultar: se conserva la selección válida, se utiliza la duración de la misión al entrar desde su resultado o se selecciona 1 min si no hay una válida.
 
 Los rankings de clase son exclusivamente históricos, con un Top 20 independiente para 1, 3 y 5 minutos. Se calculan desde los mejores récords históricos de **todos los jugadores activos de la clase**, no desde los 20 primeros globales. Son vistas de `Records` que utilizan la pertenencia actual de `Jugadores`; no se crean hojas duplicadas ni se reinicia ninguna marca. El resultado de Misión Especial sigue mostrando los cuatro puestos globales.
 
@@ -261,4 +261,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261223.3` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261223.4` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

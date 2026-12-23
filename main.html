@@ -4,14 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
-    <link rel="stylesheet" href="./css/styles.css?v=20261223.3">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261223.3">
+    <link rel="stylesheet" href="./css/styles.css?v=20261223.4">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261223.4">
 </head>
 <body>
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
     <main>
         <p id="startupStatus" role="alert">Cargando datos…</p>
-        <h1>¡Máster de las tablas!</h1>
+        <h1 id="appTitle" hidden>¡Máster de las tablas!</h1>
 
         <!-- CABECERA COMÚN: perfil confirmado y acciones del jugador actual. -->
         <div class="playerline" id="playerHeader" hidden>
@@ -21,23 +21,14 @@
                 <span id="currentPlayerMeta" class="player-access" hidden></span>
             </div>
             <div class="player-controls">
-                <button class="secondary" id="editPlayer" type="button" hidden>Editar</button>
-                <button class="secondary" id="switchPlayer" type="button">Cambiar</button>
+                <button class="secondary" id="switchPlayer" type="button">Cambiar jugador</button>
                 <button class="secondary" id="topHome" type="button" data-home hidden>Menú</button>
             </div>
         </div>
 
-        <!-- ACCIONES DE PARTIDA: solo aparecen al jugar. Menú está en la cabecera. -->
-        <nav class="navigation" id="topNavigation" aria-label="Navegación" hidden>
-            <div id="gameActions" hidden>
-                <button class="secondary" id="reset">Reiniciar</button>
-                <button class="secondary" id="change">Tablas</button>
-            </div>
-        </nav>
-
         <!-- CARGA: no mostrar el selector hasta confirmar los datos y la sesión. -->
         <section id="loading" hidden>
-            <div class="screen-description loading-description" role="status">
+            <div class="loading-description" role="status">
                 <span class="loading-spinner" aria-hidden="true"></span>
                 <h2>Cargando datos…</h2>
             </div>
@@ -49,7 +40,7 @@
                 <h2>Elige tu aventura</h2>
                 <p>¡Practica y demuestra lo que sabes!</p>
             </div>
-            <button class="consult" id="consult">📖 Consultar tablas</button>
+            <button class="consult" id="consult">📖 Aprender tablas</button>
             <button id="practice">💪 Entrenamiento</button>
             <button class="competition" id="compete">🚀 Misión Especial</button>
             <button id="rankingButton">🥇 Ranking</button>
@@ -59,8 +50,12 @@
         <!-- JUGADORES: primero los conocidos y luego el resto, sin duplicados. -->
         <section id="players" hidden>
             <div class="screen-description">
-                <h2>¿Quién va a jugar?</h2>
+                <h2>Elegir jugador</h2>
                 <p>Toca tu nombre para empezar.</p>
+                <div class="description-actions" aria-label="Acciones de jugadores">
+                    <button class="secondary" id="editPlayer" type="button" hidden>Editar jugador</button>
+                    <button id="newPlayer" type="button">+ Crear jugador</button>
+                </div>
             </div>
             <div id="knownPlayersSection" class="player-list-section" hidden>
                 <h3>Jugadores conocidos</h3>
@@ -78,7 +73,6 @@
                 <div class="player-list" id="otherPlayers" aria-label="Otros jugadores"></div>
             </div>
             <p id="playerError" role="status" class="player-status"></p>
-            <button id="newPlayer">+ Crear jugador</button>
         </section>
 
         <!-- ALTA: nombre único, código memorable y clase elegida explícitamente. -->
@@ -112,6 +106,7 @@
             <div class="screen-description profile-description">
                 <h2><span id="loginHeading">Entrar como </span><span id="loginPlayerName"></span></h2>
                 <p id="loginHint">Introduce tu ID para recuperar tu jugador y tus récords.</p>
+                <p id="forgotCodeHint">Si no recuerdas tu ID, puedes crear otro jugador con un nombre diferente. Empezarás con récords nuevos.</p>
             </div>
             <form id="loginPlayerForm" class="player-form">
                 <label for="loginCode">ID (0 a 99)</label>
@@ -120,7 +115,6 @@
                 <button id="loginButton" type="submit">Entrar y jugar</button>
             </form>
             <div id="forgotCode">
-                <p class="hint">Si no recuerdas tu ID, puedes crear otro jugador con un nombre diferente. Empezarás con récords nuevos.</p>
                 <button class="secondary" id="createAnother">Crear otro jugador</button>
             </div>
         </section>
@@ -180,7 +174,7 @@
             </div>
             <div class="rankselect">
                 <select aria-label="Duración" id="rankDuration">
-                    <option value="60">1 min</option>
+                    <option value="60" selected>1 min</option>
                     <option value="180">3 min</option>
                     <option value="300">5 min</option>
                 </select>
@@ -213,10 +207,10 @@
             <div id="recordContent"></div>
         </section>
 
-        <!-- CONSULTAR: selector vertical y tabla completa del 0 al 10. -->
+        <!-- APRENDER: selector vertical y tabla completa del 0 al 10. -->
         <section id="lookup" hidden>
             <div class="screen-description">
-                <h2>Consultar tablas</h2>
+                <h2>Aprender tablas</h2>
                 <p>Elige una tabla para repasarla.</p>
             </div>
             <div class="lookup-layout">
@@ -274,6 +268,13 @@
         <section id="game" hidden>
             <div class="screen-description game-description">
                 <h2 id="gameTitle"></h2>
+                <!-- Acciones de partida dentro de la caja descriptiva. -->
+                <nav class="navigation" id="topNavigation" aria-label="Navegación" hidden>
+                    <div id="gameActions" hidden>
+                        <button class="secondary" id="reset">Reiniciar</button>
+                        <button class="secondary" id="change">Tablas</button>
+                    </div>
+                </nav>
             </div>
             <div id="clock" role="timer" hidden>00:00</div>
             <div class="stats" id="missionStats" hidden>
@@ -337,7 +338,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261223.3"
+    <script type="module" src="./js/app.js?v=20261223.4"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

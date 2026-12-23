@@ -1,15 +1,16 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261223.3';
-import { GROUPS } from './config.js?v=20261223.3';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer } from './storage.js?v=20261223.3';
-import { show } from './navigation.js?v=20261223.3';
-import { active, stop } from './game.js?v=20261223.3';
+import { $ } from './dom.js?v=20261223.4';
+import { GROUPS } from './config.js?v=20261223.4';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer } from './storage.js?v=20261223.4';
+import { show } from './navigation.js?v=20261223.4';
+import { active, stop } from './game.js?v=20261223.4';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261223.3';
+} from './api.js?v=20261223.4';
 
 let players = [], busy = false, loading = false, profileSupported = false;
+let listLoaded = false, refreshToken = 0;
 let loginTarget = null, loginIntent = 'menu', loginMode = 'login';
 let groupEditDestination = 'menu';
 const sortPlayers = list => [...list].sort((a,b) => a.name.localeCompare(b.name, 'es', { sensitivity:'base', numeric:true }));
@@ -75,6 +76,11 @@ function playerRow(p) {
     const lock = document.createElement('span');
     lock.className = 'player-lock ' + (known ? 'unlocked' : 'locked');
     lock.setAttribute('aria-hidden', 'true');
+    // Mismo marco, grosor y cuerpo del candado; solo cambia el arco.
+    lock.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        + '<rect x="5" y="11" width="14" height="10" rx="2"/>'
+        + (known ? '<path d="M8 11V7a4 4 0 0 1 8 0"/>' : '<path d="M8 11V7a4 4 0 0 1 8 0v4"/>')
+        + '</svg>';
     const arrow = document.createElement('span');
     arrow.className = 'player-chevron';
     arrow.textContent = '›';
@@ -153,7 +159,7 @@ function showLogin(p, message = '', intent = 'menu', mode = p.hasAccessId === fa
         : 'Introduce tu ID para recuperar tu jugador y tus récords. Este dispositivo lo recordará.';
     $('loginCode').type = assigning ? 'text' : 'password';
     $('loginButton').textContent = assigning ? 'Guardar ID' : 'Entrar';
-    $('forgotCode').hidden = assigning;
+    $('forgotCode').hidden = $('forgotCodeHint').hidden = assigning;
     $('loginPlayerName').textContent = p.name;
     $('loginCode').value = '';
     $('loginPlayerError').textContent = message;
@@ -183,15 +189,32 @@ async function tryRemembered(p, intent = 'menu') {
     acceptSession(out, p.id, intent);
 }
 
+// La primera consulta requiere esperar; las siguientes muestran los datos en
+// memoria inmediatamente. Una respuesta antigua nunca sobrescribe una sesión
+// recién elegida, un perfil editado ni una lista más reciente.
+function listStatus() {
+    status(players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos. Crea uno para empezar.');
+}
+
 export async function openPlayers(auto = false) {
     if (busy || loading) return;
-    loading = true;
-    show('loading');
+    const background = !auto && listLoaded;
+    const token = ++refreshToken;
+    const stillCurrent = () => token === refreshToken && (!background || (!busy && !$('players').hidden));
+    loading = !background;
     $('playerSearch').value = '';
+    if (background) {
+        renderPlayers();
+        show('players');
+        listStatus();
+    } else {
+        show('loading');
+        status();
+    }
     updateControls();
-    status();
     try {
         const out = await fetchPlayers();
+        if (!stillCurrent()) return;
         if (!out.ok) throw Error(out.error);
         if (out.authVersion !== 1 || out.groupsVersion !== 1 || out.accessVersion !== 2)
             throw Error('Actualiza la implementación de Apps Script.');
@@ -200,6 +223,7 @@ export async function openPlayers(auto = false) {
         players = sortPlayers(out.players.map(p => ({...p,
             group: p.group !== undefined ? p.group : players.find(old => old.id === p.id)?.group ?? null
         })));
+        listLoaded = true;
         resolveLegacyPlayer(players);
         if (state.current !== null && !players.some(p => String(p.id) === state.current)) {
             state.current = null;
@@ -207,22 +231,31 @@ export async function openPlayers(auto = false) {
         }
         updateHeader();
         renderPlayers();
-        status(players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos. Crea uno para empezar.');
+        listStatus();
         const current = players.find(p => String(p.id) === state.current);
         if (auto && current && remembered(current)) await tryRemembered(current);
         else show('players');
     } catch (error) {
-        // No borrar las sesiones locales por un fallo transitorio de conexión.
+        if (!stillCurrent()) return;
+        // Conservar los jugadores en memoria y las sesiones por fallos de red.
         renderPlayers();
         show('players');
-        status('No se pudo acceder: ' + (error.message || String(error)) + '. Pulsa Cambiar para reintentar.');
+        status((background ? 'No se pudo actualizar la lista: ' : 'No se pudo acceder: ') +
+            (error.message || String(error)) + '. Pulsa Cambiar jugador para reintentar.');
         console.error(error);
-    } finally { loading = false; updateControls(); }
+    } finally {
+        if (token === refreshToken) {
+            loading = false;
+            updateControls();
+        }
+    }
 }
 
 async function choosePlayer(p, intent = 'menu') {
     if (busy || loading) return;
+    ++refreshToken;
     busy = true;
+    if (remembered(p)) show('loading');
     updateControls();
     status();
     try { await tryRemembered(p, intent); }
@@ -248,6 +281,7 @@ function formProfile(nameId, codeId, groupId, errorId) {
 }
 function openCreate() {
     if (busy || loading) return;
+    ++refreshToken;
     $('playerName').value = $('playerCode').value = '';
     $('createPlayerError').textContent = '';
     $('newPlayerGroup').value = '';
@@ -337,7 +371,7 @@ export function initPlayers() {
         $('createPlayerError').textContent = 'Creando jugador…';
         try { acceptSession(await createPlayer(data.name, data.code, data.group)); }
         catch (error) {
-            $('createPlayerError').textContent = 'No se pudo confirmar el alta: ' + (error.message || String(error)) + '. Si ya se creó, entra desde Cambiar.';
+            $('createPlayerError').textContent = 'No se pudo confirmar el alta: ' + (error.message || String(error)) + '. Si ya se creó, entra desde Cambiar jugador.';
         } finally { busy = false; updateControls(); }
     };
 
