@@ -1,16 +1,18 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261224.1';
-import { GROUPS } from './config.js?v=20261224.1';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261224.1';
-import { show } from './navigation.js?v=20261224.1';
-import { active, stop } from './game.js?v=20261224.1';
+import { $ } from './dom.js?v=20261224.2';
+import { GROUPS } from './config.js?v=20261224.2';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261224.2';
+import { show } from './navigation.js?v=20261224.2';
+import { active, stop } from './game.js?v=20261224.2';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261224.1';
+} from './api.js?v=20261224.2';
 
 let players = [], busy = false, loading = false, profileSupported = true;
-let listLoaded = false, refreshingList = false, refreshToken = 0;
+let listLoaded = false, refreshToken = 0;
+let directoryRequest = null, directoryRevision = 0, directoryUpdated = 0;
+const DIRECTORY_TTL = 60000;
 let loginTarget = null, loginIntent = 'menu', loginMode = 'login';
 let groupEditDestination = 'menu';
 const sortPlayers = list => [...list].sort((a,b) => a.name.localeCompare(b.name, 'es', { sensitivity:'base', numeric:true }));
@@ -20,9 +22,12 @@ const formatCode = code => String(code).padStart(2, '0');
 players = sortPlayers(cachedPlayers());
 
 export function player() {
-    const p = players.find(p => String(p.id) === state.current);
-    const session = p && state.sessions[String(p.id)];
-    return session ? { ...p, sessionToken:session.sessionToken, accessId:session.accessId } : null;
+    // Una lista pública que excluya al jugador actual no interrumpe una
+    // partida local en curso. El servidor comprueba sus permisos al guardar.
+    const session = state.sessions[state.current];
+    const p = players.find(p => String(p.id) === state.current) ||
+        (session?.name ? {id:Number(state.current), name:session.name, group:session.group, hasAccessId:session.accessId !== null} : null);
+    return p && session ? { ...p, sessionToken:session.sessionToken, accessId:session.accessId } : null;
 }
 
 // Copia de los grupos públicos, sin exponer códigos ni sesiones.
@@ -101,7 +106,7 @@ function renderList(id, list, total, emptyMessage) {
     const el = $(id);
     el.replaceChildren(...list.map(playerRow));
     el.classList.toggle('is-long', total > 5);
-    if (!list.length) {
+    if (!list.length && emptyMessage) {
         const empty = document.createElement('p');
         empty.className = 'player-empty';
         empty.textContent = emptyMessage;
@@ -114,10 +119,10 @@ function renderPlayers() {
     known.sort((a,b) => Number(String(b.id) === state.current) - Number(String(a.id) === state.current));
     const others = players.filter(p => !remembered(p));
     const query = searchText($('playerSearch').value);
-    $('knownPlayersSection').hidden = !known.length;
-    renderList('knownPlayers', known, known.length, '');
+    $('knownPlayersSection').hidden = false;
+    renderList('knownPlayers', known, known.length, 'No se han encontrado jugadores guardados en este dispositivo.');
     renderList('otherPlayers', others.filter(p => searchText(p.name).includes(query)), others.length,
-        query ? 'No hay coincidencias.' : refreshingList && !listLoaded ? 'Cargando otros jugadores…' : !listLoaded ? 'Lista aún no disponible.' : 'No hay otros jugadores.');
+        !listLoaded ? '' : query ? 'No hay coincidencias.' : 'No hay otros jugadores.');
 }
 
 // Solo una respuesta autenticada de la API confirma el perfil y la sesión.
@@ -129,6 +134,8 @@ function acceptSession(out, expectedId = null, destination = 'menu') {
         typeof p.name !== 'string' || typeof out.sessionToken !== 'string' || !out.sessionToken ||
         !validCode || (p.group !== null && !GROUPS.includes(p.group)))
         throw Error(out.error || 'Respuesta de identificación inválida. Actualiza Apps Script.');
+    // No aplicar una respuesta de lista iniciada antes de un alta o edición.
+    ++directoryRevision;
     const publicPlayer = { id:p.id, name:p.name, group:p.group, hasAccessId:p.accessId !== null };
     players = sortPlayers([...players.filter(x => String(x.id) !== String(p.id)), publicPlayer]);
     rememberPlayer(p.id, out.sessionToken, p.accessId, p.name, p.group);
@@ -189,7 +196,7 @@ export function requestReidentification(p, destination = 'menu', message = '') {
     if (!p || String(state.current) !== String(p.id) ||
         state.sessions[String(p.id)]?.sessionToken !== p.sessionToken) return false;
     ++refreshToken;
-    refreshingList = false;
+    ++directoryRevision;
     forgetPlayer(p.id);
     updateHeader();
     showLogin(p, message || 'Vuelve a introducir tu ID.', destination, 'login');
@@ -212,6 +219,7 @@ async function tryRemembered(p, intent = 'menu') {
     }
     const out = await resumePlayer(p.id, session.sessionToken, session.accessId);
     if (!out.ok && out.code === 'SESSION_INVALID') {
+        ++directoryRevision;
         forgetPlayer(p.id);
         updateHeader();
         showLogin(p, p.hasAccessId === false ? '' : 'Vuelve a introducir tu ID para registrar este dispositivo.', intent);
@@ -220,45 +228,76 @@ async function tryRemembered(p, intent = 'menu') {
     acceptSession(out, p.id, intent);
 }
 
-// Arranque rápido con el perfil local; los datos incompletos de versiones
-// anteriores se recuperan como antes. El directorio solo se consulta cuando
-// se necesita y nunca bloquea el acceso a un perfil completo conocido.
+// Aplicar únicamente el directorio válido. No contiene códigos ni tokens.
+function applyDirectory(out) {
+    if (!out.ok) throw Error(out.error);
+    if (out.authVersion !== 1 || out.groupsVersion !== 1 || out.accessVersion !== 2)
+        throw Error('Actualiza la implementación de Apps Script.');
+    if (!Array.isArray(out.players)) throw Error('Respuesta de jugadores inválida.');
+    profileSupported = out.profileVersion === 1;
+    players = sortPlayers(out.players.map(p => ({...p,
+        group: p.group !== undefined ? p.group : players.find(old => old.id === p.id)?.group ?? null
+    })));
+    listLoaded = true;
+    directoryUpdated = Date.now();
+    syncPublicProfiles(players);
+}
+
 function listStatus() {
     status(players.length ? (storageOK ? '' : 'No se pueden guardar datos locales.') : 'No hay jugadores activos. Crea uno para empezar.');
 }
 
+// Precarga compartida entre arranque y selector; no cambia de pantalla ni
+// bloquea botones. Al abrir el selector se reutiliza el directorio reciente.
+function refreshDirectory() {
+    if (directoryRequest) return directoryRequest;
+    if (listLoaded && Date.now() - directoryUpdated < DIRECTORY_TTL) return Promise.resolve();
+    const revision = directoryRevision;
+    directoryRequest = fetchPlayers().then(out => {
+        if (revision !== directoryRevision) return;
+        applyDirectory(out);
+        updateHeader();
+        if (!$('players').hidden) {
+            renderPlayers();
+            listStatus();
+        }
+    }).catch(error => {
+        if (revision === directoryRevision && !$('players').hidden && !listLoaded)
+            status('No se pudo obtener la lista de otros jugadores. Pulsa Cambiar jugador para reintentar.');
+        console.error(error);
+    }).finally(() => { directoryRequest = null; });
+    return directoryRequest;
+}
+
 export async function openPlayers(auto = false) {
     if (busy || loading) return;
-    if (auto && enterCached(state.current)) return;
-    const background = !auto || (!state.current && players.length > 0);
-    const token = ++refreshToken;
-    const stillCurrent = () => token === refreshToken && (!background || (!busy && !$('players').hidden));
-    loading = !background;
-    refreshingList = true;
-    $('playerSearch').value = '';
-    if (background) {
+    if (auto && enterCached(state.current)) {
+        // El menú se muestra antes de iniciar la petición de lista pública.
+        void refreshDirectory();
+        return;
+    }
+    if (!auto || (!state.current && players.length > 0)) {
+        $('playerSearch').value = '';
         renderPlayers();
         show('players');
         if (listLoaded) listStatus(); else status();
-    } else {
-        show('loading');
-        status();
+        updateControls();
+        void refreshDirectory();
+        return;
     }
+    // Primer acceso o perfil antiguo incompleto: completar los datos
+    // necesarios antes de dejar jugar, sin mezclarlo con la precarga.
+    const token = ++refreshToken;
+    const stillCurrent = () => token === refreshToken;
+    loading = true;
+    $('playerSearch').value = '';
+    show('loading');
+    status();
     updateControls();
     try {
         const out = await fetchPlayers();
         if (!stillCurrent()) return;
-        if (!out.ok) throw Error(out.error);
-        if (out.authVersion !== 1 || out.groupsVersion !== 1 || out.accessVersion !== 2)
-            throw Error('Actualiza la implementación de Apps Script.');
-        if (!Array.isArray(out.players)) throw Error('Respuesta de jugadores inválida.');
-        profileSupported = out.profileVersion === 1;
-        players = sortPlayers(out.players.map(p => ({...p,
-            group: p.group !== undefined ? p.group : players.find(old => old.id === p.id)?.group ?? null
-        })));
-        listLoaded = true;
-        refreshingList = false;
-        syncPublicProfiles(players);
+        applyDirectory(out);
         resolveLegacyPlayer(players);
         if (state.current !== null && !players.some(p => String(p.id) === state.current)) {
             state.current = null;
@@ -268,21 +307,17 @@ export async function openPlayers(auto = false) {
         renderPlayers();
         listStatus();
         const current = players.find(p => String(p.id) === state.current);
-        if (auto && current && remembered(current)) await tryRemembered(current);
+        if (current && remembered(current)) await tryRemembered(current);
         else show('players');
     } catch (error) {
         if (!stillCurrent()) return;
-        // Conservar los jugadores en memoria y las sesiones por fallos de red.
-        refreshingList = false;
         renderPlayers();
         show('players');
-        status((background ? 'No se pudo actualizar la lista: ' : 'No se pudo acceder: ') +
-            (error.message || String(error)) + '. Pulsa Cambiar jugador para reintentar.');
+        status('No se pudo acceder: ' + (error.message || String(error)) + '. Pulsa Cambiar jugador para reintentar.');
         console.error(error);
     } finally {
         if (token === refreshToken) {
             loading = false;
-            refreshingList = false;
             updateControls();
         }
     }
@@ -291,7 +326,6 @@ export async function openPlayers(auto = false) {
 async function choosePlayer(p, intent = 'menu') {
     if (busy || loading) return;
     ++refreshToken;
-    refreshingList = false;
     status();
     if (intent === 'menu' && enterCached(p.id)) return;
     busy = true;
@@ -322,7 +356,6 @@ function formProfile(nameId, codeId, groupId, errorId) {
 function openCreate() {
     if (busy || loading) return;
     ++refreshToken;
-    refreshingList = false;
     $('playerName').value = $('playerCode').value = '';
     $('createPlayerError').textContent = '';
     $('newPlayerGroup').value = '';

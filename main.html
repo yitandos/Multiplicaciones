@@ -4,8 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
-    <link rel="stylesheet" href="./css/styles.css?v=20261224.1">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261224.1">
+    <link rel="preload" href="./assets/startup-emblem.webp" as="image">
+    <link rel="stylesheet" href="./css/styles.css?v=20261224.2">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261224.2">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -29,10 +30,8 @@
              Después del arranque solo se usa el mensaje de carga compacto. -->
         <section id="loading">
             <div class="startup-intro" id="startupIntro">
-                <div class="startup-emblem" aria-hidden="true">
-                    <span class="startup-symbol">×</span>
-                    <span class="startup-stars">★ <strong>★</strong> ★</span>
-                </div>
+                <img class="startup-emblem" src="./assets/startup-emblem.webp" alt=""
+                     width="118" height="118" fetchpriority="high">
                 <h1 class="startup-title">¡MÁSTER DE <span>LAS TABLAS!</span></h1>
                 <div class="startup-progress" id="introLoadingStatus" role="status">
                     <span class="loading-spinner" aria-hidden="true"></span>
@@ -69,7 +68,7 @@
                     <button id="newPlayer" type="button">+ Crear jugador</button>
                 </div>
             </div>
-            <div id="knownPlayersSection" class="player-list-section" hidden>
+            <div id="knownPlayersSection" class="player-list-section">
                 <h3>Jugadores conocidos</h3>
                 <div class="player-list" id="knownPlayers" aria-label="Jugadores conocidos"></div>
             </div>
@@ -368,7 +367,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261224.1"
+    <script type="module" src="./js/app.js?v=20261224.2"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

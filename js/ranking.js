@@ -1,12 +1,12 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261224.1';
-import { show } from './navigation.js?v=20261224.1';
-import { player, playerGroups, requestReidentification } from './players.js?v=20261224.1';
-import { seconds } from './game.js?v=20261224.1';
-import { periods, TIMEZONE, GROUPS, DURATIONS } from './config.js?v=20261224.1';
-import { periodLabel } from './periods.js?v=20261224.1';
-import { SCORE_VERSION, score } from './scoring.js?v=20261224.1';
-import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261224.1';
+import { $ } from './dom.js?v=20261224.2';
+import { show } from './navigation.js?v=20261224.2';
+import { player, playerGroups, requestReidentification } from './players.js?v=20261224.2';
+import { seconds } from './game.js?v=20261224.2';
+import { periods, TIMEZONE, GROUPS, DURATIONS } from './config.js?v=20261224.2';
+import { periodLabel } from './periods.js?v=20261224.2';
+import { SCORE_VERSION, score } from './scoring.js?v=20261224.2';
+import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261224.2';
 let resultToken = 0, pendingResult = null;
 export function publishResult(result) {
     const p = player();
