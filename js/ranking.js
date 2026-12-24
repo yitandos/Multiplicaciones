@@ -1,12 +1,13 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261224.2';
-import { show } from './navigation.js?v=20261224.2';
-import { player, playerGroups, requestReidentification } from './players.js?v=20261224.2';
-import { seconds } from './game.js?v=20261224.2';
-import { periods, TIMEZONE, GROUPS, DURATIONS } from './config.js?v=20261224.2';
-import { periodLabel } from './periods.js?v=20261224.2';
-import { SCORE_VERSION, score } from './scoring.js?v=20261224.2';
-import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261224.2';
+import { $ } from './dom.js?v=20261224.3';
+import { show } from './navigation.js?v=20261224.3';
+import { player, playerGroups, requestReidentification } from './players.js?v=20261224.3';
+import { seconds } from './game.js?v=20261224.3';
+import { periods, TIMEZONE, GROUPS, DURATIONS } from './config.js?v=20261224.3';
+import { periodLabel } from './periods.js?v=20261224.3';
+import { SCORE_VERSION, score } from './scoring.js?v=20261224.3';
+import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261224.3';
+import { refreshPersonalRecords } from './records.js?v=20261224.3';
 let resultToken = 0, pendingResult = null;
 export function publishResult(result) {
     const p = player();
@@ -53,6 +54,7 @@ async function savePendingResult() {
             entries.some(([id]) => !Number.isSafeInteger(out.recordScores[id]) || out.recordScores[id] < 0 ||
                 typeof out.results[id]?.position !== 'number' || typeof out.personal[id] !== 'boolean'))
             throw Error('La API no devolvió los récords y puestos actuales. Actualiza Apps Script.');
+        refreshPersonalRecords(data.playerId);
         if (token !== resultToken) return;
         // El guardado queda confirmado antes de consultar la clase (otra petición).
         const groupCell = renderStanding(out, entries, group);

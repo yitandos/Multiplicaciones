@@ -5,13 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261224.2">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261224.2">
+    <link rel="stylesheet" href="./css/styles.css?v=20261224.3">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261224.3">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
     <main>
-        <h1 id="appTitle" hidden>¡Máster de las tablas!</h1>
+        <h1 id="appTitle" hidden>
+            <img src="./assets/startup-emblem.webp" alt="" width="34" height="34">
+            <span>¡Máster de las tablas!</span>
+            <img src="./assets/startup-emblem.webp" alt="" width="34" height="34">
+        </h1>
 
         <!-- CABECERA COMÚN: perfil confirmado y acciones del jugador actual. -->
         <div class="playerline" id="playerHeader" hidden>
@@ -367,7 +371,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261224.2"
+    <script type="module" src="./js/app.js?v=20261224.3"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

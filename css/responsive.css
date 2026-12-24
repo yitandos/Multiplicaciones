@@ -343,3 +343,15 @@ body.startup-view { background:#101a3c; padding:0; }
 #startupStatus { color:#fecaca; font-size:14px; margin:0; overflow-wrap:anywhere; }
 @keyframes intro-float { 0%,100% { transform:translateY(0) rotate(-5deg); } 50% { transform:translateY(-8px) rotate(3deg); } }
 @media (prefers-reduced-motion:reduce) { .startup-emblem { animation:none; } }
+
+/* El escudo de la intro también acompaña el título común. */
+#appTitle {
+    display:flex; align-items:center; justify-content:center;
+    gap:clamp(4px,1.4vw,8px);
+    font-size:clamp(17px,5.2vw,26px); line-height:1.15;
+}
+#appTitle img {
+    display:block; flex:none; width:clamp(24px,6.6vw,34px);
+    height:auto; aspect-ratio:1; object-fit:contain;
+}
+#appTitle span { min-width:0; }

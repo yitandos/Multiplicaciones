@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261224.2';
-import { GROUPS } from './config.js?v=20261224.2';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261224.2';
-import { show } from './navigation.js?v=20261224.2';
-import { active, stop } from './game.js?v=20261224.2';
+import { $ } from './dom.js?v=20261224.3';
+import { GROUPS } from './config.js?v=20261224.3';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261224.3';
+import { show } from './navigation.js?v=20261224.3';
+import { active, stop } from './game.js?v=20261224.3';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261224.2';
+} from './api.js?v=20261224.3';
 
 let players = [], busy = false, loading = false, profileSupported = true;
 let listLoaded = false, refreshToken = 0;
@@ -122,7 +122,7 @@ function renderPlayers() {
     $('knownPlayersSection').hidden = false;
     renderList('knownPlayers', known, known.length, 'No se han encontrado jugadores guardados en este dispositivo.');
     renderList('otherPlayers', others.filter(p => searchText(p.name).includes(query)), others.length,
-        !listLoaded ? '' : query ? 'No hay coincidencias.' : 'No hay otros jugadores.');
+        !listLoaded ? (directoryRequest ? 'Cargando…' : 'Lista aún no disponible.') : query ? 'No hay coincidencias.' : 'No hay otros jugadores.');
 }
 
 // Solo una respuesta autenticada de la API confirma el perfil y la sesión.
@@ -265,7 +265,11 @@ function refreshDirectory() {
         if (revision === directoryRevision && !$('players').hidden && !listLoaded)
             status('No se pudo obtener la lista de otros jugadores. Pulsa Cambiar jugador para reintentar.');
         console.error(error);
-    }).finally(() => { directoryRequest = null; });
+    }).finally(() => {
+        directoryRequest = null;
+        if (!listLoaded && !$('players').hidden) renderPlayers();
+    });
+    if (!listLoaded && !$('players').hidden) renderPlayers();
     return directoryRequest;
 }
 
