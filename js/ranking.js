@@ -1,12 +1,12 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261223.8';
-import { show } from './navigation.js?v=20261223.8';
-import { player, playerGroups } from './players.js?v=20261223.8';
-import { seconds } from './game.js?v=20261223.8';
-import { periods, TIMEZONE, GROUPS, DURATIONS } from './config.js?v=20261223.8';
-import { periodLabel } from './periods.js?v=20261223.8';
-import { SCORE_VERSION, score } from './scoring.js?v=20261223.8';
-import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261223.8';
+import { $ } from './dom.js?v=20261224.1';
+import { show } from './navigation.js?v=20261224.1';
+import { player, playerGroups, requestReidentification } from './players.js?v=20261224.1';
+import { seconds } from './game.js?v=20261224.1';
+import { periods, TIMEZONE, GROUPS, DURATIONS } from './config.js?v=20261224.1';
+import { periodLabel } from './periods.js?v=20261224.1';
+import { SCORE_VERSION, score } from './scoring.js?v=20261224.1';
+import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261224.1';
 let resultToken = 0, pendingResult = null;
 export function publishResult(result) {
     const p = player();
@@ -21,6 +21,10 @@ export function publishResult(result) {
 async function savePendingResult() {
     if (!pendingResult) return;
     const token = ++resultToken, {data, group, name} = pendingResult;
+    const current = player();
+    // Tras identificarse otra vez, conservar el envío y usar la sesión nueva.
+    // Nunca atribuir una misión pendiente a otro jugador.
+    if (current && String(current.id) === String(data.playerId)) data.sessionToken = current.sessionToken;
     $('rankCelebration').hidden = true;
     $('rankCelebrationPlaces').replaceChildren();
     $('rankCongratulations').textContent = '';
@@ -32,6 +36,15 @@ async function savePendingResult() {
     $('globalResult').textContent = 'Consultando ranking global…';
     try {
         const out = await submitResult(data);
+        if (!out.ok && out.code === 'SESSION_INVALID' && token === resultToken && !$('result').hidden &&
+            current && String(current.id) === String(data.playerId)) {
+            $('personalResult').textContent = 'Identifícate y pulsa Reintentar guardado para guardar la misión.';
+            $('globalResult').textContent = '';
+            $('retrySave').hidden = false;
+            $('retrySave').disabled = false;
+            requestReidentification(current, 'result', 'Vuelve a introducir tu ID para guardar la misión.');
+            return;
+        }
         if (!out.ok) throw Error(out.error || 'El servidor rechazó la misión.');
         if (out.scoreVersion !== SCORE_VERSION || out.score !== score(data.correct, data.tables))
             throw Error('La puntuación de la API no coincide. Actualiza Apps Script y GitHub Pages.');

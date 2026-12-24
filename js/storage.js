@@ -1,5 +1,5 @@
 // storage — Multiplicaciones
-import { KEY } from './config.js?v=20261223.8';
+import { KEY, GROUPS } from './config.js?v=20261224.1';
 export let storageOK = true;
 export let legacyPlayerId = null;
 export const state = { current:null, sessions:{} };
@@ -32,7 +32,11 @@ try {
             if (isPlayerId(id) && typeof session?.sessionToken === 'string' && session.sessionToken) {
                 const accessId = Number.isInteger(session.accessId) && session.accessId >= 0 && session.accessId <= 99
                     ? session.accessId : null;
-                state.sessions[id] = { sessionToken:session.sessionToken, accessId };
+                // Los formatos anteriores no incluían nombre ni grupo: se
+                // recuperan una sola vez del servidor antes del primer acceso rápido.
+                const name = typeof session.name === 'string' && session.name.trim() ? session.name : null;
+                const group = GROUPS.includes(session.group) ? session.group : null;
+                state.sessions[id] = { sessionToken:session.sessionToken, accessId, name, group };
             }
         }
     }
@@ -50,13 +54,42 @@ export function persist() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch { storageOK = false; }
 }
-export function rememberPlayer(id, sessionToken, accessId) {
+export function rememberPlayer(id, sessionToken, accessId, name, group) {
     // Solo al confirmar una sesión se sustituye el formato local antiguo.
     legacyPlayerId = legacyPlayerName = null;
-    state.sessions[String(id)] = { sessionToken, accessId };
+    state.sessions[String(id)] = { sessionToken, accessId, name, group };
     state.current = String(id);
     persist();
 }
+// Copia de los perfiles conocidos, no de todo el directorio de jugadores.
+export function cachedPlayers() {
+    return Object.entries(state.sessions).filter(([,s]) => s.name)
+        .map(([id,s]) => ({id:Number(id), name:s.name, group:s.group, hasAccessId:s.accessId !== null}));
+}
+
+export function completeSession(id) {
+    const s = state.sessions[String(id)];
+    return Boolean(s?.name && Number.isInteger(s.accessId) && GROUPS.includes(s.group) && s.sessionToken);
+}
+
+// La lista pública puede actualizar nombre y grupo, pero jamás proporciona
+// el código privado ni cambia el token de una sesión.
+export function syncPublicProfiles(players) {
+    let changed = false;
+    for (const p of players) {
+        const s = state.sessions[String(p.id)];
+        if (!s) continue;
+        const name = typeof p.name === 'string' && p.name.trim() ? p.name : s.name;
+        const group = p.group === undefined ? s.group : GROUPS.includes(p.group) ? p.group : null;
+        const accessId = p.hasAccessId === false ? null : s.accessId;
+        if (s.name !== name || s.group !== group || s.accessId !== accessId) {
+            Object.assign(s, { name, group, accessId });
+            changed = true;
+        }
+    }
+    if (changed) persist();
+}
+
 export function forgetPlayer(id) {
     if (legacyPlayerId === String(id)) legacyPlayerId = legacyPlayerName = null;
     delete state.sessions[String(id)];

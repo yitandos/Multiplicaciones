@@ -1,7 +1,7 @@
 // tables — Multiplicaciones
-import { $ } from './dom.js?v=20261223.8';
-import { show } from './navigation.js?v=20261223.8';
-import { TABLES, DIFFICULTY, OCCURRENCE } from './scoring.js?v=20261223.8';
+import { $ } from './dom.js?v=20261224.1';
+import { show } from './navigation.js?v=20261224.1';
+import { TABLES, DIFFICULTY, OCCURRENCE } from './scoring.js?v=20261224.1';
 
 function randomInt(n) {
     const buf = new Uint32Array(1), limit = Math.floor(4294967296 / n) * n;
