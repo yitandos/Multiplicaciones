@@ -1,13 +1,14 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
-import { $ } from './dom.js?v=20261225.6';
-import { show } from './navigation.js?v=20261225.6';
+import { $ } from './dom.js?v=20261225.7';
+import { show } from './navigation.js?v=20261225.7';
 
 const steps = [
     { number:8, times:10, title:'¿Qué es multiplicar?', intro:true,
+        description:'Multiplicar es una forma rápida de sumar el mismo número varias veces.',
         sum:true, product:true },
     { times:2, number:3, title:'Cuenta los grupos',
-        description:'Multiplicar es una forma rápida de sumar el mismo número varias veces. Aquí sumamos 3 dos veces.',
+        description:'Hay 3 estrellas en cada uno de los 2 cofres. ¿Cuántas hay en total? Sumamos 3 dos veces.',
         sum:true },
     { times:2, number:3, title:'¡Tu primera multiplicación!',
         description:'El 3 es el número que sumamos y el 2 las veces que lo sumamos.',
