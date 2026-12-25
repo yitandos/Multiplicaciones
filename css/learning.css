@@ -28,8 +28,8 @@
 .lesson-card {
     display:grid;
     align-content:start;
-    gap:10px;
-    padding:12px;
+    gap:8px;
+    padding:10px;
     background:#fff;
     border:1px solid #dbeafe;
     border-radius:14px;
@@ -40,7 +40,7 @@
 .lesson-chest {
     display:grid;
     gap:4px;
-    padding:8px 3px;
+    padding:6px 3px;
     min-width:0;
     border:1px solid #bfdbfe;
     border-radius:10px;
@@ -49,6 +49,19 @@
 .lesson-chest-label { font-size:12px; font-weight:700; color:#475569; }
 .lesson-stars { display:flex; justify-content:center; flex-wrap:nowrap; gap:1px; color:#b45309; line-height:1.15; font-size:clamp(18px,5.3vw,26px); text-shadow:0 1px #fde68a; }
 .lesson-stars span { color:#eab308; -webkit-text-stroke:.6px #b45309; }
+/* Segundo ejemplo: cuatro cofres en una fila, con tres y dos estrellas. */
+.lesson-groups.is-four { grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.lesson-groups.is-four .lesson-chest { gap:3px; padding:5px 2px; }
+.lesson-groups.is-four .lesson-chest-label { font-size:clamp(10px,2.8vw,12px); white-space:nowrap; }
+.lesson-groups.is-four .lesson-stars {
+    flex-wrap:wrap;
+    justify-self:center;
+    width:calc(3em + 2px);
+    max-width:100%;
+    font-size:clamp(13px,3.8vw,19px);
+    line-height:1;
+}
+.lesson-groups.is-four .lesson-stars span { flex:0 0 1em; text-align:center; }
 .lesson-equation { display:grid; gap:3px; border-radius:10px; padding:8px 3px; background:#f8fafc; font-variant-numeric:tabular-nums; }
 .lesson-sum { display:flex; align-items:center; justify-content:center; gap:clamp(3px,1vw,6px); font-size:clamp(19px,5.5vw,25px); font-weight:800; white-space:nowrap; }
 .lesson-sum-number { color:#b45309; background:#ffedd5; border-radius:6px; padding:2px 5px; }

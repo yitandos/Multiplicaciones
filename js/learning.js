@@ -1,7 +1,7 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor indica las veces y el segundo el número que se suma.
-import { $ } from './dom.js?v=20261225.3';
-import { show } from './navigation.js?v=20261225.3';
+import { $ } from './dom.js?v=20261225.4';
+import { show } from './navigation.js?v=20261225.4';
 
 const steps = [
     { times:2, number:3, title:'¿Qué es multiplicar?',
@@ -19,7 +19,7 @@ const steps = [
         description:'Sumamos el número 5 cuatro veces. ¿Cuántas estrellas tenemos en total?',
         sum:true },
     { times:4, number:5, title:'¡Ya sabes multiplicar!',
-        description:'El 4 indica las veces que sumamos y el 5 indica el número que sumamos. ¡Multiplicar es más rápido!',
+        description:'Sumamos el número 5 cuatro veces.',
         sum:true, product:true },
     { title:'🎯 ¡Domina las tablas!', goal:true }
 ];
@@ -46,6 +46,7 @@ function renderGroups(times, number) {
         chest.append(label, stars);
         return chest;
     });
+    $('learnGroups').classList.toggle('is-four', times === 4);
     $('learnGroups').replaceChildren(...groups);
 }
 

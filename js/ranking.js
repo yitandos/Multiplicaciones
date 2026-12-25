@@ -1,13 +1,13 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261225.3';
-import { show } from './navigation.js?v=20261225.3';
-import { player, playerGroups, requestReidentification } from './players.js?v=20261225.3';
-import { seconds } from './game.js?v=20261225.3';
-import { periods, TIMEZONE, GROUPS, DURATIONS, groupLabel } from './config.js?v=20261225.3';
-import { periodLabel } from './periods.js?v=20261225.3';
-import { SCORE_VERSION, score } from './scoring.js?v=20261225.3';
-import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261225.3';
-import { refreshPersonalRecords } from './records.js?v=20261225.3';
+import { $ } from './dom.js?v=20261225.4';
+import { show } from './navigation.js?v=20261225.4';
+import { player, playerGroups, requestReidentification } from './players.js?v=20261225.4';
+import { seconds } from './game.js?v=20261225.4';
+import { periods, TIMEZONE, GROUPS, DURATIONS, groupLabel } from './config.js?v=20261225.4';
+import { periodLabel } from './periods.js?v=20261225.4';
+import { SCORE_VERSION, score } from './scoring.js?v=20261225.4';
+import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261225.4';
+import { refreshPersonalRecords } from './records.js?v=20261225.4';
 let resultToken = 0, pendingResult = null;
 export function publishResult(result) {
     const p = player();

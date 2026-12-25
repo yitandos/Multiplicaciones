@@ -1,5 +1,5 @@
 // storage — Multiplicaciones
-import { KEY, GROUPS } from './config.js?v=20261225.3';
+import { KEY, GROUPS } from './config.js?v=20261225.4';
 export let storageOK = true;
 export let legacyPlayerId = null;
 export const state = { current:null, sessions:{} };
