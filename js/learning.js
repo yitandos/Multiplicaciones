@@ -1,0 +1,99 @@
+// Aprender — lección guiada de multiplicación como suma repetida.
+// El primer factor indica las veces y el segundo el número que se suma.
+import { $ } from './dom.js?v=20261225.1';
+import { show } from './navigation.js?v=20261225.1';
+
+const steps = [
+    { times:2, number:3, title:'¿Qué es multiplicar?',
+        description:'Multiplicar es una forma rápida de sumar el mismo número varias veces.',
+        sum:true },
+    { times:2, number:3, title:'Cuenta los grupos',
+        description:'Tenemos 2 cofres con 3 estrellas en cada uno. Sumamos el 3 dos veces.',
+        sum:true },
+    { times:2, number:3, title:'¡Tu primera multiplicación!',
+        description:'El 2 indica las veces que sumamos y el 3 indica el número que sumamos.',
+        sum:true, product:true },
+    { times:4, number:5, title:'Un reto un poco mayor',
+        description:'Ahora tenemos 4 cofres con 5 estrellas en cada uno.' },
+    { times:4, number:5, title:'Vamos sumando',
+        description:'Sumamos el número 5 cuatro veces. ¿Cuántas estrellas tenemos en total?',
+        sum:true },
+    { times:4, number:5, title:'¡Ya sabes multiplicar!',
+        description:'El 4 indica las veces que sumamos y el 5 indica el número que sumamos. ¡Multiplicar es más rápido!',
+        sum:true, product:true }
+];
+let step = 0;
+
+// Grupos de igual tamaño: las estrellas se pueden contar sin depender del color.
+function renderGroups(times, number) {
+    const groups = Array.from({length:times}, (_, i) => {
+        const chest = document.createElement('div');
+        chest.className = 'lesson-chest';
+        chest.setAttribute('role','img');
+        chest.setAttribute('aria-label', 'Cofre ' + (i + 1) + ': ' + number + ' estrellas');
+        const label = document.createElement('span');
+        label.className = 'lesson-chest-label';
+        label.textContent = 'Cofre ' + (i + 1);
+        const stars = document.createElement('div');
+        stars.className = 'lesson-stars';
+        stars.setAttribute('aria-hidden','true');
+        for (let j = 0; j < number; j++) {
+            const star = document.createElement('span');
+            star.textContent = '★';
+            stars.append(star);
+        }
+        chest.append(label, stars);
+        return chest;
+    });
+    $('learnGroups').replaceChildren(...groups);
+}
+
+function renderSum(times, number) {
+    const parts = [];
+    function part(value, className) {
+        const el = document.createElement('span');
+        el.className = className;
+        el.textContent = value;
+        parts.push(el);
+    }
+    for (let i = 0; i < times; i++) {
+        if (i) part('+', 'lesson-symbol');
+        part(String(number), 'lesson-sum-number');
+    }
+    part('=', 'lesson-symbol');
+    part(String(times * number), 'lesson-answer');
+    $('learnSum').replaceChildren(...parts);
+}
+
+function render() {
+    const lesson = steps[step], last = step === steps.length - 1;
+    const {times, number} = lesson;
+    $('learnProgress').max = steps.length;
+    $('learnProgress').value = step + 1;
+    $('learnStep').textContent = 'Paso ' + (step + 1) + ' de ' + steps.length;
+    $('learnTitle').textContent = lesson.title;
+    $('learnDescription').textContent = lesson.description;
+    renderGroups(times, number);
+    renderSum(times, number);
+    $('learnEquation').hidden = !lesson.sum && !lesson.product;
+    $('learnSum').hidden = !lesson.sum;
+    $('learnArrow').hidden = !lesson.product;
+    $('learnProduct').hidden = !lesson.product;
+    $('learnTimes').textContent = times;
+    $('learnNumber').textContent = number;
+    $('learnAnswer').textContent = times * number;
+    $('learnGoal').hidden = !last;
+    $('learnFinish').hidden = !last;
+    $('learnPrevious').disabled = step === 0;
+    $('learnNext').textContent = last ? '↻ Repetir' : 'Siguiente ›';
+}
+
+export function initLearning() {
+    $('learn').onclick = () => { step = 0; render(); show('learning'); };
+    $('learnPrevious').onclick = () => { if (step > 0) { step--; render(); } };
+    $('learnNext').onclick = () => { step = (step + 1) % steps.length; render(); };
+    // Aprovechar las mismas entradas del menú: las tablas y el entrenamiento
+    // se inicializan exactamente como cuando el jugador pulsa sus botones.
+    $('learnTables').onclick = () => $('consult').onclick();
+    $('learnPractice').onclick = () => $('practice').onclick();
+}

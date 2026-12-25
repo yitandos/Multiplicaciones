@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261224.3';
-import { GROUPS } from './config.js?v=20261224.3';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261224.3';
-import { show } from './navigation.js?v=20261224.3';
-import { active, stop } from './game.js?v=20261224.3';
+import { $ } from './dom.js?v=20261225.1';
+import { GROUPS, groupLabel } from './config.js?v=20261225.1';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261225.1';
+import { show } from './navigation.js?v=20261225.1';
+import { active, stop } from './game.js?v=20261225.1';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261224.3';
+} from './api.js?v=20261225.1';
 
 let players = [], busy = false, loading = false, profileSupported = true;
 let listLoaded = false, refreshToken = 0;
@@ -41,8 +41,8 @@ function updateHeader() {
     $('currentPlayerName').textContent = p?.name || 'Sin jugador seleccionado';
     $('currentPlayerMeta').hidden = !p;
     $('currentPlayerMeta').textContent = p
-        ? (Number.isInteger(p.accessId) ? 'ID ' + formatCode(p.accessId) : 'ID pendiente')
-            + ' - ' + (p.group === 'Ninguno' ? 'Sin grupo' : p.group ?? 'Grupo pendiente')
+        ? [Number.isInteger(p.accessId) ? 'ID ' + formatCode(p.accessId) : 'ID pendiente',
+            groupLabel(p.group)].filter(Boolean).join(' - ')
         : '';
 }
 
@@ -83,7 +83,7 @@ function playerRow(p) {
     }
     const group = document.createElement('span');
     group.className = 'player-row-group';
-    group.textContent = p.group && p.group !== 'Ninguno' ? p.group : 'Sin grupo';
+    group.textContent = groupLabel(p.group);
     const lock = document.createElement('span');
     lock.className = 'player-lock ' + (known ? 'unlocked' : 'locked');
     lock.setAttribute('aria-hidden', 'true');

@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261224.3">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261224.3">
+    <link rel="stylesheet" href="./css/styles.css?v=20261225.1">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261225.1">
+    <link rel="stylesheet" href="./css/learning.css?v=20261225.1">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -55,7 +56,10 @@
                 <h2>Elige tu aventura</h2>
                 <p>¡Practica y demuestra lo que sabes!</p>
             </div>
-            <button class="consult" id="consult">📖 Ver Tablas</button>
+            <div class="menu-learning">
+                <button class="learn-button" id="learn" type="button">💡 Aprender</button>
+                <button class="consult" id="consult" type="button">📖 Ver Tablas</button>
+            </div>
             <button id="practice">💪 Entrenamiento</button>
             <button class="competition" id="compete">🚀 Misión Especial</button>
             <button id="rankingButton">🥇 Ranking</button>
@@ -108,7 +112,7 @@
                 <label for="newPlayerGroup">Tu grupo</label>
                 <select id="newPlayerGroup" required>
                     <option value="" disabled selected>Elige tu grupo</option>
-                    <option value="Ninguno">Ninguno</option>
+                    <option value="Ninguno">Sin grupo</option>
                     <option value="Clase 2ºA">Clase 2ºA</option>
                     <option value="Clase 2ºB">Clase 2ºB</option>
                     <option value="Clase 2ºC">Clase 2ºC</option>
@@ -145,13 +149,13 @@
         <section id="edit-group" hidden>
             <div class="screen-description">
                 <h2 id="groupTitle">Elige tu grupo</h2>
-                <p id="groupHint">Selecciona tu clase o Ninguno si no perteneces a una.</p>
+                <p id="groupHint">Selecciona tu clase o Sin grupo si no perteneces a una.</p>
             </div>
             <form id="editGroupForm" class="player-form">
                 <label for="editPlayerGroup">Grupo</label>
                 <select id="editPlayerGroup" required>
                     <option value="" disabled selected>Elige tu grupo</option>
-                    <option value="Ninguno">Ninguno</option>
+                    <option value="Ninguno">Sin grupo</option>
                     <option value="Clase 2ºA">Clase 2ºA</option>
                     <option value="Clase 2ºB">Clase 2ºB</option>
                     <option value="Clase 2ºC">Clase 2ºC</option>
@@ -179,7 +183,7 @@
                 </div>
                 <label for="editProfileGroup">Grupo</label>
                 <select id="editProfileGroup" required>
-                    <option value="Ninguno">Ninguno</option>
+                    <option value="Ninguno">Sin grupo</option>
                     <option value="Clase 2ºA">Clase 2ºA</option>
                     <option value="Clase 2ºB">Clase 2ºB</option>
                     <option value="Clase 2ºC">Clase 2ºC</option>
@@ -232,7 +236,54 @@
             <div id="recordContent"></div>
         </section>
 
-        <!-- APRENDER: selector vertical y tabla completa del 0 al 10. -->
+        <!-- APRENDER: lección visual, independiente del entrenamiento y del ranking. -->
+        <section id="learning" hidden>
+            <div class="screen-description">
+                <h2>💡 Aprender</h2>
+                <p>Descubre qué es multiplicar.</p>
+            </div>
+            <div class="lesson-progress">
+                <progress id="learnProgress" value="1" max="6" aria-label="Progreso de la lección"></progress>
+                <span id="learnStep">Paso 1 de 6</span>
+            </div>
+            <div class="lesson-card" aria-live="polite">
+                <h3 id="learnTitle"></h3>
+                <p id="learnDescription"></p>
+                <div id="learnGroups" class="lesson-groups" role="group" aria-label="Grupos de estrellas"></div>
+                <div class="lesson-equation" id="learnEquation">
+                    <div class="lesson-sum" id="learnSum"></div>
+                    <div class="lesson-arrow" id="learnArrow" aria-hidden="true" hidden>↓</div>
+                    <div class="lesson-product" id="learnProduct" hidden>
+                        <div class="lesson-factor lesson-times">
+                            <strong id="learnTimes"></strong><small>Veces</small>
+                        </div>
+                        <span class="lesson-symbol">×</span>
+                        <div class="lesson-factor lesson-number">
+                            <strong id="learnNumber"></strong><small>Número</small>
+                        </div>
+                        <span class="lesson-symbol">=</span>
+                        <div class="lesson-factor lesson-answer">
+                            <strong id="learnAnswer"></strong><small>Resultado</small>
+                        </div>
+                    </div>
+                </div>
+                <div id="learnGoal" class="lesson-goal" hidden>
+                    <strong>🎯 ¡Domina las tablas!</strong>
+                    <p>Aprende las tablas del 1 al 10. Son la base para poder multiplicar cualquier número.</p>
+                    <p>Practica hasta decir el resultado rápidamente, sin tener que hacer las sumas.</p>
+                </div>
+            </div>
+            <div class="lesson-navigation">
+                <button class="secondary" id="learnPrevious" type="button">‹ Anterior</button>
+                <button id="learnNext" type="button">Siguiente ›</button>
+            </div>
+            <div class="lesson-finish" id="learnFinish" hidden>
+                <button class="consult" id="learnTables" type="button">📖 Ver Tablas</button>
+                <button id="learnPractice" type="button">💪 Empezar entrenamiento</button>
+            </div>
+        </section>
+
+        <!-- VER TABLAS: selector vertical y tabla completa del 0 al 10. -->
         <section id="lookup" hidden>
             <div class="screen-description">
                 <h2>Ver Tablas</h2>
@@ -371,7 +422,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261224.3"
+    <script type="module" src="./js/app.js?v=20261225.1"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

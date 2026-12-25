@@ -1,13 +1,13 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261224.3';
-import { show } from './navigation.js?v=20261224.3';
-import { player, playerGroups, requestReidentification } from './players.js?v=20261224.3';
-import { seconds } from './game.js?v=20261224.3';
-import { periods, TIMEZONE, GROUPS, DURATIONS } from './config.js?v=20261224.3';
-import { periodLabel } from './periods.js?v=20261224.3';
-import { SCORE_VERSION, score } from './scoring.js?v=20261224.3';
-import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261224.3';
-import { refreshPersonalRecords } from './records.js?v=20261224.3';
+import { $ } from './dom.js?v=20261225.1';
+import { show } from './navigation.js?v=20261225.1';
+import { player, playerGroups, requestReidentification } from './players.js?v=20261225.1';
+import { seconds } from './game.js?v=20261225.1';
+import { periods, TIMEZONE, GROUPS, DURATIONS, groupLabel } from './config.js?v=20261225.1';
+import { periodLabel } from './periods.js?v=20261225.1';
+import { SCORE_VERSION, score } from './scoring.js?v=20261225.1';
+import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261225.1';
+import { refreshPersonalRecords } from './records.js?v=20261225.1';
 let resultToken = 0, pendingResult = null;
 export function publishResult(result) {
     const p = player();
@@ -200,7 +200,7 @@ function makeTable(rows, currentId, group, groups) {
     function setGroups(map) {
         for (const [id,label] of groupLabels) {
             const value = group || map.get(id);
-            label.textContent = value === null || value === 'Ninguno' ? 'Sin grupo' : GROUPS.includes(value) ? value : '';
+            label.textContent = groupLabel(value);
             label.hidden = !label.textContent;
         }
     }

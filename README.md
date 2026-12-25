@@ -6,6 +6,7 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 
 ## Modalidades
 
+- **💡 Aprender:** lección visual de seis pasos: grupos de estrellas, suma repetida, ejemplos 2 × 3 y 4 × 5 y explicación de los factores. Botones Anterior/Siguiente y acceso final a Ver Tablas o Entrenamiento.
 - **📖 Ver Tablas:** repaso de las tablas del 0 al 10.
 - **💪 Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
@@ -95,7 +96,7 @@ Cada jugador debe elegir un único grupo entre **Ninguno, Clase 2ºA, Clase 2ºB
 
 - Los nuevos jugadores deben elegir un grupo al crear su perfil. No hay un grupo preseleccionado.
 - Si el campo GRUPO está vacío, el jugador elige su grupo antes de acceder al menú, incluso si ha recuperado una sesión antigua o ya tenía una sesión guardada en el dispositivo. La selección se guarda en Sheets y no se solicita de nuevo mientras tenga un grupo válido.
-- **Ninguno** es una elección válida, distinta de una celda vacía. Si una versión anterior asignó Ninguno automáticamente y quieres que esos jugadores elijan, borra únicamente sus celdas de la columna F. No se modifican los IDs, las sesiones ni los récords.
+- **Ninguno** es una elección válida, distinta de una celda vacía. La interfaz muestra «Sin grupo» únicamente cuando el valor es Ninguno; si está vacío, no muestra ninguna etiqueta. Los selectores muestran «Sin grupo» sin cambiar el valor almacenado. Si una versión anterior asignó Ninguno automáticamente y quieres que esos jugadores elijan, borra únicamente sus celdas de la columna F. No se modifican los IDs, las sesiones ni los récords.
 - Identifícate como el jugador, abre **Cambiar jugador** y pulsa **Editar jugador** en el panel descriptivo. Selecciona la clase y guarda los cambios.
 - El administrador también puede editar la columna F directamente en Sheets, utilizando los nombres de grupo exactos.
 - Cambiar de grupo no modifica el ID interno, el código de acceso, los récords ni las puntuaciones. El jugador pasa a la clasificación histórica de su grupo actual, con sus mejores marcas ya existentes.
@@ -188,6 +189,7 @@ js/dom.js              Acceso al DOM
 js/navigation.js       Navegación
 js/viewport.js         Ajuste del juego al área visible con teclado móvil
 js/tables.js           Tablas y generación aleatoria
+js/learning.js         Lección visual interactiva
 js/game.js             Motor compartido
 js/practice.js         Configuración de entrenamiento
 js/competition.js      Temporización de misión
@@ -266,4 +268,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261224.3` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261225.1` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
