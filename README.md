@@ -6,7 +6,7 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 
 ## Modalidades
 
-- **💡 Aprender:** lección visual de seis pasos: grupos de estrellas, suma repetida, ejemplos 2 × 3 y 4 × 5 y explicación de los factores. Botones Anterior/Siguiente con posición estable entre pasos y acceso final a Ver Tablas o Entrenamiento en una misma fila, con idéntica altura.
+- **💡 Aprender:** lección visual de siete pasos: grupos de estrellas, suma repetida, ejemplos 2 × 3 y 4 × 5, explicación de los factores y objetivo final en un paso independiente. Contenido alineado arriba y altura común adaptada al ancho de pantalla. Botones Anterior/Siguiente con posición estable entre pasos y acceso final a Ver Tablas o Entrenamiento en una misma fila, con idéntica altura.
 - **📖 Ver Tablas:** repaso de las tablas del 0 al 10.
 - **💪 Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
@@ -155,7 +155,7 @@ Los rankings de clase son exclusivamente históricos, con un Top 20 independient
 
 ## Navegación móvil
 
-La interfaz intenta evitar la recarga accidental mediante el gesto de arrastrar hacia abajo al llegar al borde superior, sin bloquear el desplazamiento normal de la página y de las listas. Se usa CSS y una protección táctil que deja disponibles el zoom y los gestos laterales. El comportamiento depende del navegador. Las cajas descriptivas comparten una altura mínima de 80 px y una separación breve entre título y descripción (19 px y 14 px respectivamente), creciendo cuando necesitan más espacio. Ver Tablas sigue este mismo formato; la partida conserva sus ajustes compactos según el espacio disponible. Los botones de acción de cada pantalla tienen una altura común; la partida reduce sus controles cuando falta espacio con el teclado.
+La caja principal tiene las cuatro esquinas redondeadas, también durante las partidas. La intro mantiene su presentación a pantalla completa. La interfaz intenta evitar la recarga accidental mediante el gesto de arrastrar hacia abajo al llegar al borde superior, sin bloquear el desplazamiento normal de la página y de las listas. Se usa CSS y una protección táctil que deja disponibles el zoom y los gestos laterales. El comportamiento depende del navegador. Las cajas descriptivas comparten una altura mínima de 80 px y una separación breve entre título y descripción (19 px y 14 px respectivamente), creciendo cuando necesitan más espacio. Ver Tablas sigue este mismo formato; la partida conserva sus ajustes compactos según el espacio disponible. Los botones de acción de cada pantalla tienen una altura común; la partida reduce sus controles cuando falta espacio con el teclado.
 
 ## Preguntas y corrección
 
@@ -268,4 +268,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261225.2` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261225.3` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

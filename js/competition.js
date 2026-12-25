@@ -1,6 +1,6 @@
 // competition — Multiplicaciones
-import { $ } from './dom.js?v=20261225.2';
-import { show } from './navigation.js?v=20261225.2';
+import { $ } from './dom.js?v=20261225.3';
+import { show } from './navigation.js?v=20261225.3';
 export function countdown(beginGame) {
     show('countdown');
     const readyAt = Date.now() + 3000;

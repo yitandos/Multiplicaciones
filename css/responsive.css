@@ -27,7 +27,7 @@
 
 /* Misma anchura y presencia visual que las demás pantallas. */
 .playing { padding:0 16px 16px; min-height:100dvh; }
-.playing main { padding:24px; border-radius:0 0 24px 24px; }
+.playing main { padding:24px; border-radius:24px; }
 .playing .playerline { margin-bottom:12px; }
 #gameTitle { font-size:22px; margin:14px 0 10px; }
 #clock { font-size:44px; margin:8px 0 16px; }

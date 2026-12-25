@@ -1,7 +1,7 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor indica las veces y el segundo el número que se suma.
-import { $ } from './dom.js?v=20261225.2';
-import { show } from './navigation.js?v=20261225.2';
+import { $ } from './dom.js?v=20261225.3';
+import { show } from './navigation.js?v=20261225.3';
 
 const steps = [
     { times:2, number:3, title:'¿Qué es multiplicar?',
@@ -20,7 +20,8 @@ const steps = [
         sum:true },
     { times:4, number:5, title:'¡Ya sabes multiplicar!',
         description:'El 4 indica las veces que sumamos y el 5 indica el número que sumamos. ¡Multiplicar es más rápido!',
-        sum:true, product:true }
+        sum:true, product:true },
+    { title:'🎯 ¡Domina las tablas!', goal:true }
 ];
 let step = 0;
 
@@ -72,17 +73,25 @@ function render() {
     $('learnProgress').value = step + 1;
     $('learnStep').textContent = 'Paso ' + (step + 1) + ' de ' + steps.length;
     $('learnTitle').textContent = lesson.title;
-    $('learnDescription').textContent = lesson.description;
-    renderGroups(times, number);
-    renderSum(times, number);
+    $('learnDescription').textContent = lesson.description || '';
+    $('learnDescription').hidden = !lesson.description;
+    // El último paso explica el objetivo sin repetir los ejemplos.
+    $('learnGroups').hidden = Boolean(lesson.goal);
+    if (lesson.goal) {
+        $('learnGroups').replaceChildren();
+        $('learnSum').replaceChildren();
+    } else {
+        renderGroups(times, number);
+        renderSum(times, number);
+    }
     $('learnEquation').hidden = !lesson.sum && !lesson.product;
     $('learnSum').hidden = !lesson.sum;
     $('learnArrow').hidden = !lesson.product;
     $('learnProduct').hidden = !lesson.product;
-    $('learnTimes').textContent = times;
-    $('learnNumber').textContent = number;
-    $('learnAnswer').textContent = times * number;
-    $('learnGoal').hidden = !last;
+    $('learnTimes').textContent = lesson.goal ? '' : times;
+    $('learnNumber').textContent = lesson.goal ? '' : number;
+    $('learnAnswer').textContent = lesson.goal ? '' : times * number;
+    $('learnGoal').hidden = !lesson.goal;
     $('learnFinish').hidden = !last;
     $('learnPrevious').disabled = step === 0;
     $('learnNext').textContent = last ? '↻ Repetir' : 'Siguiente ›';

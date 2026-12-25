@@ -27,7 +27,7 @@
 .lesson-progress progress::-moz-progress-bar { background:#2563eb; border-radius:8px; }
 .lesson-card {
     display:grid;
-    align-content:center;
+    align-content:start;
     gap:10px;
     padding:12px;
     background:#fff;
@@ -62,8 +62,8 @@
 .lesson-number { color:#b45309; }
 .lesson-answer { color:#15803d; }
 .lesson-goal { background:#fef3c7; border-radius:10px; padding:9px; text-align:left; color:#713f12; }
-.lesson-goal strong { display:block; font-size:15px; }
-.lesson-goal p { margin-top:5px; font-size:14px; }
+.lesson-goal p { margin:0; font-size:15px; }
+.lesson-goal p + p { margin-top:9px; }
 .lesson-navigation button, .lesson-finish button {
     display:flex;
     align-items:center;
