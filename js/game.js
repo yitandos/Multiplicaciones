@@ -1,13 +1,13 @@
 // game — Multiplicaciones
-import { $ } from './dom.js?v=20261225.4';
-import { show } from './navigation.js?v=20261225.4';
-import { boxes, update, randomQuestion } from './tables.js?v=20261225.4';
-import { finalGraph, celebration, titleColor } from './titles.js?v=20261225.4';
-import { publishResult } from './ranking.js?v=20261225.4';
-import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261225.4';
-import { feedback as practiceFeedback } from './practice.js?v=20261225.4';
-import { focusAnswer } from './viewport.js?v=20261225.4';
-import { score, SCORE_VERSION } from './scoring.js?v=20261225.4';
+import { $ } from './dom.js?v=20261225.5';
+import { show } from './navigation.js?v=20261225.5';
+import { boxes, update, randomQuestion } from './tables.js?v=20261225.5';
+import { finalGraph, celebration, titleColor } from './titles.js?v=20261225.5';
+import { publishResult } from './ranking.js?v=20261225.5';
+import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261225.5';
+import { feedback as practiceFeedback } from './practice.js?v=20261225.5';
+import { focusAnswer } from './viewport.js?v=20261225.5';
+import { score, SCORE_VERSION } from './scoring.js?v=20261225.5';
 let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = 60, locked = false, active = false, selected = [], lastAnswer = '';
 export function stop() { active = false; locked = true; clearTimeout(feedbackTimer); clearInterval(clockTimer); clearInterval(countdownTimer); }
 function setup(m) {

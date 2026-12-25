@@ -101,3 +101,9 @@
     .lesson-sum-number { padding-inline:3px; }
     .lesson-stars { font-size:17px; }
 }
+
+/* Introducción: diez sumandos en dos líneas; a continuación, la multiplicación. */
+.lesson-sum.is-intro { display:grid; gap:4px; font-size:clamp(17px,5vw,23px); }
+.lesson-sum-row { display:flex; align-items:center; justify-content:center; gap:clamp(3px,.9vw,5px); }
+.lesson-sum.is-intro .lesson-sum-number { padding-inline:3px; }
+.lesson-product.is-intro .lesson-factor small { display:none; }

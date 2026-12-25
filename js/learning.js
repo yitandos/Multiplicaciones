@@ -1,25 +1,24 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
-// El primer factor indica las veces y el segundo el número que se suma.
-import { $ } from './dom.js?v=20261225.4';
-import { show } from './navigation.js?v=20261225.4';
+// El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
+import { $ } from './dom.js?v=20261225.5';
+import { show } from './navigation.js?v=20261225.5';
 
 const steps = [
-    { times:2, number:3, title:'¿Qué es multiplicar?',
-        description:'Multiplicar es una forma rápida de sumar el mismo número varias veces.',
-        sum:true },
+    { number:8, times:10, title:'¿Sumar o multiplicar?', intro:true,
+        sum:true, product:true },
     { times:2, number:3, title:'Cuenta los grupos',
-        description:'Tenemos 2 cofres con 3 estrellas en cada uno. Sumamos el 3 dos veces.',
+        description:'Multiplicar es una forma rápida de sumar el mismo número varias veces. Aquí sumamos 3 dos veces.',
         sum:true },
     { times:2, number:3, title:'¡Tu primera multiplicación!',
-        description:'El 2 indica las veces que sumamos y el 3 indica el número que sumamos.',
+        description:'El 3 es el número que sumamos y el 2 las veces que lo sumamos.',
         sum:true, product:true },
     { times:4, number:5, title:'Un reto un poco mayor',
-        description:'Ahora tenemos 4 cofres con 5 estrellas en cada uno.' },
+        description:'Ahora hay 5 estrellas en cada uno de los 4 cofres.' },
     { times:4, number:5, title:'Vamos sumando',
         description:'Sumamos el número 5 cuatro veces. ¿Cuántas estrellas tenemos en total?',
         sum:true },
     { times:4, number:5, title:'¡Ya sabes multiplicar!',
-        description:'Sumamos el número 5 cuatro veces.',
+        description:'Sumamos el número 5 cuatro veces. ¡Multiplicar es más rápido!',
         sum:true, product:true },
     { title:'🎯 ¡Domina las tablas!', goal:true }
 ];
@@ -50,21 +49,32 @@ function renderGroups(times, number) {
     $('learnGroups').replaceChildren(...groups);
 }
 
-function renderSum(times, number) {
+function renderSum(times, number, intro = false) {
     const parts = [];
     function part(value, className) {
         const el = document.createElement('span');
         el.className = className;
         el.textContent = value;
-        parts.push(el);
+        return el;
     }
     for (let i = 0; i < times; i++) {
-        if (i) part('+', 'lesson-symbol');
-        part(String(number), 'lesson-sum-number');
+        if (i) parts.push(part('+', 'lesson-symbol'));
+        parts.push(part(String(number), 'lesson-sum-number'));
     }
-    part('=', 'lesson-symbol');
-    part(String(times * number), 'lesson-answer');
-    $('learnSum').replaceChildren(...parts);
+    const result = [part('=', 'lesson-symbol'), part(String(times * number), 'lesson-answer')];
+    if (intro) {
+        // La introducción presenta una suma larga en dos filas de cinco
+        // sumandos y, debajo, su resultado, sin ensanchar la pantalla.
+        const row = nodes => {
+            const el = document.createElement('div');
+            el.className = 'lesson-sum-row';
+            el.append(...nodes);
+            return el;
+        };
+        $('learnSum').replaceChildren(row(parts.slice(0, 9)), row(parts.slice(9)), row(result));
+    } else {
+        $('learnSum').replaceChildren(...parts, ...result);
+    }
 }
 
 function render() {
@@ -76,15 +86,19 @@ function render() {
     $('learnTitle').textContent = lesson.title;
     $('learnDescription').textContent = lesson.description || '';
     $('learnDescription').hidden = !lesson.description;
-    // El último paso explica el objetivo sin repetir los ejemplos.
-    $('learnGroups').hidden = Boolean(lesson.goal);
-    if (lesson.goal) {
+    // La introducción y el objetivo no necesitan grupos de estrellas.
+    const hideGroups = Boolean(lesson.intro || lesson.goal);
+    $('learnGroups').hidden = hideGroups;
+    if (hideGroups) {
+        $('learnGroups').classList.toggle('is-four', false);
         $('learnGroups').replaceChildren();
-        $('learnSum').replaceChildren();
     } else {
         renderGroups(times, number);
-        renderSum(times, number);
     }
+    $('learnSum').classList.toggle('is-intro', Boolean(lesson.intro));
+    $('learnProduct').classList.toggle('is-intro', Boolean(lesson.intro));
+    if (lesson.goal) $('learnSum').replaceChildren();
+    else renderSum(times, number, lesson.intro);
     $('learnEquation').hidden = !lesson.sum && !lesson.product;
     $('learnSum').hidden = !lesson.sum;
     $('learnArrow').hidden = !lesson.product;
