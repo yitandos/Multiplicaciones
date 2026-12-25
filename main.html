@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261225.7">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261225.7">
-    <link rel="stylesheet" href="./css/learning.css?v=20261225.7">
+    <link rel="stylesheet" href="./css/styles.css?v=20261225.8">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261225.8">
+    <link rel="stylesheet" href="./css/learning.css?v=20261225.8">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -243,12 +243,13 @@
                 <p>Descubre qué es multiplicar.</p>
             </div>
             <div class="lesson-progress">
-                <progress id="learnProgress" value="1" max="7" aria-label="Progreso de la lección"></progress>
-                <span id="learnStep">Paso 1 de 7</span>
+                <progress id="learnProgress" value="1" max="8" aria-label="Progreso de la lección"></progress>
+                <span id="learnStep">Paso 1 de 8</span>
             </div>
             <div class="lesson-card" id="learnCard" aria-live="polite">
                 <h3 id="learnTitle"></h3>
                 <p id="learnDescription"></p>
+                <p id="learnNote" class="lesson-note" hidden></p>
                 <div id="learnGroups" class="lesson-groups" role="group" aria-label="Grupos de estrellas"></div>
                 <div class="lesson-equation" id="learnEquation">
                     <div class="lesson-sum" id="learnSum"></div>
@@ -423,7 +424,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261225.7"
+    <script type="module" src="./js/app.js?v=20261225.8"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

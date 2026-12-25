@@ -1,5 +1,5 @@
 // Adaptación del juego al área visible real, incluso con el teclado de iOS.
-import { $ } from './dom.js?v=20261225.7';
+import { $ } from './dom.js?v=20261225.8';
 let playing = false, frame = 0;
 function syncViewport() {
     if (!playing) return;

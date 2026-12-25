@@ -36,6 +36,7 @@
 }
 .lesson-card h3 { margin:0; color:#172554; font-size:20px; line-height:1.2; }
 .lesson-card p { margin:0; font-size:15px; line-height:1.35; }
+.lesson-card .lesson-note { color:#15803d; font-weight:800; }
 .lesson-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
 .lesson-chest {
     display:grid;

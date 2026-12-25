@@ -1,25 +1,29 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
-import { $ } from './dom.js?v=20261225.7';
-import { show } from './navigation.js?v=20261225.7';
+import { $ } from './dom.js?v=20261225.8';
+import { show } from './navigation.js?v=20261225.8';
 
 const steps = [
     { number:8, times:10, title:'¿Qué es multiplicar?', intro:true,
         description:'Multiplicar es una forma rápida de sumar el mismo número varias veces.',
         sum:true, product:true },
-    { times:2, number:3, title:'Cuenta los grupos',
-        description:'Hay 3 estrellas en cada uno de los 2 cofres. ¿Cuántas hay en total? Sumamos 3 dos veces.',
+    { times:2, number:3, title:'Primer reto',
+        description:'Hay 2 cofres con 3 estrellas en cada uno. ¿Cuántas estrellas hay en total?' },
+    { times:2, number:3, title:'Resolviendo…',
+        description:'Sumamos las estrellas de cada cofre.',
         sum:true },
-    { times:2, number:3, title:'¡Tu primera multiplicación!',
-        description:'El 3 es el número que sumamos y el 2 las veces que lo sumamos.',
+    { times:2, number:3, title:'Resolviendo MEJOR',
+        description:'El 3 es el número que multiplicamos y el 2 las veces que lo hacemos.',
+        note:'¡Tu primera multiplicación!',
         sum:true, product:true },
-    { times:4, number:5, title:'Un reto un poco mayor',
-        description:'Ahora hay 5 estrellas en cada uno de los 4 cofres.' },
-    { times:4, number:5, title:'Vamos sumando',
-        description:'Sumamos el número 5 cuatro veces. ¿Cuántas estrellas tenemos en total?',
+    { times:4, number:5, title:'Segundo reto',
+        description:'Hay 4 cofres con 5 estrellas en cada uno. ¿Cuántas estrellas hay en total?' },
+    { times:4, number:5, title:'Resolviendo…',
+        description:'Sumamos las estrellas de cada cofre.',
         sum:true },
-    { times:4, number:5, title:'¡Ya sabes multiplicar!',
-        description:'Sumamos el número 5 cuatro veces. ¡Multiplicar es más rápido!',
+    { times:4, number:5, title:'Resolviendo MEJOR',
+        description:'El 5 es el número que multiplicamos y el 4 las veces que lo hacemos.',
+        note:'¡Multiplicar es más rápido!',
         sum:true, product:true },
     { title:'🎯 ¡Domina las tablas!', goal:true }
 ];
@@ -87,6 +91,8 @@ function render() {
     $('learnTitle').textContent = lesson.title;
     $('learnDescription').textContent = lesson.description || '';
     $('learnDescription').hidden = !lesson.description;
+    $('learnNote').textContent = lesson.note || '';
+    $('learnNote').hidden = !lesson.note;
     // La introducción y el objetivo no necesitan grupos de estrellas.
     const hideGroups = Boolean(lesson.intro || lesson.goal);
     $('learnGroups').hidden = hideGroups;
@@ -99,15 +105,15 @@ function render() {
     $('learnEquation').classList.toggle('is-intro', Boolean(lesson.intro));
     $('learnSum').classList.toggle('is-intro', Boolean(lesson.intro));
     $('learnProduct').classList.toggle('is-intro', Boolean(lesson.intro));
-    if (lesson.goal) $('learnSum').replaceChildren();
-    else renderSum(times, number, lesson.intro);
+    if (lesson.sum) renderSum(times, number, lesson.intro);
+    else $('learnSum').replaceChildren();
     $('learnEquation').hidden = !lesson.sum && !lesson.product;
     $('learnSum').hidden = !lesson.sum;
-    $('learnArrow').hidden = !lesson.product;
+    $('learnArrow').hidden = !lesson.sum || !lesson.product;
     $('learnProduct').hidden = !lesson.product;
-    $('learnTimes').textContent = lesson.goal ? '' : times;
-    $('learnNumber').textContent = lesson.goal ? '' : number;
-    $('learnAnswer').textContent = lesson.goal ? '' : times * number;
+    $('learnTimes').textContent = lesson.product ? times : '';
+    $('learnNumber').textContent = lesson.product ? number : '';
+    $('learnAnswer').textContent = lesson.product ? times * number : '';
     $('learnGoal').hidden = !lesson.goal;
     $('learnFinish').hidden = !last;
     $('learnPrevious').disabled = step === 0;
