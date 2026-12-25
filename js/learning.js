@@ -1,10 +1,10 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
-import { $ } from './dom.js?v=20261225.5';
-import { show } from './navigation.js?v=20261225.5';
+import { $ } from './dom.js?v=20261225.6';
+import { show } from './navigation.js?v=20261225.6';
 
 const steps = [
-    { number:8, times:10, title:'¿Sumar o multiplicar?', intro:true,
+    { number:8, times:10, title:'¿Qué es multiplicar?', intro:true,
         sum:true, product:true },
     { times:2, number:3, title:'Cuenta los grupos',
         description:'Multiplicar es una forma rápida de sumar el mismo número varias veces. Aquí sumamos 3 dos veces.',
@@ -63,15 +63,15 @@ function renderSum(times, number, intro = false) {
     }
     const result = [part('=', 'lesson-symbol'), part(String(times * number), 'lesson-answer')];
     if (intro) {
-        // La introducción presenta una suma larga en dos filas de cinco
-        // sumandos y, debajo, su resultado, sin ensanchar la pantalla.
+        // La introducción presenta una suma larga en dos filas equilibradas:
+        // seis sumandos, y cuatro con el resultado al final.
         const row = nodes => {
             const el = document.createElement('div');
             el.className = 'lesson-sum-row';
             el.append(...nodes);
             return el;
         };
-        $('learnSum').replaceChildren(row(parts.slice(0, 9)), row(parts.slice(9)), row(result));
+        $('learnSum').replaceChildren(row(parts.slice(0, 11)), row([...parts.slice(11), ...result]));
     } else {
         $('learnSum').replaceChildren(...parts, ...result);
     }
@@ -95,6 +95,7 @@ function render() {
     } else {
         renderGroups(times, number);
     }
+    $('learnEquation').classList.toggle('is-intro', Boolean(lesson.intro));
     $('learnSum').classList.toggle('is-intro', Boolean(lesson.intro));
     $('learnProduct').classList.toggle('is-intro', Boolean(lesson.intro));
     if (lesson.goal) $('learnSum').replaceChildren();

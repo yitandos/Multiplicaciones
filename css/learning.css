@@ -75,7 +75,7 @@
 .lesson-number { color:#b45309; }
 .lesson-answer { color:#15803d; }
 .lesson-goal { background:#fef3c7; border-radius:10px; padding:9px; text-align:left; color:#713f12; }
-.lesson-goal p { margin:0; font-size:15px; }
+.lesson-goal p { margin:0; font-size:clamp(17px,5vw,19px); line-height:1.45; }
 .lesson-goal p + p { margin-top:9px; }
 .lesson-navigation button, .lesson-finish button {
     display:flex;
@@ -102,8 +102,20 @@
     .lesson-stars { font-size:17px; }
 }
 
-/* Introducción: diez sumandos en dos líneas; a continuación, la multiplicación. */
-.lesson-sum.is-intro { display:grid; gap:4px; font-size:clamp(17px,5vw,23px); }
+/* Introducción: suma larga sin recuadros por sumando, resultado en la
+   segunda línea, y multiplicación en un bloque verde independiente. */
+.lesson-equation.is-intro { background:transparent; padding:0; gap:6px; }
+.lesson-sum.is-intro {
+    display:grid;
+    gap:4px;
+    padding:10px 3px;
+    border-radius:10px;
+    background:#fff7ed;
+    font-size:clamp(17px,5vw,23px);
+}
 .lesson-sum-row { display:flex; align-items:center; justify-content:center; gap:clamp(3px,.9vw,5px); }
-.lesson-sum.is-intro .lesson-sum-number { padding-inline:3px; }
+.lesson-sum.is-intro .lesson-sum-number { background:transparent; padding:0; }
+.lesson-sum.is-intro .lesson-symbol { color:#b45309; }
+.lesson-product.is-intro { background:#dcfce7; padding:9px 3px; border-radius:10px; }
+.lesson-product.is-intro .lesson-factor, .lesson-product.is-intro .lesson-symbol { color:#15803d; }
 .lesson-product.is-intro .lesson-factor small { display:none; }

@@ -6,7 +6,7 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 
 ## Modalidades
 
-- **💡 Aprender:** lección visual de siete pasos: comparación inicial de una suma larga con 8 × 10, grupos de estrellas, suma repetida, ejemplos 3 × 2 y 5 × 4 (primero el número que se suma y después las veces), explicación de los factores y objetivo final en un paso independiente. Contenido alineado arriba, cuatro cofres compactos en una fila en el segundo ejemplo y altura común adaptada al ancho de pantalla. Botones Anterior/Siguiente con posición estable entre pasos y acceso final a Ver Tablas o Entrenamiento en una misma fila, con idéntica altura.
+- **💡 Aprender:** lección visual de siete pasos: comparación inicial visual de una suma larga en dos líneas con 8 × 10, grupos de estrellas, suma repetida, ejemplos 3 × 2 y 5 × 4 (primero el número que se suma y después las veces), explicación de los factores y objetivo final en un paso independiente con letra más grande. Contenido alineado arriba, cuatro cofres compactos en una fila en el segundo ejemplo y altura común adaptada al ancho de pantalla. Botones Anterior/Siguiente con posición estable entre pasos y acceso final a Ver Tablas o Entrenamiento en una misma fila, con idéntica altura.
 - **📖 Ver Tablas:** repaso de las tablas del 0 al 10.
 - **💪 Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
@@ -268,4 +268,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261225.5` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261225.6` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
