@@ -1,13 +1,13 @@
 // ranking — Multiplicaciones
-import { $ } from './dom.js?v=20261225.8';
-import { show } from './navigation.js?v=20261225.8';
-import { player, playerGroups, requestReidentification } from './players.js?v=20261225.8';
-import { seconds } from './game.js?v=20261225.8';
-import { periods, TIMEZONE, GROUPS, DURATIONS, groupLabel } from './config.js?v=20261225.8';
-import { periodLabel } from './periods.js?v=20261225.8';
-import { SCORE_VERSION, score } from './scoring.js?v=20261225.8';
-import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261225.8';
-import { refreshPersonalRecords } from './records.js?v=20261225.8';
+import { $ } from './dom.js?v=20261225.9';
+import { show } from './navigation.js?v=20261225.9';
+import { player, playerGroups, requestReidentification } from './players.js?v=20261225.9';
+import { seconds } from './game.js?v=20261225.9';
+import { periods, TIMEZONE, GROUPS, DURATIONS, groupLabel } from './config.js?v=20261225.9';
+import { periodLabel } from './periods.js?v=20261225.9';
+import { SCORE_VERSION, score } from './scoring.js?v=20261225.9';
+import { fetchRanking, fetchPlayers, submitResult, newSubmissionId } from './api.js?v=20261225.9';
+import { refreshPersonalRecords } from './records.js?v=20261225.9';
 let resultToken = 0, pendingResult = null;
 export function publishResult(result) {
     const p = player();

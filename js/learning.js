@@ -1,7 +1,7 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
-import { $ } from './dom.js?v=20261225.8';
-import { show } from './navigation.js?v=20261225.8';
+import { $ } from './dom.js?v=20261225.9';
+import { show } from './navigation.js?v=20261225.9';
 
 const steps = [
     { number:8, times:10, title:'¿Qué es multiplicar?', intro:true,
@@ -16,7 +16,7 @@ const steps = [
         description:'El 3 es el número que multiplicamos y el 2 las veces que lo hacemos.',
         note:'¡Tu primera multiplicación!',
         sum:true, product:true },
-    { times:4, number:5, title:'Segundo reto',
+    { times:4, number:5, title:'Un reto más difícil',
         description:'Hay 4 cofres con 5 estrellas en cada uno. ¿Cuántas estrellas hay en total?' },
     { times:4, number:5, title:'Resolviendo…',
         description:'Sumamos las estrellas de cada cofre.',
@@ -25,6 +25,11 @@ const steps = [
         description:'El 5 es el número que multiplicamos y el 4 las veces que lo hacemos.',
         note:'¡Multiplicar es más rápido!',
         sum:true, product:true },
+    { times:100, number:5, title:'¡Un reto gigante!', giant:true,
+        description:'¡Imagina 100 cofres con 5 monedas en cada uno!',
+        product:true },
+    { title:'¿Qué es una tabla de multiplicar?', table:5,
+        description:'Una tabla de multiplicar reúne los resultados de multiplicar un número por los números del 0 al 10.' },
     { title:'🎯 ¡Domina las tablas!', goal:true }
 ];
 let step = 0;
@@ -52,6 +57,26 @@ function renderGroups(times, number) {
     });
     $('learnGroups').classList.toggle('is-four', times === 4);
     $('learnGroups').replaceChildren(...groups);
+}
+
+// Cien cofres pequeños: cinco filas de veinte, sin cien sumandos.
+function renderGiant(times) {
+    $('learnGiantGrid').replaceChildren(...Array.from({length:times}, () => {
+        const chest = document.createElement('span');
+        chest.className = 'lesson-mini-chest';
+        return chest;
+    }));
+}
+
+// La tabla sigue el orden de lectura vertical: 0–5, después 6–10.
+function renderExampleTable(number) {
+    $('learnTableTitle').textContent = 'Tabla del ' + number;
+    $('learnTableRows').replaceChildren(...Array.from({length:11}, (_, i) => {
+        const row = document.createElement('div');
+        row.setAttribute('role','listitem');
+        row.textContent = number + ' × ' + i + ' = ' + number * i;
+        return row;
+    }));
 }
 
 function renderSum(times, number, intro = false) {
@@ -93,8 +118,8 @@ function render() {
     $('learnDescription').hidden = !lesson.description;
     $('learnNote').textContent = lesson.note || '';
     $('learnNote').hidden = !lesson.note;
-    // La introducción y el objetivo no necesitan grupos de estrellas.
-    const hideGroups = Boolean(lesson.intro || lesson.goal);
+    // Solo los dos retos pequeños muestran grupos de estrellas.
+    const hideGroups = Boolean(lesson.intro || lesson.goal || lesson.giant || lesson.table != null);
     $('learnGroups').hidden = hideGroups;
     if (hideGroups) {
         $('learnGroups').classList.toggle('is-four', false);
@@ -102,6 +127,13 @@ function render() {
     } else {
         renderGroups(times, number);
     }
+    $('learnGiant').hidden = !lesson.giant;
+    $('learnGiantNote').hidden = !lesson.giant;
+    if (lesson.giant) renderGiant(times);
+    else $('learnGiantGrid').replaceChildren();
+    $('learnTablePanel').hidden = lesson.table == null;
+    if (lesson.table != null) renderExampleTable(lesson.table);
+    else $('learnTableRows').replaceChildren();
     $('learnEquation').classList.toggle('is-intro', Boolean(lesson.intro));
     $('learnSum').classList.toggle('is-intro', Boolean(lesson.intro));
     $('learnProduct').classList.toggle('is-intro', Boolean(lesson.intro));
@@ -114,6 +146,9 @@ function render() {
     $('learnTimes').textContent = lesson.product ? times : '';
     $('learnNumber').textContent = lesson.product ? number : '';
     $('learnAnswer').textContent = lesson.product ? times * number : '';
+    $('learnNumberLabel').textContent = lesson.giant ? 'Monedas' : 'Número';
+    $('learnTimesLabel').textContent = lesson.giant ? 'Cofres' : 'Veces';
+    $('learnAnswerLabel').textContent = lesson.giant ? 'Monedas' : 'Resultado';
     $('learnGoal').hidden = !lesson.goal;
     $('learnFinish').hidden = !last;
     $('learnPrevious').disabled = step === 0;

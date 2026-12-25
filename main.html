@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261225.8">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261225.8">
-    <link rel="stylesheet" href="./css/learning.css?v=20261225.8">
+    <link rel="stylesheet" href="./css/styles.css?v=20261225.9">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261225.9">
+    <link rel="stylesheet" href="./css/learning.css?v=20261225.9">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -243,30 +243,39 @@
                 <p>Descubre qué es multiplicar.</p>
             </div>
             <div class="lesson-progress">
-                <progress id="learnProgress" value="1" max="8" aria-label="Progreso de la lección"></progress>
-                <span id="learnStep">Paso 1 de 8</span>
+                <progress id="learnProgress" value="1" max="10" aria-label="Progreso de la lección"></progress>
+                <span id="learnStep">Paso 1 de 10</span>
             </div>
             <div class="lesson-card" id="learnCard" aria-live="polite">
                 <h3 id="learnTitle"></h3>
                 <p id="learnDescription"></p>
                 <p id="learnNote" class="lesson-note" hidden></p>
                 <div id="learnGroups" class="lesson-groups" role="group" aria-label="Grupos de estrellas"></div>
+                <div id="learnGiant" class="lesson-giant" hidden>
+                    <div id="learnGiantGrid" class="lesson-giant-grid" role="img" aria-label="100 cofres con 5 monedas cada uno"></div>
+                    <small>100 cofres</small>
+                </div>
                 <div class="lesson-equation" id="learnEquation">
                     <div class="lesson-sum" id="learnSum"></div>
                     <div class="lesson-arrow" id="learnArrow" aria-hidden="true" hidden>↓</div>
                     <div class="lesson-product" id="learnProduct" hidden>
                         <div class="lesson-factor lesson-number">
-                            <strong id="learnNumber"></strong><small>Número</small>
+                            <strong id="learnNumber"></strong><small id="learnNumberLabel">Número</small>
                         </div>
                         <span class="lesson-symbol">×</span>
                         <div class="lesson-factor lesson-times">
-                            <strong id="learnTimes"></strong><small>Veces</small>
+                            <strong id="learnTimes"></strong><small id="learnTimesLabel">Veces</small>
                         </div>
                         <span class="lesson-symbol">=</span>
                         <div class="lesson-factor lesson-answer">
-                            <strong id="learnAnswer"></strong><small>Resultado</small>
+                            <strong id="learnAnswer"></strong><small id="learnAnswerLabel">Resultado</small>
                         </div>
                     </div>
+                </div>
+                <p id="learnGiantNote" class="lesson-note" hidden>¡No necesitamos sumar 100 veces!</p>
+                <div id="learnTablePanel" class="lesson-example-table" hidden>
+                    <h4 id="learnTableTitle"></h4>
+                    <div id="learnTableRows" class="lesson-example-rows" role="list" aria-label="Tabla de multiplicar"></div>
                 </div>
                 <div id="learnGoal" class="lesson-goal" hidden>
                     <p>Aprender las <strong>tablas del 1 al 10</strong> sirve para poder multiplicar cualquier número.</p>
@@ -424,7 +433,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261225.8"
+    <script type="module" src="./js/app.js?v=20261225.9"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>
