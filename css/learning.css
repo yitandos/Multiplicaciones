@@ -1,5 +1,5 @@
 /* Lección visual: misma anchura, colores y altura de botones que el juego. */
-.menu-learning, .lesson-navigation {
+.menu-learning, .lesson-navigation, .lesson-finish {
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:8px;
@@ -27,6 +27,7 @@
 .lesson-progress progress::-moz-progress-bar { background:#2563eb; border-radius:8px; }
 .lesson-card {
     display:grid;
+    align-content:center;
     gap:10px;
     padding:12px;
     background:#fff;
@@ -63,8 +64,24 @@
 .lesson-goal { background:#fef3c7; border-radius:10px; padding:9px; text-align:left; color:#713f12; }
 .lesson-goal strong { display:block; font-size:15px; }
 .lesson-goal p { margin-top:5px; font-size:14px; }
-.lesson-navigation button, .lesson-finish button { min-height:44px; font-size:16px; padding:10px 7px; line-height:1.2; margin-top:8px; }
-.lesson-finish { display:grid; gap:0; }
+.lesson-navigation button, .lesson-finish button {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    min-width:0;
+    min-height:44px;
+    font-size:clamp(13px,3.8vw,16px);
+    padding:10px 5px;
+    line-height:1.2;
+    margin-top:8px;
+    white-space:nowrap;
+}
+/* Reservar el mismo alto aunque las acciones finales aún no estén visibles. */
+.lesson-finish-slot { min-height:52px; }
+@media (max-width:380px) {
+    .lesson-action-icon { display:none; }
+}
 @media (max-width:360px) {
     .lesson-card { padding:9px; }
     .lesson-sum { font-size:18px; gap:3px; }

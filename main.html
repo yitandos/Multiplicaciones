@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261225.1">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261225.1">
-    <link rel="stylesheet" href="./css/learning.css?v=20261225.1">
+    <link rel="stylesheet" href="./css/styles.css?v=20261225.2">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261225.2">
+    <link rel="stylesheet" href="./css/learning.css?v=20261225.2">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -246,7 +246,7 @@
                 <progress id="learnProgress" value="1" max="6" aria-label="Progreso de la lección"></progress>
                 <span id="learnStep">Paso 1 de 6</span>
             </div>
-            <div class="lesson-card" aria-live="polite">
+            <div class="lesson-card" id="learnCard" aria-live="polite">
                 <h3 id="learnTitle"></h3>
                 <p id="learnDescription"></p>
                 <div id="learnGroups" class="lesson-groups" role="group" aria-label="Grupos de estrellas"></div>
@@ -277,9 +277,11 @@
                 <button class="secondary" id="learnPrevious" type="button">‹ Anterior</button>
                 <button id="learnNext" type="button">Siguiente ›</button>
             </div>
-            <div class="lesson-finish" id="learnFinish" hidden>
-                <button class="consult" id="learnTables" type="button">📖 Ver Tablas</button>
-                <button id="learnPractice" type="button">💪 Empezar entrenamiento</button>
+            <div class="lesson-finish-slot">
+                <div class="lesson-finish" id="learnFinish" hidden>
+                    <button class="consult" id="learnTables" type="button"><span class="lesson-action-icon" aria-hidden="true">📖</span> Ver Tablas</button>
+                    <button id="learnPractice" type="button"><span class="lesson-action-icon" aria-hidden="true">💪</span> Entrenamiento</button>
+                </div>
             </div>
         </section>
 
@@ -422,7 +424,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261225.1"
+    <script type="module" src="./js/app.js?v=20261225.2"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

@@ -1,7 +1,7 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor indica las veces y el segundo el número que se suma.
-import { $ } from './dom.js?v=20261225.1';
-import { show } from './navigation.js?v=20261225.1';
+import { $ } from './dom.js?v=20261225.2';
+import { show } from './navigation.js?v=20261225.2';
 
 const steps = [
     { times:2, number:3, title:'¿Qué es multiplicar?',
@@ -88,8 +88,33 @@ function render() {
     $('learnNext').textContent = last ? '↻ Repetir' : 'Siguiente ›';
 }
 
+// Reservar la altura del paso más alto para que los controles no salten.
+// Se mide al ancho real del dispositivo, también al cambiar la orientación.
+// La altura es mínima: si el usuario aumenta el texto, el contenido puede crecer.
+function fitLesson() {
+    const card = $('learnCard');
+    if ($('learning').hidden || typeof card.getBoundingClientRect !== 'function') return;
+    const savedStep = step;
+    let height = 0;
+    card.style.minHeight = '';
+    // La medición es síncrona y no anuncia pasos intermedios al lector de pantalla.
+    card.setAttribute('aria-live', 'off');
+    try {
+        for (step = 0; step < steps.length; step++) {
+            render();
+            height = Math.max(height, card.getBoundingClientRect().height);
+        }
+    } finally {
+        step = savedStep;
+        card.style.minHeight = Math.ceil(height) + 'px';
+        render();
+        card.setAttribute('aria-live', 'polite');
+    }
+}
+
 export function initLearning() {
-    $('learn').onclick = () => { step = 0; render(); show('learning'); };
+    $('learn').onclick = () => { step = 0; render(); show('learning'); fitLesson(); };
+    window.addEventListener('resize', fitLesson);
     $('learnPrevious').onclick = () => { if (step > 0) { step--; render(); } };
     $('learnNext').onclick = () => { step = (step + 1) % steps.length; render(); };
     // Aprovechar las mismas entradas del menú: las tablas y el entrenamiento
