@@ -1,35 +1,35 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
-import { $ } from './dom.js?v=20261225.9';
-import { show } from './navigation.js?v=20261225.9';
+import { $ } from './dom.js?v=20261225.10';
+import { show } from './navigation.js?v=20261225.10';
 
 const steps = [
     { number:8, times:10, title:'¿Qué es multiplicar?', intro:true,
-        description:'Multiplicar es una forma rápida de sumar el mismo número varias veces.',
+        description:'Multiplicar es una forma rápida de sumar el mismo número varias veces. Por ejemplo, sumar el número 8 diez veces.',
         sum:true, product:true },
     { times:2, number:3, title:'Primer reto',
         description:'Hay 2 cofres con 3 estrellas en cada uno. ¿Cuántas estrellas hay en total?' },
-    { times:2, number:3, title:'Resolviendo…',
+    { times:2, number:3, title:'Resolvemos sumando',
         description:'Sumamos las estrellas de cada cofre.',
         sum:true },
-    { times:2, number:3, title:'Resolviendo MEJOR',
-        description:'El 3 es el número que multiplicamos y el 2 las veces que lo hacemos.',
+    { times:2, number:3, title:'Resolvemos multiplicando',
+        description:'3 estrellas = número que multiplicamos\n2 cofres = veces que multiplicamos', data:true,
         note:'¡Tu primera multiplicación!',
         sum:true, product:true },
     { times:4, number:5, title:'Un reto más difícil',
         description:'Hay 4 cofres con 5 estrellas en cada uno. ¿Cuántas estrellas hay en total?' },
-    { times:4, number:5, title:'Resolviendo…',
+    { times:4, number:5, title:'Resolvemos sumando',
         description:'Sumamos las estrellas de cada cofre.',
         sum:true },
-    { times:4, number:5, title:'Resolviendo MEJOR',
-        description:'El 5 es el número que multiplicamos y el 4 las veces que lo hacemos.',
+    { times:4, number:5, title:'Resolvemos multiplicando',
+        description:'5 estrellas = número que multiplicamos\n4 cofres = veces que multiplicamos', data:true,
         note:'¡Multiplicar es más rápido!',
         sum:true, product:true },
-    { times:100, number:5, title:'¡Un reto gigante!', giant:true,
-        description:'¡Imagina 100 cofres con 5 monedas en cada uno!',
+    { times:100, number:2, title:'¡Un reto gigante!', giant:true,
+        description:'¡Imagina 100 cofres con 2 monedas en cada uno!',
         product:true },
     { title:'¿Qué es una tabla de multiplicar?', table:5,
-        description:'Una tabla de multiplicar reúne los resultados de multiplicar un número por los números del 0 al 10.' },
+        description:'Una tabla de multiplicar enseña los resultados de multiplicar un número por los números del 0 al 10.' },
     { title:'🎯 ¡Domina las tablas!', goal:true }
 ];
 let step = 0;
@@ -59,11 +59,17 @@ function renderGroups(times, number) {
     $('learnGroups').replaceChildren(...groups);
 }
 
-// Cien cofres pequeños: cinco filas de veinte, sin cien sumandos.
-function renderGiant(times) {
+// Cien cofres en diez filas: cada uno contiene las monedas del ejemplo.
+function renderGiant(times, number) {
     $('learnGiantGrid').replaceChildren(...Array.from({length:times}, () => {
         const chest = document.createElement('span');
         chest.className = 'lesson-mini-chest';
+        chest.setAttribute('aria-hidden', 'true');
+        for (let j = 0; j < number; j++) {
+            const coin = document.createElement('span');
+            coin.className = 'lesson-mini-coin';
+            chest.append(coin);
+        }
         return chest;
     }));
 }
@@ -116,6 +122,7 @@ function render() {
     $('learnTitle').textContent = lesson.title;
     $('learnDescription').textContent = lesson.description || '';
     $('learnDescription').hidden = !lesson.description;
+    $('learnDescription').classList.toggle('lesson-data', Boolean(lesson.data));
     $('learnNote').textContent = lesson.note || '';
     $('learnNote').hidden = !lesson.note;
     // Solo los dos retos pequeños muestran grupos de estrellas.
@@ -129,7 +136,7 @@ function render() {
     }
     $('learnGiant').hidden = !lesson.giant;
     $('learnGiantNote').hidden = !lesson.giant;
-    if (lesson.giant) renderGiant(times);
+    if (lesson.giant) renderGiant(times, number);
     else $('learnGiantGrid').replaceChildren();
     $('learnTablePanel').hidden = lesson.table == null;
     if (lesson.table != null) renderExampleTable(lesson.table);

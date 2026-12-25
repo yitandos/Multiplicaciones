@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261225.9';
-import { GROUPS, groupLabel } from './config.js?v=20261225.9';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261225.9';
-import { show } from './navigation.js?v=20261225.9';
-import { active, stop } from './game.js?v=20261225.9';
+import { $ } from './dom.js?v=20261225.10';
+import { GROUPS, groupLabel } from './config.js?v=20261225.10';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261225.10';
+import { show } from './navigation.js?v=20261225.10';
+import { active, stop } from './game.js?v=20261225.10';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261225.9';
+} from './api.js?v=20261225.10';
 
 let players = [], busy = false, loading = false, profileSupported = true;
 let listLoaded = false, refreshToken = 0;
