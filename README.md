@@ -6,7 +6,7 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 
 ## Modalidades
 
-- **💡 Aprender:** lección visual de diez pasos: comparación inicial visual de sumar 8 diez veces con 8 × 10, dos retos de cofres, resolución por suma y después por multiplicación, ejemplos 3 × 2 y 5 × 4 (primero el número que se suma y después las veces), datos de los factores en dos líneas, reto de 2 monedas × 100 cofres (cada cofre muestra sus dos monedas), tabla del 5 del 0 al 10 en dos columnas verticales y objetivo final en un paso independiente con letra más grande. Contenido alineado arriba, cuatro cofres compactos en una fila en el segundo ejemplo y altura común adaptada al ancho de pantalla. Botones Anterior/Siguiente con posición estable entre pasos y acceso final a Ver Tablas o Entrenamiento en una misma fila, con idéntica altura.
+- **💡 Aprender:** lección visual de once pasos: comparación inicial visual de sumar 8 diez veces con 8 × 10, dos retos de cofres, resolución por suma y después por multiplicación, ejemplos 3 × 2 y 5 × 4 (primero el número que se suma y después las veces), datos de los factores en dos líneas, reto de 100 cofres con 2 monedas cada uno, seguido de su resolución en un paso independiente (2 × 100 = 200, sin suma ni imagen), tabla del 5 del 0 al 10 en dos columnas verticales y objetivo final en un paso independiente con letra más grande. Contenido alineado arriba, cuatro cofres compactos en una fila en el segundo ejemplo y altura común adaptada al ancho de pantalla. Botones Anterior/Siguiente con posición estable entre pasos y acceso final a Ver Tablas o Entrenamiento en una misma fila, con idéntica altura.
 - **📖 Ver Tablas:** repaso de las tablas del 0 al 10.
 - **💪 Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
@@ -268,4 +268,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261225.11` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261225.12` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

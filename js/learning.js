@@ -1,7 +1,7 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
-import { $ } from './dom.js?v=20261225.11';
-import { show } from './navigation.js?v=20261225.11';
+import { $ } from './dom.js?v=20261225.12';
+import { show } from './navigation.js?v=20261225.12';
 
 const steps = [
     { number:8, times:10, title:'¿Qué es multiplicar?', intro:true,
@@ -26,7 +26,9 @@ const steps = [
         note:'¡Multiplicar es más rápido!',
         sum:true, product:true },
     { times:100, number:2, title:'¡Un reto gigante!', giant:true,
-        description:'¡Imagina 100 cofres con 2 monedas en cada uno!',
+        description:'Hay 100 cofres con 2 monedas en cada uno. ¿Cuántas monedas hay en total?\nPiensa cómo lo harías.', giantImage:true },
+    { times:100, number:2, title:'Resolvemos multiplicando', giant:true,
+        description:'2 monedas = número que multiplicamos\n100 cofres = veces que multiplicamos', data:true,
         product:true },
     { title:'¿Qué es una tabla de multiplicar?', table:5,
         description:'Una tabla de multiplicar enseña los resultados de multiplicar un número por los números del 0 al 10.' },
@@ -134,9 +136,9 @@ function render() {
     } else {
         renderGroups(times, number);
     }
-    $('learnGiant').hidden = !lesson.giant;
-    $('learnGiantNote').hidden = !lesson.giant;
-    if (lesson.giant) renderGiant(times, number);
+    $('learnGiant').hidden = !lesson.giantImage;
+    $('learnGiantNote').hidden = !(lesson.giant && lesson.product);
+    if (lesson.giantImage) renderGiant(times, number);
     else $('learnGiantGrid').replaceChildren();
     $('learnTablePanel').hidden = lesson.table == null;
     if (lesson.table != null) renderExampleTable(lesson.table);
