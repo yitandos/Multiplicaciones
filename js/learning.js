@@ -1,28 +1,28 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
-import { $ } from './dom.js?v=20261225.12';
-import { show } from './navigation.js?v=20261225.12';
+import { $ } from './dom.js?v=20261226.1';
+import { show } from './navigation.js?v=20261226.1';
 
 const steps = [
     { number:8, times:10, title:'¿Qué es multiplicar?', intro:true,
         description:'Multiplicar es una forma rápida de sumar el mismo número varias veces. Por ejemplo, sumar el número 8 diez veces.',
         sum:true, product:true },
     { times:2, number:3, title:'Primer reto',
-        description:'Hay 2 cofres con 3 estrellas en cada uno. ¿Cuántas estrellas hay en total?' },
+        description:'Hay 2 cofres con 3 monedas en cada uno. ¿Cuántas monedas hay en total?' },
     { times:2, number:3, title:'Resolvemos sumando',
-        description:'Sumamos las estrellas de cada cofre.',
+        description:'Sumamos las monedas de cada cofre.',
         sum:true },
     { times:2, number:3, title:'Resolvemos multiplicando',
-        description:'3 estrellas = número que multiplicamos\n2 cofres = veces que multiplicamos', data:true,
+        description:'3 monedas = número que multiplicamos\n2 cofres = veces que multiplicamos', data:true,
         note:'¡Tu primera multiplicación!',
         sum:true, product:true },
     { times:4, number:5, title:'Un reto más difícil',
-        description:'Hay 4 cofres con 5 estrellas en cada uno. ¿Cuántas estrellas hay en total?' },
+        description:'Hay 4 cofres con 5 monedas en cada uno. ¿Cuántas monedas hay en total?' },
     { times:4, number:5, title:'Resolvemos sumando',
-        description:'Sumamos las estrellas de cada cofre.',
+        description:'Sumamos las monedas de cada cofre.',
         sum:true },
     { times:4, number:5, title:'Resolvemos multiplicando',
-        description:'5 estrellas = número que multiplicamos\n4 cofres = veces que multiplicamos', data:true,
+        description:'5 monedas = número que multiplicamos\n4 cofres = veces que multiplicamos', data:true,
         note:'¡Multiplicar es más rápido!',
         sum:true, product:true },
     { times:100, number:2, title:'¡Un reto gigante!', giant:true,
@@ -36,25 +36,25 @@ const steps = [
 ];
 let step = 0;
 
-// Grupos de igual tamaño: las estrellas se pueden contar sin depender del color.
+// Grupos de igual tamaño: las monedas se pueden contar sin depender del color.
 function renderGroups(times, number) {
     const groups = Array.from({length:times}, (_, i) => {
         const chest = document.createElement('div');
         chest.className = 'lesson-chest';
         chest.setAttribute('role','img');
-        chest.setAttribute('aria-label', 'Cofre ' + (i + 1) + ': ' + number + ' estrellas');
+        chest.setAttribute('aria-label', 'Cofre ' + (i + 1) + ': ' + number + ' monedas');
         const label = document.createElement('span');
         label.className = 'lesson-chest-label';
         label.textContent = 'Cofre ' + (i + 1);
-        const stars = document.createElement('div');
-        stars.className = 'lesson-stars';
-        stars.setAttribute('aria-hidden','true');
+        const coins = document.createElement('div');
+        coins.className = 'lesson-coins';
+        coins.setAttribute('aria-hidden','true');
         for (let j = 0; j < number; j++) {
-            const star = document.createElement('span');
-            star.textContent = '★';
-            stars.append(star);
+            const coin = document.createElement('span');
+            coin.className = 'lesson-coin';
+            coins.append(coin);
         }
-        chest.append(label, stars);
+        chest.append(label, coins);
         return chest;
     });
     $('learnGroups').classList.toggle('is-four', times === 4);
@@ -127,7 +127,7 @@ function render() {
     $('learnDescription').classList.toggle('lesson-data', Boolean(lesson.data));
     $('learnNote').textContent = lesson.note || '';
     $('learnNote').hidden = !lesson.note;
-    // Solo los dos retos pequeños muestran grupos de estrellas.
+    // Solo los dos retos pequeños muestran grupos de monedas.
     const hideGroups = Boolean(lesson.intro || lesson.goal || lesson.giant || lesson.table != null);
     $('learnGroups').hidden = hideGroups;
     if (hideGroups) {
@@ -155,7 +155,7 @@ function render() {
     $('learnTimes').textContent = lesson.product ? times : '';
     $('learnNumber').textContent = lesson.product ? number : '';
     $('learnAnswer').textContent = lesson.product ? times * number : '';
-    $('learnNumberLabel').textContent = lesson.giant ? 'Monedas' : 'Número';
+    $('learnNumberLabel').textContent = lesson.giant ? 'Monedas\npor cofre' : 'Número';
     $('learnTimesLabel').textContent = lesson.giant ? 'Cofres' : 'Veces';
     $('learnAnswerLabel').textContent = lesson.giant ? 'Monedas' : 'Resultado';
     $('learnGoal').hidden = !lesson.goal;
