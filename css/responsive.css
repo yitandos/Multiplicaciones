@@ -231,6 +231,14 @@ main { --profile-button:64px; --switch-button:86px; }
 @media (prefers-reduced-motion:reduce) { .loading-spinner { animation:none; } }
 .screen-description .mission-hint { display:grid; gap:4px; background:transparent; padding:0; text-align:left; font-size:14px; }
 .screen-description .mission-hint p { margin:0; }
+.mission-bonuses {
+    display:flex; align-items:center; justify-content:center;
+    gap:clamp(12px,4.8vw,25px);
+    font-size:clamp(10px,3vw,13px); line-height:1.4;
+}
+.mission-bonuses span { white-space:nowrap; }
+#ranking .rankselect { justify-content:center; }
+#ranking #rankPeriod { flex:0 1 200px; width:min(100%,200px); }
 
 /* ─── Selector de jugadores: listas acotadas con desplazamiento propio ── */
 .player-list-section { margin:14px 0 0; text-align:left; }
@@ -315,18 +323,26 @@ main { --profile-button:64px; --switch-button:86px; }
 .rank-celebration-places { display:grid; gap:5px; width:100%; }
 .rank-celebration-places > div {
     display:flex; flex-wrap:nowrap; align-items:center; justify-content:center;
-    border-radius:10px; min-height:51px; padding:5px 8px; gap:10px;
-    background:#dbeafe; color:#1e40af;
+    min-height:51px; padding:3px 4px; gap:10px;
 }
-.rank-celebration-places > .achievement-record { background:#dcfce7; color:#166534; }
-.rank-celebration-places > .achievement-first { background:#fef3c7; color:#92400e; }
-.rank-celebration-places strong { flex:0 0 auto; font-size:clamp(25px,9vw,44px); font-weight:850; white-space:nowrap; font-variant-numeric:tabular-nums; line-height:1.05; }
-.rank-celebration-places .achievement-record strong { font-size:clamp(23px,6.7vw,34px); }
-.rank-celebration-places span { font-size:13px; font-weight:600; line-height:1.25; text-align:center; min-width:0; overflow-wrap:anywhere; }
+.rank-celebration-places strong {
+    flex:0 0 auto; min-width:60px; padding:6px 10px; border-radius:10px;
+    background:#dbeafe; color:#1e40af; text-align:center;
+    font-size:clamp(25px,9vw,44px); font-weight:850; white-space:nowrap;
+    font-variant-numeric:tabular-nums; line-height:1.05;
+}
+.rank-celebration-places .achievement-record strong {
+    background:#dcfce7; color:#166534; font-size:clamp(23px,6.7vw,34px);
+}
+.rank-celebration-places .achievement-first strong { background:#fef3c7; color:#92400e; }
+.rank-celebration-places span { font-size:13px; font-weight:600; color:#475569; line-height:1.25; text-align:center; min-width:0; overflow-wrap:anywhere; }
 .rank-celebration .test-ranking-notice { margin:0; font-size:12px; line-height:1.35; color:#64748b; font-weight:500; text-align:center; }
 .offline-notice { color:#92400e; background:#fff7ed; border-radius:9px; padding:8px; font-size:13px; margin:8px 0 0; }
 #records .recordgrid { grid-template-columns:minmax(0,1fr); }
 #records .recordcard { max-width:280px; width:100%; justify-self:center; }
+#records .recordcard p { margin:5px 0; font-size:14px; }
+#records .record-correct { font-weight:700; }
+#records .record-date { display:block; font-size:12px; color:#64748b; margin-top:9px; }
 
 /* Intro de arranque: sin espera artificial, respeta movimiento reducido. */
 body.startup-view { background:#101a3c; padding:0; }

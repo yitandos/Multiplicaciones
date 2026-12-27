@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261227.1">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261227.1">
-    <link rel="stylesheet" href="./css/learning.css?v=20261227.1">
+    <link rel="stylesheet" href="./css/styles.css?v=20261227.2">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261227.2">
+    <link rel="stylesheet" href="./css/learning.css?v=20261227.2">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -199,7 +199,7 @@
         <!-- RANKING: clasificaciones temporales, históricas y por clase. -->
         <section id="ranking" hidden>
             <div class="screen-description">
-                <h2 id="rankTitle">🏆 Ranking global</h2>
+                <h2 id="rankTitle">🥇 Ranking</h2>
                 <p>Consulta las mejores puntuaciones de Misión Especial.</p>
             </div>
             <div class="rankselect">
@@ -316,10 +316,12 @@
                 <h2 id="setupTitle"></h2>
                 <p id="trainingHint">Practica a tu ritmo, sin límite de tiempo.</p>
                 <div id="rankingHint" class="mission-hint" hidden>
-                    <p><strong>Objetivo:</strong> consigue el mayor número de puntos en 90 segundos.</p>
+                    <p><strong>Objetivo:</strong> Dalo todo multiplicando en 90 segundos.</p>
                     <p><strong>Ranking:</strong> ¡si eres de los mejores, entras!</p>
-                    <p><strong>+ Tablas</strong> = + Puntos</p>
-                    <p><strong>+ Dificultad</strong> = + Puntos</p>
+                    <div class="mission-bonuses">
+                        <span><strong>+ Tablas</strong> = + Puntos</span>
+                        <span><strong>+ Dificultad</strong> = + Puntos</span>
+                    </div>
                 </div>
             </div>
             <p>Selecciona las tablas</p>
@@ -430,7 +432,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261227.1"
+    <script type="module" src="./js/app.js?v=20261227.2"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

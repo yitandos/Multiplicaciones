@@ -1,11 +1,11 @@
 // Récords personales — precarga de histórico y caché en memoria por sesión.
-import { $ } from './dom.js?v=20261227.1';
-import { fetchRecords } from './api.js?v=20261227.1';
-import { player, requestReidentification } from './players.js?v=20261227.1';
-import { show } from './navigation.js?v=20261227.1';
-import { periodLabel, keys } from './periods.js?v=20261227.1';
-import { MISSION_VERSION } from './config.js?v=20261227.1';
-import { SCORE_VERSION } from './scoring.js?v=20261227.1';
+import { $ } from './dom.js?v=20261227.2';
+import { fetchRecords } from './api.js?v=20261227.2';
+import { player, requestReidentification } from './players.js?v=20261227.2';
+import { show } from './navigation.js?v=20261227.2';
+import { periodLabel, keys } from './periods.js?v=20261227.2';
+import { MISSION_VERSION, TIMEZONE } from './config.js?v=20261227.2';
+import { SCORE_VERSION } from './scoring.js?v=20261227.2';
 
 const TTL = 60000;
 const cache = new Map();
@@ -54,7 +54,28 @@ function drawRecords(out, period) {
     const r=out.records[0];
     const card=document.createElement('article');
     card.className='recordcard';
-    card.innerHTML=r ? `<div class="recordscore">${r.score}</div><small>Puntos</small><p>${r.tableCount} tablas</p>${r.duration===60?'<small>Marca anterior · 60 s</small>':''}` : '<p>¡Juega tu primera partida!</p>';
+    // La API ya devuelve los aciertos y la fecha original de la misión.
+    // El listado de tablas concretas se incorporará en una futura revisión.
+    const addLine = (tag, text, className = '') => {
+        const node = document.createElement(tag);
+        node.className = className;
+        node.textContent = text;
+        card.append(node);
+    };
+    if (r) {
+        addLine('div', String(r.score), 'recordscore');
+        addLine('small', 'Puntos');
+        if (Number.isFinite(r.correct)) addLine('p', `${r.correct} acierto${r.correct === 1 ? '' : 's'}`, 'record-correct');
+        addLine('p', `${r.tableCount} tabla${Number(r.tableCount) === 1 ? '' : 's'}`);
+        if (r.date && Number.isFinite(new Date(r.date).getTime())) {
+            const date = new Date(r.date);
+            const day = date.toLocaleDateString('es-ES', { timeZone:TIMEZONE, day:'numeric', month:'long', year:'numeric' });
+            const time = date.toLocaleTimeString('es-ES', { timeZone:TIMEZONE, hour:'2-digit', minute:'2-digit', hour12:false });
+            addLine('small', `${day} · ${time}`, 'record-date');
+        }
+    } else {
+        addLine('p', '¡Juega tu primera partida!');
+    }
     grid.append(card);
     content.append(grid);
 }

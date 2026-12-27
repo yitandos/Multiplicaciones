@@ -11,7 +11,7 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 - **💪 Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
 
-La misión dura **90 segundos** y comienza con una cuenta atrás de 3 segundos que no consume tiempo de juego. El reloj muestra segundos restantes (90 s a 0 s). Se muestran puntos y aciertos; al finalizar aparecen el título, la barra de niveles, los nuevos récords y puestos agrupados en filas centradas y la tabla detallada de marcas y puestos. Entrenamiento sigue sin límite de tiempo.
+El objetivo es «Dalo todo multiplicando en 90 segundos». La misión dura **90 segundos** y comienza con una cuenta atrás de 3 segundos que no consume tiempo de juego. El reloj muestra segundos restantes (90 s a 0 s). Se muestran puntos y aciertos; al finalizar aparecen el título, la barra de niveles, los nuevos récords y puestos agrupados en filas centradas y la tabla detallada de marcas y puestos. Entrenamiento sigue sin límite de tiempo.
 
 ## Puntuación v3
 
@@ -116,17 +116,17 @@ La compatibilidad con selecciones antiguas se limita a los perfiles que ya exist
 
 ## ⭐ Mis récords
 
-Una marca por periodo de competición (histórico, mes, semana y día), en puntos y número de tablas. Se conserva la duración real en Sheets. La mejor marca de 60 o 90 segundos cuenta para el récord y el ranking; las marcas anteriores de 60 s permanecen hasta que se superen. Los récords de 180 y 300 segundos permanecen en Records según la caducidad habitual, pero no se mezclan en la nueva competición.
+Una marca por periodo de competición (histórico, mes, semana y día). Se muestran los puntos, los aciertos, el número de tablas y la fecha y hora originales de la misión, sin etiqueta de duración anterior. Queda pendiente ampliar la API para mostrar las tablas concretas seleccionadas. Se conserva la duración real en Sheets. La mejor marca de 60 o 90 segundos cuenta para el récord y el ranking; las marcas anteriores de 60 s permanecen hasta que se superen. Los récords de 180 y 300 segundos permanecen en Records según la caducidad habitual, pero no se mezclan en la nueva competición.
 
 ## 🥇 Ranking
 
-Top 20 por periodo, sin selector de duración. El filtro sigue el orden Histórico, Grupo (solo el propio), Mes, Semana y Día. Una sola consulta devuelve todos los rankings y la clase; se reutiliza la respuesta durante 60 segundos, se invalida al confirmar una misión o cambiar el periodo de calendario, y Actualizar permite refrescarla.
+Top 20 por periodo, sin selector de duración, con título fijo «🥇 Ranking» y filtro centrado. El filtro sigue el orden Histórico, Grupo (solo el propio), Mes, Semana y Día. Una sola consulta devuelve todos los rankings y la clase; se reutiliza la respuesta durante 60 segundos, se invalida al confirmar una misión o cambiar el periodo de calendario, y Actualizar permite refrescarla.
 
 Los puntos se ordenan de mayor a menor, los fallos de menor a mayor y la fecha anterior primero en caso de empate. Cada jugador ocupa como máximo una posición por periodo. Los periodos usan Europe/Madrid y semanas ISO 8601. Las marcas caducadas se eliminan al consultar o guardar, no mediante una tarea programada.
 
 El ranking se reconstruye desde Records: excluye perfiles inactivos y la cuenta de prueba identificada por ID interno 1 (usuario_prueba), cuyos récords personales sí se guardan. En el resultado de cada misión de prueba se simula la posición que habría ocupado la partida actual, incluso si ya tenía una marca personal mejor; no se altera ninguna clasificación real.
 
-La clase es un histórico independiente entre los jugadores activos de la misma clase. No se crean hojas duplicadas. El resultado devuelve todos los puestos actuales y las mejoras, incluida la clase, si procede. La celebración agrupa los nuevos récords por puntos y los nuevos puestos por posición, en filas centradas. La cuenta de prueba muestra una nota de simulación.
+La clase es un histórico independiente entre los jugadores activos de la misma clase. No se crean hojas duplicadas. El resultado devuelve todos los puestos actuales y las mejoras, incluida la clase, si procede. La celebración agrupa los nuevos récords por puntos y los nuevos puestos por posición, en filas centradas, con fondo de color únicamente en los valores y los periodos a su lado. La cuenta de prueba muestra una nota de simulación.
 
 ## Sincronización de misiones sin conexión
 
@@ -252,4 +252,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261227.1` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261227.2` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
