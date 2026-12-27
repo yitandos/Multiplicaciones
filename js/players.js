@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261226.1';
-import { GROUPS, groupLabel } from './config.js?v=20261226.1';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261226.1';
-import { show } from './navigation.js?v=20261226.1';
-import { active, stop } from './game.js?v=20261226.1';
+import { $ } from './dom.js?v=20261227.1';
+import { GROUPS, groupLabel } from './config.js?v=20261227.1';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261227.1';
+import { show } from './navigation.js?v=20261227.1';
+import { active, stop } from './game.js?v=20261227.1';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261226.1';
+} from './api.js?v=20261227.1';
 
 let players = [], busy = false, loading = false, profileSupported = true;
 let listLoaded = false, refreshToken = 0;
@@ -255,8 +255,15 @@ function refreshDirectory() {
     const revision = directoryRevision;
     directoryRequest = fetchPlayers().then(out => {
         if (revision !== directoryRevision) return;
+        const wasCurrent=state.current;
         applyDirectory(out);
         updateHeader();
+        // Únicamente al detectar un ID reciclado en una sesión obsoleta:
+        // no dejar una pantalla de juego vinculada al perfil eliminado.
+        if(wasCurrent && !state.current && $('players').hidden) {
+            stop();
+            show('players');
+        }
         if (!$('players').hidden) {
             renderPlayers();
             listStatus();

@@ -181,7 +181,6 @@ body.playing {
 /* Selectores de clase: mismo formato táctil que el resto de datos del jugador. */
 .player-form select { text-align:left; }
 /* Mantener el selector de clase legible sin ensanchar el panel en móviles. */
-#rankDuration { flex:0 0 34%; min-width:0; }
 #rankPeriod { flex:1; min-width:0; }
 
 /* ─── Cabecera común y navegación ────────────────────────────────────── */
@@ -303,20 +302,31 @@ main { --profile-button:64px; --switch-button:86px; }
 .ranktable tr.mine { background:#dbeafe; }
 .ranktable tr.mine .rank-player-name { font-weight:800; color:#172554; }
 .standing-table .standing-group td { background:#eff6ff; }
-/* Celebración confirmada por los rankings globales, no por una previsión local. */
+/* Celebración centrada, con la misma estructura para puntos y puestos. */
 .rank-celebration {
     display:grid; justify-items:center; gap:8px;
-    background:#fef3c7; color:#78350f; border:2px solid #f59e0b;
-    border-radius:16px; padding:14px 10px; margin:12px 0;
+    background:#fff; color:#172554; border:1px solid #dbeafe;
+    border-radius:16px; padding:12px 9px; margin:12px 0;
 }
-.rank-celebration-icon { font-size:34px; line-height:1.1; }
-.rank-celebration h2 { margin:0; font-size:clamp(19px,5.4vw,25px); line-height:1.15; font-weight:900; }
-.rank-celebration p { margin:0; font-size:15px; font-weight:700; overflow-wrap:anywhere; }
-/* Cuatro periodos como máximo, en una sola fila incluso en el móvil. */
-.rank-celebration-places { display:flex; flex-wrap:nowrap; justify-content:center; gap:4px; width:100%; }
-.rank-celebration-places > div { background:#fff; border:1px solid #fcd34d; border-radius:10px; flex:1 1 0; min-width:0; max-width:142px; padding:6px 2px; }
-.rank-celebration-places span { display:block; font-size:clamp(9px,2.7vw,12px); white-space:nowrap; line-height:1.2; }
-.rank-celebration-places strong { display:block; font-size:clamp(18px,5.5vw,25px); font-variant-numeric:tabular-nums; line-height:1.2; }
+.rank-celebration-icon { font-size:29px; line-height:1; }
+.rank-celebration h2 { margin:0; font-size:clamp(19px,5.4vw,25px); line-height:1.15; font-weight:900; color:#15803d; overflow-wrap:anywhere; }
+.achievement-section { display:grid; width:100%; gap:6px; }
+.achievement-section h3 { margin:0; font-size:15px; line-height:1.2; text-align:center; }
+.rank-celebration-places { display:grid; gap:5px; width:100%; }
+.rank-celebration-places > div {
+    display:flex; flex-wrap:nowrap; align-items:center; justify-content:center;
+    border-radius:10px; min-height:51px; padding:5px 8px; gap:10px;
+    background:#dbeafe; color:#1e40af;
+}
+.rank-celebration-places > .achievement-record { background:#dcfce7; color:#166534; }
+.rank-celebration-places > .achievement-first { background:#fef3c7; color:#92400e; }
+.rank-celebration-places strong { flex:0 0 auto; font-size:clamp(25px,9vw,44px); font-weight:850; white-space:nowrap; font-variant-numeric:tabular-nums; line-height:1.05; }
+.rank-celebration-places .achievement-record strong { font-size:clamp(23px,6.7vw,34px); }
+.rank-celebration-places span { font-size:13px; font-weight:600; line-height:1.25; text-align:center; min-width:0; overflow-wrap:anywhere; }
+.rank-celebration .test-ranking-notice { margin:0; font-size:12px; line-height:1.35; color:#64748b; font-weight:500; text-align:center; }
+.offline-notice { color:#92400e; background:#fff7ed; border-radius:9px; padding:8px; font-size:13px; margin:8px 0 0; }
+#records .recordgrid { grid-template-columns:minmax(0,1fr); }
+#records .recordcard { max-width:280px; width:100%; justify-self:center; }
 
 /* Intro de arranque: sin espera artificial, respeta movimiento reducido. */
 body.startup-view { background:#101a3c; padding:0; }

@@ -1,7 +1,7 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
-import { $ } from './dom.js?v=20261226.1';
-import { show } from './navigation.js?v=20261226.1';
+import { $ } from './dom.js?v=20261227.1';
+import { show } from './navigation.js?v=20261227.1';
 
 const steps = [
     { number:8, times:10, title:'¿Qué es multiplicar?', intro:true,
@@ -173,9 +173,21 @@ function fitLesson() {
     const savedStep = step;
     let height = 0;
     card.style.minHeight = '';
+    const heading = $('learnHeading');
+    heading.style.minHeight = '';
     // La medición es síncrona y no anuncia pasos intermedios al lector de pantalla.
     card.setAttribute('aria-live', 'off');
     try {
+        // Medir primero el bloque de texto más alto, al ancho del dispositivo.
+        // Después, todos los dibujos arrancan a la misma altura.
+        if (typeof heading.getBoundingClientRect === 'function') {
+            let textHeight = 0;
+            for (step = 0; step < steps.length; step++) {
+                render();
+                textHeight = Math.max(textHeight, heading.getBoundingClientRect().height);
+            }
+            heading.style.minHeight = Math.ceil(textHeight) + 'px';
+        }
         for (step = 0; step < steps.length; step++) {
             render();
             height = Math.max(height, card.getBoundingClientRect().height);

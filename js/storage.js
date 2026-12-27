@@ -1,5 +1,5 @@
 // storage — Multiplicaciones
-import { KEY, GROUPS } from './config.js?v=20261226.1';
+import { KEY, GROUPS } from './config.js?v=20261227.1';
 export let storageOK = true;
 export let legacyPlayerId = null;
 export const state = { current:null, sessions:{} };
@@ -77,7 +77,12 @@ export function completeSession(id) {
 export function syncPublicProfiles(players) {
     let changed = false;
     for (const p of players) {
-        const s = state.sessions[String(p.id)];
+        const id=String(p.id), s=state.sessions[id];
+        // Un hueco reutilizado nunca hereda el navegador de su dueño anterior.
+        if (p.recycledId && (!s?.sessionToken?.startsWith('v3.'))) {
+            if (s || legacyPlayerId===id || state.current===id) { forgetPlayer(id); changed=true; }
+            continue;
+        }
         if (!s) continue;
         const name = typeof p.name === 'string' && p.name.trim() ? p.name : s.name;
         const group = p.group === undefined ? s.group : GROUPS.includes(p.group) ? p.group : null;

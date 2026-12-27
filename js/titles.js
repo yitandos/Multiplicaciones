@@ -1,6 +1,6 @@
 // titles — Multiplicaciones
-import { $ } from './dom.js?v=20261226.1';
-import { THRESHOLDS } from './config.js?v=20261226.1';
+import { $ } from './dom.js?v=20261227.1';
+import { THRESHOLDS, MISSION_DURATION } from './config.js?v=20261227.1';
 export const TITLES = [
     { name:'Aprendiz', icon:'📖', color:'#475569', text:'#ffffff' },
     { name:'Guardián', icon:'🛡️', color:'#0f766e', text:'#ffffff' },
@@ -8,7 +8,7 @@ export const TITLES = [
     { name:'Superhéroe', icon:'⚡', color:'#be185d', text:'#ffffff' },
     { name:'Leyenda', icon:'🌟', color:'#f59e0b', text:'#422006' }
 ];
-export function goals(seconds) { return THRESHOLDS[seconds] || THRESHOLDS[60]; }
+export function goals(seconds) { return THRESHOLDS[seconds] || THRESHOLDS[MISSION_DURATION]; }
 export function level(g, seconds) { return goals(seconds).filter(n => g >= n).length; }
 export function titleColor(g, seconds) { return level(g, seconds) === 4 ? '#92400e' : TITLES[level(g, seconds)].color; }
 export function medal(g, seconds) {

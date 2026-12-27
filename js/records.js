@@ -1,11 +1,11 @@
 // Récords personales — precarga de histórico y caché en memoria por sesión.
-import { $ } from './dom.js?v=20261226.1';
-import { fetchRecords } from './api.js?v=20261226.1';
-import { player, requestReidentification } from './players.js?v=20261226.1';
-import { show } from './navigation.js?v=20261226.1';
-import { periodLabel, keys } from './periods.js?v=20261226.1';
-import { DURATIONS } from './config.js?v=20261226.1';
-import { SCORE_VERSION } from './scoring.js?v=20261226.1';
+import { $ } from './dom.js?v=20261227.1';
+import { fetchRecords } from './api.js?v=20261227.1';
+import { player, requestReidentification } from './players.js?v=20261227.1';
+import { show } from './navigation.js?v=20261227.1';
+import { periodLabel, keys } from './periods.js?v=20261227.1';
+import { MISSION_VERSION } from './config.js?v=20261227.1';
+import { SCORE_VERSION } from './scoring.js?v=20261227.1';
 
 const TTL = 60000;
 const cache = new Map();
@@ -23,7 +23,7 @@ function recordEntry(p, period) {
     const entry = { id:String(p.id), periodKey, value:valid ? previous.value : null, updated:0, pending:null, error:null };
     cache.set(key, entry);
     entry.pending = fetchRecords(p.id, period, p.sessionToken).then(out => {
-        if (!out.ok || out.scoreVersion !== SCORE_VERSION || !Array.isArray(out.records)) {
+        if (!out.ok || out.scoreVersion !== SCORE_VERSION || out.missionVersion !== MISSION_VERSION || !Array.isArray(out.records)) {
             const error = Error(out.error || 'API no actualizada');
             error.code = out.code;
             throw error;
@@ -51,14 +51,11 @@ function drawRecords(out, period) {
     content.append(heading);
     const grid = document.createElement('div');
     grid.className = 'recordgrid';
-    for (const duration of DURATIONS) {
-        const r = out.records.find(r => r.duration === duration);
-        const card = document.createElement('article');
-        card.className = 'recordcard';
-        const valid = Boolean(r);
-        card.innerHTML = `<strong>${duration / 60} min</strong>${valid ? `<div class="recordscore">${r.score}</div><small>Puntos</small><p>${r.tableCount} tablas</p>` : '<p>¡Juega tu primera partida!</p>'}`;
-        grid.append(card);
-    }
+    const r=out.records[0];
+    const card=document.createElement('article');
+    card.className='recordcard';
+    card.innerHTML=r ? `<div class="recordscore">${r.score}</div><small>Puntos</small><p>${r.tableCount} tablas</p>${r.duration===60?'<small>Marca anterior · 60 s</small>':''}` : '<p>¡Juega tu primera partida!</p>';
+    grid.append(card);
     content.append(grid);
 }
 

@@ -1,7 +1,11 @@
 // Configuración y preparación de Google Sheets
 const CONFIG = {sheet:'Ranking', players:'Jugadores', records:'Records', timezone:'Europe/Madrid', top:20};
 const PERIODS = ['day','week','month','all'];
-const DURATIONS = [60,180,300];
+const MISSION_DURATION = 90;
+const STORED_DURATIONS = [60,90,180,300]; // No perder marcas antiguas de otras duraciones.
+const COMPETITION_DURATIONS = [60,90]; // Las de un minuto siguen siendo marcas a superar.
+const MISSION_VERSION = 1;
+const TEST_PLAYER_ID = 1; // usuario_prueba: récords personales y ranking simulado.
 const GROUPS = ['Ninguno','Clase 2ºA','Clase 2ºB','Clase 2ºC','Clase 2ºD'];
 const GROUPS_VERSION = 1;
 const HEADERS = ['ID_JUGADOR','NOMBRE','FECHA_HORA','DURACION','NUM_TABLAS','TABLAS','ACIERTOS','FALLOS','PERIODO','CLAVE_PERIODO','PUNTOS'];
@@ -109,7 +113,7 @@ function calculateScore(correct,tables) {
 // elegido por el jugador, de 0 a 99. No se publica en el listado ni el ranking.
 const AUTH_VERSION = 1;
 const ACCESS_VERSION = 2;
-const SESSION_VERSION = 2;
+const SESSION_VERSION = 3;
 const PROFILE_VERSION = 1;
 function normalizeAccessId(value) {
     if(typeof value!=='string' && typeof value!=='number') return null;
@@ -129,7 +133,7 @@ function changeGroup(data) {
     sheet.getRange(player.row,6,1,1).setValues([[group]]);
     SpreadsheetApp.flush();
     const updated={...player,group};
-    return data.sessionToken.startsWith('v2.')?sessionResponse(updated,data.sessionToken):issueSession(updated);
+    return isModernSession(data.sessionToken)?sessionResponse(updated,data.sessionToken):issueSession(updated);
 }
 function authError(message,code='SESSION_INVALID') {
     const error=Error(message);
@@ -167,10 +171,26 @@ function sameToken(a,b) {
 function sessionResponse(player,token) {
     return {ok:true,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,player:{id:player.id,name:player.name,accessId:player.accessId,group:player.group},sessionToken:token};
 }
+// Los IDs reciclados reciben una identidad nueva. Ningún token de la
+// cuenta eliminada ni una selección legada por número puede autorizarla.
+function recycledGeneration(id) {
+    return PropertiesService.getScriptProperties().getProperty('PLAYER_ID_GENERATION_'+id);
+}
+function recycledSignature(player,nonce,generation) {
+    return Utilities.computeHmacSha256Signature(
+        'v3:'+player.id+':'+generation+':'+nonce,sessionSecret()
+    ).map(b=>(b&255).toString(16).padStart(2,'0')).join('');
+}
+function isModernSession(token) {
+    return typeof token==='string' && (token.startsWith('v2.') || token.startsWith('v3.'));
+}
 function issueSession(player) {
     const nonce=Utilities.getUuid().replace(/-/g,'');
-    const response=sessionResponse(player,'v2.'+nonce+'.'+sessionSignature(player,nonce));
-    return response;
+    const generation=recycledGeneration(player.id);
+    const token=generation
+        ? 'v3.'+nonce+'.'+recycledSignature(player,nonce,generation)
+        : 'v2.'+nonce+'.'+sessionSignature(player,nonce);
+    return sessionResponse(player,token);
 }
 function verifySession(players,data) {
     const player=players.find(p=>p.id===Number(data.playerId)&&p.active);
@@ -178,8 +198,11 @@ function verifySession(players,data) {
     if(!player||typeof token!=='string') authError('Vuelve a entrar desde Jugadores para identificarte.');
     const modern=/^v2\.([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(token);
     const legacy=/^([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(token);
+    const recycled=/^v3\.([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(token);
+    const generation=recycledGeneration(player.id);
     let valid=false;
-    if(modern) valid=sameToken(modern[2],sessionSignature(player,modern[1]));
+    if(generation) valid=Boolean(recycled && sameToken(recycled[2],recycledSignature(player,recycled[1],generation)));
+    else if(modern) valid=sameToken(modern[2],sessionSignature(player,modern[1]));
     else if(legacy) {
         // Verifica la firma anterior con el código vigente o, al recuperar
         // una sesión, con el código que ya estaba guardado en ese navegador.
@@ -195,7 +218,7 @@ function verifySession(players,data) {
 }
 function resumeSession(data) {
     const player=verifySession(listPlayers(),data);
-    return data.sessionToken.startsWith('v2.')?sessionResponse(player,data.sessionToken):issueSession(player);
+    return isModernSession(data.sessionToken)?sessionResponse(player,data.sessionToken):issueSession(player);
 }
 function loginPlayer(data) {
     const player=listPlayers().find(p=>p.id===Number(data.playerId)&&p.active);
@@ -257,7 +280,7 @@ function migrateLegacyPlayer(data) {
         authError('La recuperación de navegadores antiguos está cerrada. Identifícate.','LEGACY_UNAVAILABLE');
     const players=listPlayers();
     const player=players.find(p=>p.id===Number(data.playerId)&&p.active);
-    if(!player||player.id>legacyRecoveryLimit(players))
+    if(!player||recycledGeneration(player.id)||player.id>legacyRecoveryLimit(players))
         authError('Este jugador no tiene compatibilidad con la selección antigua. Identifícate.','LEGACY_UNAVAILABLE');
     // Incluso un perfil sin código puede obtener la sesión: el navegador
     // le pedirá elegir el ID y el grupo pendiente, si procede.
@@ -312,10 +335,44 @@ function updatePlayer(data) {
     SpreadsheetApp.flush();
     if(accessId!==player.accessId) PropertiesService.getScriptProperties().deleteProperty('AUTH_FAIL_'+player.id);
     const updated={...player,name,accessId,group};
-    return data.sessionToken.startsWith('v2.')?sessionResponse(updated,data.sessionToken):issueSession(updated);
+    return isModernSession(data.sessionToken)?sessionResponse(updated,data.sessionToken):issueSession(updated);
 }
-// Alta de jugadores bajo el mismo bloqueo de escritura que el ranking.
-// El ID no se recicla aunque se elimine manualmente el último jugador.
+// Congelar los huecos actuales una sola vez. No reciclar futuras bajas.
+// Se excluyen todos los jugadores (también inactivos), referencias en las
+// hojas de resultados y el ID reservado de la cuenta de prueba.
+const REUSABLE_IDS_KEY = 'REUSABLE_PLAYER_IDS_V1';
+function referencedIds(ss=spreadsheet()) {
+    const ids=new Set();
+    for(const name of [CONFIG.records,CONFIG.sheet]) {
+        const sheet=resultSheet(ss,name);
+        if(sheet.getLastRow()>1) for(const [raw] of sheet.getRange(2,1,sheet.getLastRow()-1,1).getValues()) {
+            const id=Number(raw);
+            if(Number.isSafeInteger(id)&&id>0) ids.add(id);
+        }
+    }
+    return ids;
+}
+function reusableIds(players,ss=spreadsheet()) {
+    const props=PropertiesService.getScriptProperties();
+    const stored=props.getProperty(REUSABLE_IDS_KEY);
+    if(stored!==null) {
+        const ids=JSON.parse(stored);
+        if(!Array.isArray(ids)||ids.some(id=>!Number.isSafeInteger(id)||id<2)||new Set(ids).size!==ids.length)
+            throw Error('Lista de huecos de ID inválida.');
+        return ids;
+    }
+    const blocked=referencedIds(ss);
+    blocked.add(TEST_PLAYER_ID);
+    for(const p of players) blocked.add(p.id);
+    const last=players.reduce((max,p)=>Math.max(max,p.id),Number(props.getProperty('LAST_PLAYER_ID'))||0);
+    // El juego tiene pocos jugadores. En una instalación anormalmente grande
+    // conservar la numeración incremental, sin crear una propiedad gigantesca.
+    const ids=[];
+    if(last<=1000) for(let id=2;id<=last;id++) if(!blocked.has(id)&&!recycledGeneration(id)) ids.push(id);
+    props.setProperty(REUSABLE_IDS_KEY,JSON.stringify(ids));
+    return ids;
+}
+// Alta bajo el mismo bloqueo de escritura que el ranking.
 function createPlayer(rawName,rawAccessId,rawGroup) {
     const group=validateGroup(rawGroup);
     const accessId=normalizeAccessId(rawAccessId);
@@ -325,11 +382,21 @@ function createPlayer(rawName,rawAccessId,rawGroup) {
     const name=validatePlayerName(rawName,players);
     const props=PropertiesService.getScriptProperties();
     const lastId=players.reduce((max,p)=>Math.max(max,p.id),Number(props.getProperty('LAST_PLAYER_ID'))||0);
-    const id=lastId+1;
+    const blocked=referencedIds();
+    for(const p of players) blocked.add(p.id);
+    blocked.add(TEST_PLAYER_ID);
+    const holes=reusableIds(players).filter(id=>id<=lastId&&!blocked.has(id)&&!recycledGeneration(id));
+    const reused=holes.shift();
+    const id=reused===undefined?lastId+1:reused;
     if(!Number.isSafeInteger(id)) throw Error('No se pudo asignar un ID');
+    // Reservar primero: una alta fallida no devuelve el hueco al conjunto.
+    props.setProperty(REUSABLE_IDS_KEY,JSON.stringify(holes));
+    props.setProperty('LAST_PLAYER_ID',String(Math.max(lastId,id)));
+    if(reused!==undefined) {
+        props.setProperty('PLAYER_ID_GENERATION_'+id,Utilities.getUuid());
+        props.deleteProperty('AUTH_FAIL_'+id);
+    }
     const now=new Date();
-    // Reservar el ID primero; si falla la escritura no se reutilizará.
-    props.setProperty('LAST_PLAYER_ID',String(id));
     sheet.appendRow([id,name,true,now,accessId,group]);
     return issueSession({id,name,accessId,group});
 }
@@ -346,10 +413,11 @@ function compare(a,b) {
 // Recalcular siempre los puntos desde los datos de la partida. Esto permite
 // cambiar los pesos sin perder las marcas guardadas ni mezclar escalas.
 function readRows(sheet,keys,players) {
+    reusableIds(players);
     if(sheet.getLastRow()<2) return [];
     const names = new Map(players.map(p=>[String(p.id),p.name]));
     return sheet.getRange(2,1,sheet.getLastRow()-1,HEADERS.length).getValues()
-        .filter(r=>names.has(String(r[0])) && PERIODS.includes(r[8]) && String(r[9])===keys[r[8]] && DURATIONS.includes(Number(r[3])))
+        .filter(r=>names.has(String(r[0])) && PERIODS.includes(r[8]) && String(r[9])===keys[r[8]] && STORED_DURATIONS.includes(Number(r[3])))
         .map(r=>{
             const tables=String(r[5]).split(',').map(n=>Number(n.trim()));
             const correct=Number(r[6]), errors=Number(r[7]);
@@ -372,22 +440,55 @@ function saveRows(sheet,rows) {
     if(rows.length) sheet.getRange(2,1,rows.length,HEADERS.length).setValues(rows);
     if(old>rows.length) sheet.getRange(rows.length+2,1,old-rows.length,HEADERS.length).clearContent();
 }
-// Records conserva las mejores marcas de todos los jugadores, incluso
-// los inactivos. Ranking es una proyección del Top 20 de jugadores activos.
-// Así, el siguiente jugador activo entra aunque antes estuviese fuera del Top 20.
-function activeRankingRows(records,players) {
-    const activeIds = new Set(players.filter(p=>p.active).map(p=>Number(p.id)));
-    const groups = new Map();
+// Selección de la mejor marca real de 60 o 90 s por jugador y periodo.
+// La duración original se conserva y 180/300 s no compiten.
+function competitiveRecords(records) {
+    const best=new Map();
     for(const row of records) {
-        if(!activeIds.has(Number(row[0]))) continue;
-        const key = Number(row[3]) + ':' + row[8];
-        if(!groups.has(key)) groups.set(key,new Map());
-        const group = groups.get(key), id = Number(row[0]), previous = group.get(id);
-        if(!previous || compare(row,previous)<0) group.set(id,row);
+        if(!COMPETITION_DURATIONS.includes(Number(row[3]))) continue;
+        const key=Number(row[0])+':'+row[8], old=best.get(key);
+        if(!old||compare(row,old)<0) best.set(key,row);
     }
-    const ranking=[];
-    for(const group of groups.values()) ranking.push(...[...group.values()].sort(compare).slice(0,CONFIG.top));
-    return ranking;
+    return [...best.values()];
+}
+// Ranking es una proyección de Records, excluyendo inactivos y la cuenta de prueba.
+function activeRankingRows(records,players) {
+    const activeIds=new Set(players.filter(p=>p.active&&p.id!==TEST_PLAYER_ID).map(p=>p.id));
+    const groups=new Map();
+    for(const row of competitiveRecords(records)) {
+        if(!activeIds.has(Number(row[0]))) continue;
+        const period=row[8];
+        if(!groups.has(period)) groups.set(period,[]);
+        groups.get(period).push(row);
+    }
+    return [...groups.values()].flatMap(rows=>rows.sort(compare).slice(0,CONFIG.top));
+}
+function rankPosition(rows,period,id) {
+    return rows.filter(r=>r[8]===period).findIndex(r=>Number(r[0])===id)+1;
+}
+function hypotheticalPosition(rows,period,candidate) {
+    if(!candidate) return 0;
+    const pool=rows.filter(r=>r[8]===period).concat([candidate]).sort(compare).slice(0,CONFIG.top);
+    return rankPosition(pool,period,Number(candidate[0]));
+}
+function standing(position,previous=0) {
+    return {position,classified:position>0,updated:position>0&&(!previous||position<previous)};
+}
+function rankingEntries(rows,period,players) {
+    const groups=new Map(players.map(p=>[p.id,p.group]));
+    return rows.filter(r=>r[8]===period).map((r,i)=>({
+        position:i+1,playerId:r[0],name:r[1],group:groups.get(Number(r[0]))??null,date:new Date(r[2]).toISOString(),
+        duration:Number(r[3]),tableCount:r[4],tables:String(r[5]),score:r[10],correct:r[6],errors:r[7]
+    }));
+}
+// Fecha de fin estable incluso si el cliente reintenta días después.
+// Los periodos caducados no se trasladan al día/semana/mes del envío.
+// La fecha proviene del cliente; no es una prueba criptográfica de juego.
+function playedAt(data,now) {
+    if(data.finishedAt===undefined) return now;
+    if(typeof data.finishedAt!=='number'||!Number.isSafeInteger(data.finishedAt)||data.finishedAt<0||data.finishedAt>now.getTime()+300000)
+        throw Error('Fecha de misión inválida. Revisa el reloj del dispositivo.');
+    return new Date(Math.min(data.finishedAt,now.getTime()));
 }
 // Opcional: ejecutar manualmente desde Apps Script para refrescar ambas hojas ahora.
 // Las consultas y las nuevas misiones también aplican la escala automáticamente.
@@ -408,13 +509,13 @@ function validSubmissionId(id) { return typeof id==='string' && /^[a-f0-9]{32}$/
 function getReceipt(id) {
     if(!validSubmissionId(id)) return null;
     try {
-        const raw=CacheService.getScriptCache().get('mission:v'+SCORE_VERSION+':auth1:'+id);
+        const raw=CacheService.getScriptCache().get('mission:v'+SCORE_VERSION+':mission1:'+id);
         return raw ? JSON.parse(raw) : null;
     } catch(error) { console.warn('No se pudo leer el acuse: '+error.message); return null; }
 }
 function rememberReceipt(id,result) {
     if(!validSubmissionId(id)) return;
-    try { CacheService.getScriptCache().put('mission:v'+SCORE_VERSION+':auth1:'+id,JSON.stringify(result),result.ok?21600:120); }
+    try { CacheService.getScriptCache().put('mission:v'+SCORE_VERSION+':mission1:'+id,JSON.stringify(result),result.ok?21600:120); }
     catch(error) { console.warn('No se pudo guardar el acuse: '+error.message); }
 }
 function json(value) { return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON); }
@@ -435,26 +536,29 @@ function doGet(e) {
         if(q.action==='players') return locked(()=>{
             const players=listPlayers();
             legacyRecoveryLimit(players);
-            return json({ok:true,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,sessionVersion:SESSION_VERSION,profileVersion:PROFILE_VERSION,players:players.filter(p=>p.active).map(({id,name,accessId,group})=>({id,name,group,hasAccessId:accessId!==null}))});
+            return json({ok:true,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,sessionVersion:SESSION_VERSION,profileVersion:PROFILE_VERSION,players:players.filter(p=>p.active).map(({id,name,accessId,group})=>({id,name,group,hasAccessId:accessId!==null,...(recycledGeneration(id)?{recycledId:true}:{})}))});
         });
         if(q.action==='records') authError('Identifícate para consultar tus récords.');
-        if(q.action!=='ranking') return json({ok:true,scoreVersion:SCORE_VERSION,receiptVersion:1,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,legacyMigrationVersion:4,groupSelectionVersion:1,sessionVersion:SESSION_VERSION,profileVersion:PROFILE_VERSION});
-        const duration=Number(q.duration), period=q.period, group=q.group||null;
-        if(!DURATIONS.includes(duration)||!PERIODS.includes(period)) throw Error('Parámetros inválidos');
+        if(q.action!=='ranking'&&q.action!=='rankings') return json({ok:true,scoreVersion:SCORE_VERSION,missionVersion:MISSION_VERSION,duration:MISSION_DURATION,receiptVersion:1,authVersion:AUTH_VERSION,groupsVersion:GROUPS_VERSION,accessVersion:ACCESS_VERSION,legacyMigrationVersion:4,groupSelectionVersion:1,sessionVersion:SESSION_VERSION,profileVersion:PROFILE_VERSION});
+        const bundle=q.action==='rankings';
+        const duration=Number(q.duration||MISSION_DURATION), period=q.period||'all', group=q.group||null;
+        if(duration!==MISSION_DURATION||!PERIODS.includes(period)) throw Error('Actualiza el juego: misión de 90 segundos.');
         if(group!==null && (period!=='all'||!GROUPS.slice(1).includes(group)))
             throw Error('Los rankings de clase son exclusivamente históricos.');
         return locked(()=>{
             const ss=spreadsheet(), sheet=resultSheet(ss,CONFIG.sheet), recordSheet=resultSheet(ss,CONFIG.records);
             const keys=periodKeys(new Date()), players=listPlayers();
-            // Nunca filtrar los récords personales por ACTIVO: deben poder recuperarse.
             const records=readRows(recordSheet,keys,players);
             const rows=activeRankingRows(records,players);
             saveRows(recordSheet,records);
             saveRows(sheet,rows);
-            // Filtrar por clase ANTES de limitar al Top 20, usando todos los récords.
-            const rankingRows=group===null?rows:activeRankingRows(records,players.filter(p=>p.group===group));
-            const ranking=rankingRows.filter(r=>Number(r[3])===duration&&r[8]===period).sort(compare).slice(0,CONFIG.top).map((r,i)=>({position:i+1,playerId:r[0],name:r[1],date:new Date(r[2]).toISOString(),duration,tableCount:r[4],tables:String(r[5]),score:r[10],correct:r[6],errors:r[7]}));
-            return json({ok:true,scoreVersion:SCORE_VERSION,duration,period,group,periodKey:keys[period],ranking});
+            const groupRows=group===null?[]:activeRankingRows(records,players.filter(p=>p.group===group));
+            if(bundle) {
+                const rankings=Object.fromEntries(PERIODS.map(p=>[p,rankingEntries(rows,p,players)]));
+                if(group) rankings.group=rankingEntries(groupRows,'all',players);
+                return json({ok:true,scoreVersion:SCORE_VERSION,missionVersion:MISSION_VERSION,duration,group,periodKeys:keys,rankings});
+            }
+            return json({ok:true,scoreVersion:SCORE_VERSION,missionVersion:MISSION_VERSION,duration,period,group,periodKey:keys[period],ranking:rankingEntries(group?groupRows:rows,period,players)});
         });
     } catch(error) { return json({ok:false,error:String(error.message),code:error.code}); }
 }
@@ -482,8 +586,8 @@ function doPost(e) {
                 const sheet=resultSheet(spreadsheet(),CONFIG.records), keys=periodKeys(new Date());
                 const rows=readRows(sheet,keys,players);
                 saveRows(sheet,rows);
-                const records=rows.filter(r=>Number(r[0])===player.id&&r[8]===period).map(r=>({duration:Number(r[3]),tableCount:r[4],score:r[10],correct:r[6],errors:r[7],date:new Date(r[2]).toISOString()}));
-                return json({ok:true,scoreVersion:SCORE_VERSION,period,periodKey:keys[period],records});
+                const records=competitiveRecords(rows).filter(r=>Number(r[0])===player.id&&r[8]===period).map(r=>({duration:Number(r[3]),tableCount:r[4],score:r[10],correct:r[6],errors:r[7],date:new Date(r[2]).toISOString()}));
+                return json({ok:true,scoreVersion:SCORE_VERSION,missionVersion:MISSION_VERSION,period,periodKey:keys[period],records});
             }
             if(data.action && data.action!=='submitResult') throw Error('Acción inválida');
             if(data.scoreVersion!==SCORE_VERSION) throw Error('Actualiza el juego antes de enviar resultados');
@@ -492,36 +596,48 @@ function doPost(e) {
             if(previousReceipt && previousReceipt.ok) return json(previousReceipt);
             const {duration,correct,errors}=data;
             const tables=Array.isArray(data.tables)?[...new Set(data.tables)].sort((a,b)=>a-b):[];
-            if(!player||!DURATIONS.includes(duration)||!tables.length||tables.some(n=>!Number.isInteger(n)||!TABLES.includes(n))||!Number.isInteger(correct)||!Number.isInteger(errors)||correct<0||errors<0||correct+errors>Math.ceil(duration/.15)+1) throw Error('Resultado inválido');
+            if(!player||duration!==MISSION_DURATION||!tables.length||tables.some(n=>!Number.isInteger(n)||!TABLES.includes(n))||!Number.isInteger(correct)||!Number.isInteger(errors)||correct<0||errors<0||correct+errors>Math.ceil(duration/.15)+1)
+                throw Error('Resultado inválido. Actualiza el juego para la misión de 90 segundos.');
             const points=calculateScore(correct,tables);
-            const now=new Date(), keys=periodKeys(now), sheet=resultSheet(spreadsheet(),CONFIG.sheet);
-            const recordSheet=resultSheet(spreadsheet(),CONFIG.records);
+            const now=new Date(), keys=periodKeys(now), date=playedAt(data,now), playedKeys=periodKeys(date);
+            const ss=spreadsheet(), sheet=resultSheet(ss,CONFIG.sheet), recordSheet=resultSheet(ss,CONFIG.records);
             let records=readRows(recordSheet,keys,players);
-            const personal={}, recordScores={}, results={};
-            const previousRanking=activeRankingRows(records,players);
+            const personal={}, recordScores={}, recordExists={}, results={}, candidates={};
+            const previousBest=competitiveRecords(records), previousRanking=activeRankingRows(records,players);
+            const classPlayers=GROUPS.slice(1).includes(player.group)?players.filter(p=>p.group===player.group):null;
+            const previousGroup=classPlayers?activeRankingRows(records,classPlayers):[];
             for(const period of PERIODS) {
-                const candidate=[player.id,player.name,now,duration,tables.length,tables.join(','),correct,errors,period,keys[period],points];
-                const matches=r=>Number(r[0])===player.id&&Number(r[3])===duration&&r[8]===period;
-                const personalPrevious=records.find(matches);
-                personal[period]=!personalPrevious||compare(candidate,personalPrevious)<0;
-                if(personal[period]) records=records.filter(r=>!matches(r)).concat([candidate]);
-                // Si la misión no mejora la marca, devolver los puntos del récord anterior.
-                recordScores[period]=personal[period]?points:personalPrevious[10];
+                const matches=r=>Number(r[0])===player.id&&r[8]===period;
+                const previous=previousBest.find(matches);
+                personal[period]=false;
+                recordScores[period]=previous?previous[10]:0;
+                recordExists[period]=Boolean(previous);
+                // Solo los periodos vigentes en la fecha real del juego.
+                if(playedKeys[period]!==keys[period]) continue;
+                const candidate=[player.id,player.name,date,duration,tables.length,tables.join(','),correct,errors,period,playedKeys[period],points];
+                candidates[period]=candidate;
+                recordExists[period]=true;
+                const matchesDuration=r=>matches(r)&&Number(r[3])===duration;
+                const previousDuration=records.find(matchesDuration);
+                if(!previousDuration||compare(candidate,previousDuration)<0) records=records.filter(r=>!matchesDuration(r)).concat([candidate]);
+                personal[period]=!previous||compare(candidate,previous)<0;
+                if(personal[period]) recordScores[period]=points;
             }
-            // Clasificar de nuevo desde todos los récords vigentes: excluir a los
-            // inactivos antes de ordenar y de aplicar el límite de veinte puestos.
-            const rows=activeRankingRows(records,players);
+            const rows=activeRankingRows(records,players), simulatedRanking=player.id===TEST_PLAYER_ID;
             for(const period of PERIODS) {
-                const group=rows.filter(r=>Number(r[3])===duration&&r[8]===period);
-                const position=group.findIndex(r=>Number(r[0])===player.id)+1;
-                const previousPosition=previousRanking.filter(r=>Number(r[3])===duration&&r[8]===period)
-                    .findIndex(r=>Number(r[0])===player.id)+1;
-                results[period]={position,classified:position>0,updated:position>0&&(!previousPosition||position<previousPosition)};
+                const position=simulatedRanking?hypotheticalPosition(rows,period,candidates[period]):rankPosition(rows,period,player.id);
+                const previousPosition=simulatedRanking?0:rankPosition(previousRanking,period,player.id);
+                results[period]=standing(position,previousPosition);
+            }
+            if(classPlayers) {
+                const groupRows=activeRankingRows(records,classPlayers);
+                const position=simulatedRanking?hypotheticalPosition(groupRows,'all',candidates.all):rankPosition(groupRows,'all',player.id);
+                results.group=standing(position,simulatedRanking?0:rankPosition(previousGroup,'all',player.id));
             }
             saveRows(recordSheet,records);
             saveRows(sheet,rows);
             SpreadsheetApp.flush();
-            const result={ok:true,scoreVersion:SCORE_VERSION,score:points,results,personal,recordScores,submissionId};
+            const result={ok:true,scoreVersion:SCORE_VERSION,missionVersion:MISSION_VERSION,score:points,results,personal,recordScores,recordExists,simulatedRanking,group:classPlayers?player.group:null,finishedAt:date.getTime(),submissionId};
             rememberReceipt(submissionId,result);
             return json(result);
         });

@@ -1,20 +1,20 @@
 // game — Multiplicaciones
-import { $ } from './dom.js?v=20261226.1';
-import { show } from './navigation.js?v=20261226.1';
-import { boxes, update, randomQuestion } from './tables.js?v=20261226.1';
-import { finalGraph, celebration, titleColor } from './titles.js?v=20261226.1';
-import { publishResult } from './ranking.js?v=20261226.1';
-import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261226.1';
-import { feedback as practiceFeedback } from './practice.js?v=20261226.1';
-import { focusAnswer } from './viewport.js?v=20261226.1';
-import { score, SCORE_VERSION } from './scoring.js?v=20261226.1';
-let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = 60, locked = false, active = false, selected = [], lastAnswer = '';
+import { $ } from './dom.js?v=20261227.1';
+import { show } from './navigation.js?v=20261227.1';
+import { boxes, update, randomQuestion } from './tables.js?v=20261227.1';
+import { finalGraph, celebration, titleColor } from './titles.js?v=20261227.1';
+import { publishResult } from './ranking.js?v=20261227.1';
+import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261227.1';
+import { feedback as practiceFeedback } from './practice.js?v=20261227.1';
+import { focusAnswer } from './viewport.js?v=20261227.1';
+import { MISSION_DURATION } from './config.js?v=20261227.1';
+import { score, SCORE_VERSION } from './scoring.js?v=20261227.1';
+let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = MISSION_DURATION, locked = false, active = false, selected = [], lastAnswer = '';
 export function stop() { active = false; locked = true; clearTimeout(feedbackTimer); clearInterval(clockTimer); clearInterval(countdownTimer); }
 function setup(m) {
     stop();
     mode = m;
     $('setupTitle').textContent = m === 'competition' ? '🚀 Misión Especial' : '💪 Entrenamiento';
-    $('duration').hidden = m !== 'competition';
     $('rankingHint').hidden = m !== 'competition';
     $('trainingHint').hidden = m === 'competition';
     show('setup');
@@ -41,17 +41,17 @@ function finish() {
     if (!active)
         return;
     stop();
-    $('clock').textContent = '00:00';
+    $('clock').textContent = clockText(0);
     $('answer').blur();
     $('finalScore').textContent = score(g, selected);
     $('finalCorrect').textContent = g;
     $('finalMedal').textContent = celebration(g, seconds);
     $('finalMedal').style.color = titleColor(g, seconds);
     finalGraph(g, seconds);
-    $('summary').textContent = `${g + e ? Math.round(100 * g / (g + e)) : 0}% de acierto - ${seconds / 60} min`;
+    $('summary').textContent = `${g + e ? Math.round(100 * g / (g + e)) : 0}% de acierto`;
     $('resultTables').textContent = 'Tablas: ' + selected.join(', ');
     show('result');
-    publishResult({ scoreVersion: SCORE_VERSION, duration: seconds, tables: [...selected], correct: g, errors: e });
+    publishResult({ scoreVersion: SCORE_VERSION, duration: seconds, tables: [...selected], correct: g, errors: e, finishedAt: deadline });
 }
 function next() {
     if (!active)
@@ -105,7 +105,7 @@ export function initGame() {
     $('compete').onclick = () => { boxes().forEach(x => x.checked = false); setup('competition'); };
     $('change').onclick = () => setup(mode);
     $('options').onclick = () => setup('competition');
-    $('start').onclick = () => { selected = boxes().filter(x => x.checked).map(x => Number(x.value)); seconds = Number(document.querySelector('input[name=time]:checked').value); start(); };
+    $('start').onclick = () => { selected = boxes().filter(x => x.checked).map(x => Number(x.value)); start(); };
     $('again').onclick = start;
     $('reset').onclick = start;
     $('check').addEventListener('pointerdown', ev => ev.preventDefault());

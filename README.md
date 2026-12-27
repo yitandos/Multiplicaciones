@@ -6,18 +6,12 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 
 ## Modalidades
 
-- **💡 Aprender:** lección visual de once pasos: comparación inicial visual de sumar 8 diez veces con 8 × 10, dos retos de cofres con monedas, resolución por suma y después por multiplicación, ejemplos 3 × 2 y 5 × 4 (primero el número que se suma y después las veces), datos de los factores en dos líneas, reto de 100 cofres con 2 monedas cada uno, seguido de su resolución en un paso independiente (2 × 100 = 200, etiquetas de monedas por cofre y cofres, sin suma ni imagen), tabla del 5 del 0 al 10 en dos columnas verticales y objetivo final de aprender las tablas del 0 al 10 en un paso independiente con letra más grande. Contenido alineado arriba, cuatro cofres compactos en una fila en el segundo ejemplo y altura común adaptada al ancho de pantalla. Botones Anterior/Siguiente con posición estable entre pasos y acceso final a Ver Tablas o Entrenamiento en una misma fila, con idéntica altura.
+- **💡 Aprender:** lección visual de once pasos: comparación inicial visual de sumar 8 diez veces con 8 × 10, dos retos de cofres con monedas, resolución por suma y después por multiplicación, ejemplos 3 × 2 y 5 × 4 (primero el número que se suma y después las veces), datos de los factores en dos líneas, reto de 100 cofres con 2 monedas cada uno, seguido de su resolución en un paso independiente (2 × 100 = 200, etiquetas de monedas por cofre y cofres, sin suma ni imagen), tabla del 5 del 0 al 10 en dos columnas verticales y objetivo final de aprender las tablas del 0 al 10 en un paso independiente con letra más grande. Descripciones centradas, bloque de texto de altura común para que los dibujos comiencen siempre a la misma altura, cuatro cofres compactos en una fila en el segundo ejemplo y altura común adaptada al ancho de pantalla. Botones Anterior/Siguiente con posición estable entre pasos y acceso final a Ver Tablas o Entrenamiento en una misma fila, con idéntica altura.
 - **📖 Ver Tablas:** repaso de las tablas del 0 al 10.
 - **💪 Entrenamiento:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
 
-| Desafío | Duración |
-| --- | ---: |
-| Misión rápida | 1 minuto |
-| Gran desafío | 3 minutos |
-| Desafío épico | 5 minutos |
-
-La misión empieza con una cuenta atrás de 3 segundos sin botón de cancelar que no consume tiempo de juego. Durante la misión se muestran el cronómetro, los puntos y los aciertos, con Reiniciar y Configurar Misión Especial; en entrenamiento, Reiniciar y Configurar Entrenamiento; al finalizar (sin repetir el reloj 00:00) aparecen los puntos, los aciertos, el título, la barra de niveles y una tabla con el récord personal (en puntos) y puesto de ranking actual para cada periodo.
+La misión dura **90 segundos** y comienza con una cuenta atrás de 3 segundos que no consume tiempo de juego. El reloj muestra segundos restantes (90 s a 0 s). Se muestran puntos y aciertos; al finalizar aparecen el título, la barra de niveles, los nuevos récords y puestos agrupados en filas centradas y la tabla detallada de marcas y puestos. Entrenamiento sigue sin límite de tiempo.
 
 ## Puntuación v3
 
@@ -65,15 +59,15 @@ El frontend y el backend calculan los puntos de forma independiente. El servidor
 
 ## 🏅 Títulos
 
-Los títulos **no dependen de la puntuación**: se mantienen vinculados al número de aciertos de cada misión. Los umbrales de 3 y 5 minutos son los de 1 minuto multiplicados por 3 y por 5 respectivamente.
+Los títulos **no dependen de la puntuación**: se mantienen vinculados al número de aciertos de cada misión.
 
-| Título | Color | 1 min | 3 min | 5 min |
-| --- | --- | ---: | ---: | ---: |
-| 📖 Aprendiz | Gris pizarra | 0 | 0 | 0 |
-| 🛡️ Guardián | Verde petróleo | 8 | 24 | 40 |
-| 🦸 Héroe | Índigo | 12 | 36 | 60 |
-| ⚡ Superhéroe | Magenta | 15 | 45 | 75 |
-| 🌟 Leyenda | Dorado | 18 | 54 | 90 |
+| Título | Color | Umbral (90 s) |
+| --- | --- | ---: |
+| 📖 Aprendiz | Gris pizarra | 0 |
+| 🛡️ Guardián | Verde petróleo | 12 |
+| 🦸 Héroe | Índigo | 18 |
+| ⚡ Superhéroe | Magenta | 24 |
+| 🌟 Leyenda | Dorado | 28 |
 
 El resultado indica «TU NIVEL ES» seguido del icono y nombre del nivel logrado. La barra final muestra los nombres e iconos centrados, con la flecha dentro del rango logrado. No muestra los límites numéricos entre títulos.
 
@@ -88,7 +82,7 @@ El resultado indica «TU NIVEL ES» seguido del icono y nombre del nivel logrado
 - El histórico de Mis récords se precarga en segundo plano al entrar en el menú, con una caché en memoria por jugador, sesión y periodo de 60 segundos. Los otros periodos se consultan al seleccionarlos. Las peticiones idénticas se comparten y una misión confirmada invalida solo los récords del jugador correspondiente y actualiza su histórico. Si aún no hay datos se muestra Cargando récords… sin bloquear la navegación.
 - **Editar** conserva el ID interno y la fecha de creación, permite cambiar el nombre, el código y la clase, y mantiene todos los récords. Los dispositivos autorizados conservan su sesión aunque cambie el número de acceso; los nuevos utilizan el código vigente.
 - Si se borran todas las sesiones y el jugador olvida su ID, puede crear otro perfil con un alias diferente. Comenzará con récords nuevos, sin borrar ni transferir los anteriores.
-- El listado público contiene el alias y la clase, no el código de acceso ni la fecha de creación. En Sheets, `Jugadores` conserva el ID interno único y permanente (`ID`), alias, estado, fecha de creación, `ID_ACCESO` y `GRUPO`. No se debe cambiar ni reutilizar el ID interno.
+- El listado público contiene el alias y la clase, no el código de acceso ni la fecha de creación. En Sheets, `Jugadores` conserva el ID interno único y permanente (`ID`), alias, estado, fecha de creación, `ID_ACCESO` y `GRUPO`. No se debe cambiar el ID interno de un jugador existente. El backend reserva una sola vez los huecos actuales de numeración que no tengan perfiles (incluidos inactivos) ni referencias en las hojas activas; los consume de menor a mayor y después continúa desde LAST_PLAYER_ID. Los ID reciclados reciben sesiones v3 de identidad nueva, incompatibles con sesiones antiguas de un jugador eliminado. El ID 1 queda reservado para la cuenta de prueba. No rellenar huecos manualmente.
 
 ## Grupos
 
@@ -120,38 +114,27 @@ La compatibilidad con selecciones antiguas se limita a los perfiles que ya exist
 
 **Limitación de seguridad:** antes de la identificación, la selección local no era una credencial; el servidor no puede demostrar que una solicitud de recuperación realmente procede de un navegador antiguo. Por eso un tercero que manipule el almacenamiento o invoque directamente la API podría recuperar un perfil elegible sin conocer su código mientras la compatibilidad esté abierta. Cuando los navegadores antiguos estén actualizados, el administrador puede ejecutar `cerrarMigracionLegada` para cerrar esta excepción sin afectar a los tokens ya guardados. `habilitarMigracionLegada` vuelve a abrirla para los mismos perfiles existentes; no amplía el conjunto a nuevas cuentas. No hay un límite de recuperaciones por jugador ni una fecha de caducidad automática. La interfaz normal siempre exige identificación en navegadores sin información local.
 
-## ⭐ Récords personales
+## ⭐ Mis récords
 
-Tarjetas por duración (1, 3 y 5 minutos) con puntos y número de tablas, sin título. Los récords diarios, semanales, mensuales e históricos se almacenan en `Records` por ID de jugador; se sincronizan entre dispositivos. Cada jugador conserva hasta 12 marcas, independientemente de si entra en el Top 20. Al terminar una misión se muestran los puntos de la mejor marca y el puesto actual en cada periodo, aunque esa misión no haya superado el récord. Se destaca un nuevo récord o un nuevo puesto cuando corresponde; si no está clasificado, se muestra Fuera del Top 20.
+Una marca por periodo de competición (histórico, mes, semana y día), en puntos y número de tablas. Se conserva la duración real en Sheets. La mejor marca de 60 o 90 segundos cuenta para el récord y el ranking; las marcas anteriores de 60 s permanecen hasta que se superen. Los récords de 180 y 300 segundos permanecen en Records según la caducidad habitual, pero no se mezclan en la nueva competición.
 
-## 🥇 Ranking global
+## 🥇 Ranking
 
-Top 20 independiente por duración y periodo. El selector muestra primero Histórico (selección inicial), después Hoy, Semana y Mes, igual que Mis récords.
+Top 20 por periodo, sin selector de duración. El filtro sigue el orden Histórico, Grupo (solo el propio), Mes, Semana y Día. Una sola consulta devuelve todos los rankings y la clase; se reutiliza la respuesta durante 60 segundos, se invalida al confirmar una misión o cambiar el periodo de calendario, y Actualizar permite refrescarla.
 
-| Periodo | Formato de ejemplo | Caducidad |
-| --- | --- | --- |
-| Histórico | Todos los tiempos | Sin caducidad automática |
-| Diario | 21 de diciembre del 2026 | Cada día a medianoche |
-| Semanal | Semana 52 | Cada lunes a medianoche |
-| Mensual | Diciembre | Primer día de cada mes |
+Los puntos se ordenan de mayor a menor, los fallos de menor a mayor y la fecha anterior primero en caso de empate. Cada jugador ocupa como máximo una posición por periodo. Los periodos usan Europe/Madrid y semanas ISO 8601. Las marcas caducadas se eliminan al consultar o guardar, no mediante una tarea programada.
 
-Los periodos usan `Europe/Madrid` y la numeración semanal ISO 8601.
+El ranking se reconstruye desde Records: excluye perfiles inactivos y la cuenta de prueba identificada por ID interno 1 (usuario_prueba), cuyos récords personales sí se guardan. En el resultado de cada misión de prueba se simula la posición que habría ocupado la partida actual, incluso si ya tenía una marca personal mejor; no se altera ninguna clasificación real.
 
-### Clasificación
+La clase es un histórico independiente entre los jugadores activos de la misma clase. No se crean hojas duplicadas. El resultado devuelve todos los puestos actuales y las mejoras, incluida la clase, si procede. La celebración agrupa los nuevos récords por puntos y los nuevos puestos por posición, en filas centradas. La cuenta de prueba muestra una nota de simulación.
 
-1. Mayor puntuación.
-2. Menor número de fallos, en caso de empate.
-3. Fecha y hora más antigua, si persiste el empate.
+## Sincronización de misiones sin conexión
 
-El mismo criterio se aplica a los récords personales. La bonificación aumenta con el número de tablas, aunque el valor medio de la selección también influye en la puntuación final. Cada jugador puede ocupar una única posición por duración y periodo. Una marca mejor sustituye a la anterior. Todas las misiones finalizadas optan a los cuatro periodos. Si el servidor confirma la entrada o la mejora de una posición en alguno de los cuatro rankings globales, el resultado muestra una celebración con los periodos y puestos logrados, siempre en una sola fila. La consulta de clase solo devuelve el puesto actual, no confirma si es nuevo.
+Una misión finalizada se guarda antes del envío en localStorage, separada por su identificador de envío, con el jugador, su credencial y la fecha de fin. Si no puede confirmarse, el registro permanece pendiente y el juego reintenta al recuperar la conexión, al volver a abrir el menú, al regresar a la pestaña y cada 30 segundos si está visible. Reintentar guardado también sirve. No se atribuye una misión de un antiguo ID reciclado a su nuevo dueño.
 
-Se conservan hasta 240 registros activos en `Ranking`, que se reconstruye desde los récords personales de los jugadores activos en cada consulta de ranking o envío de una misión. Los jugadores inactivos no ocupan puestos del Top 20: sus récords siguen guardados en `Records` (con la caducidad habitual de los periodos temporales). Los periodos caducados se eliminan al consultar o enviar resultados, no mediante una tarea programada.
+La API conserva la fecha de juego y solo incluye la misión en los periodos que sigan vigentes al sincronizar. Una misión atrasada puede mejorar el histórico; no modifica el día del envío si se jugó otro día. La fecha es proporcionada por el dispositivo y se valida contra el reloj del servidor. Los envíos usan acuses temporales y una fecha estable; repetir un envío no duplica puntuaciones ni filas de mejores marcas. Mientras no haya confirmación se informa de que la misión está pendiente, no se proclaman puestos nuevos.
 
-### Rankings históricos por clase
-
-En la pantalla de ranking, después de los cuatro periodos globales, aparece únicamente el histórico de la clase del jugador actual. Si su grupo es Ninguno, solo aparecen los periodos globales. Este filtro es de interfaz; la API de ranking continúa siendo pública. La duración se valida antes de consultar: se conserva la selección válida, se utiliza la duración de la misión al entrar desde su resultado o se selecciona 1 min si no hay una válida. En las clasificaciones, el grupo se muestra bajo el nombre y la fila del jugador actual se resalta en azul por su ID interno; la información pública de grupos se actualiza sin bloquear la tabla.
-
-Los rankings de clase son exclusivamente históricos, con un Top 20 independiente para 1, 3 y 5 minutos. Se calculan desde los mejores récords históricos de **todos los jugadores activos de la clase**, no desde los 20 primeros globales. Son vistas de `Records` que utilizan la pertenencia actual de `Jugadores`; no se crean hojas duplicadas ni se reinicia ninguna marca. El resultado de Misión Especial muestra los cuatro puestos globales y, si el jugador pertenece a una clase, su puesto histórico de clase como una fila adicional. Se consulta tras confirmar el guardado; si esta consulta falla, el récord y los puestos globales siguen confirmados. La clase utiliza el mismo récord personal histórico.
+Si el juego está cerrado, se sincroniza al volver a abrirlo con conexión. No se garantiza abrir la aplicación por primera vez sin red (no hay service worker). Si el navegador impide guardar localmente, la cola temporal permanece solo en memoria y se avisa de que no se debe cerrar el juego. Borrar los datos del sitio antes de sincronizar elimina las partidas pendientes.
 
 ## Navegación móvil
 
@@ -198,7 +181,8 @@ js/players.js          Listas, búsqueda, identificación, alta y edición de ju
 js/storage.js          Sesiones recordadas y último jugador seleccionado
 js/periods.js          Periodos y fechas
 js/records.js          Récords personales
-js/ranking.js          Ranking global y rankings históricos por clase
+js/ranking.js          Ranking, celebraciones y sincronización
+js/pending.js          Cola persistente de misiones pendientes
 js/api.js              Comunicación HTTP y recuperación de confirmaciones
 backend/Codigo.gs      Backend de Apps Script
 ```
@@ -211,7 +195,7 @@ El backend utiliza exclusivamente las hojas definitivas:
 | --- | --- |
 | `Jugadores` | Identidad, estado, fecha de alta, ID y grupo. |
 | `Records` | Mejores marcas personales por duración y periodo; fuente de datos del ranking. |
-| `Ranking` | Top 20 global por duración y periodo, reconstruido desde los récords vigentes. |
+| `Ranking` | Top 20 global por periodo, combinando las mejores marcas de 60 y 90 s. |
 
 Las migraciones de nombres y columnas de hojas anteriores ya no forman parte del backend. La API valida los encabezados de las hojas existentes y no utiliza archivos históricos como datos activos.
 
@@ -234,11 +218,11 @@ Los códigos de acceso o grupos pendientes en una fila existente se pueden compl
 2. Haz una copia de seguridad de Google Sheets.
 3. En Extensiones → Apps Script, sustituye el código completo por `backend/Codigo.gs` y guarda.
 4. En Implementar → Gestionar implementaciones, edita la implementación web actual, selecciona **Nueva versión** y publica manteniendo su URL.
-5. Recarga el juego y comprueba la lista de jugadores, los récords y el ranking.
+5. Ejecuta opcionalmente recalcularPuntuaciones() para reconstruir Ranking sin la cuenta de prueba, o espera a la primera consulta de ranking. Recarga el juego y comprueba la lista de jugadores, los récords y el ranking.
 
-No es necesario ejecutar ninguna función manual ni crear o renombrar pestañas. Se conservan las sesiones y las marcas. El sistema de puntuación sigue siendo v3.
+No es necesario ejecutar setup() ni crear o renombrar pestañas. Se conservan las sesiones existentes y los récords; la columna DURACION permanece. El backend devuelve missionVersion: 1 y duration: 90. Hasta desplegarlo, las misiones nuevas permanecen pendientes en el navegador. El sistema de puntuación sigue siendo v3.
 
-La consulta `?action=health` indica `scoreVersion: 3`, `receiptVersion: 1`, `authVersion: 1`, `groupsVersion: 1`, `accessVersion: 2`, `sessionVersion: 2` y `profileVersion: 1` y `legacyMigrationVersion: 4` (recuperación por navegador). Si falla el guardado de una misión, comprueba el motivo que aparece en el juego y el registro de ejecuciones de Apps Script.
+La consulta `?action=health` indica `scoreVersion: 3`, `receiptVersion: 1`, `authVersion: 1`, `groupsVersion: 1`, `accessVersion: 2`, `sessionVersion: 3` (sesiones v2 existentes y v3 para ID reciclados) y `profileVersion: 1` y `legacyMigrationVersion: 4` (recuperación por navegador). Si falla el guardado de una misión, comprueba el motivo que aparece en el juego y el registro de ejecuciones de Apps Script.
 
 ### Instalación desde cero
 
@@ -246,7 +230,7 @@ En una hoja nueva, ejecuta `setup` desde Apps Script y publica como aplicación 
 
 | ID | NOMBRE | ACTIVO | FECHA_CREACION | ID_ACCESO | GRUPO |
 | ---: | --- | --- | --- | ---: | --- |
-| 1 | Jugador 1 | TRUE | | 07 | Clase 2ºA |
+| 1 | usuario_prueba | TRUE | | 07 | Clase 2ºA |
 | 2 | Jugador 2 | TRUE | | 24 | Ninguno |
 
 Encabezados de `Ranking` y `Records` (en este orden): `ID_JUGADOR`, `NOMBRE`, `FECHA_HORA`, `DURACION`, `NUM_TABLAS`, `TABLAS`, `ACIERTOS`, `FALLOS`, `PERIODO`, `CLAVE_PERIODO`, `PUNTOS`.
@@ -256,11 +240,11 @@ Para probar localmente ejecuta `python -m http.server 8000` desde la carpeta y a
 ## Privacidad y limitaciones
 
 - El ID tiene solo 100 valores posibles. Es una identificación sencilla para evitar confusiones entre niños, **no una contraseña segura**. No utilizarlo para proteger información sensible.
-- El servidor limita a cinco intentos fallidos por jugador y bloquea otros intentos durante cinco minutos. Un perfil existente sin ID aún no está protegido: la primera persona que seleccione ese perfil puede elegir su código. Si no deseas permitirlo, asigna el código desde Google Sheets antes de compartir el juego. Emite una sesión firmada al identificar al jugador; las consultas de récord personal, la edición de perfiles, los cambios de grupo y los envíos de resultados requieren esa sesión. Las sesiones v2 están vinculadas al ID interno: cambiar el código de acceso no revoca los dispositivos autorizados. Los perfiles inactivos no pueden utilizar sus sesiones mientras sigan inactivos.
+- El servidor limita a cinco intentos fallidos por jugador y bloquea otros intentos durante cinco minutos. Un perfil existente sin ID aún no está protegido: la primera persona que seleccione ese perfil puede elegir su código. Si no deseas permitirlo, asigna el código desde Google Sheets antes de compartir el juego. Emite una sesión firmada al identificar al jugador; las consultas de récord personal, la edición de perfiles, los cambios de grupo y los envíos de resultados requieren esa sesión. Las sesiones v2 están vinculadas al ID interno y las v3 a la identidad del hueco reutilizado: cambiar el código de acceso no revoca los dispositivos autorizados. Los perfiles inactivos no pueden utilizar sus sesiones mientras sigan inactivos.
 - La lista de alias y grupos activos y los rankings son públicos; el ID y la fecha de alta no se facilitan en esas consultas. El administrador puede ver el código en Google Sheets. Conviene utilizar alias, especialmente para menores, y restringir el acceso de terceros a la hoja.
 - Un dispositivo compartido permite acceder sin código a cualquier jugador ya registrado en él. `localStorage` conserva la última selección y las sesiones (incluido el ID que se muestra en la cabecera) de los jugadores identificados en ese navegador. Si solo falta el ID en local pero se conserva la sesión firmada, el servidor devuelve el ID y se restaura. Al borrar todas las sesiones o utilizar un navegador nuevo, hay que introducir el ID vigente. Si se ha olvidado, se puede crear un perfil diferente sin recuperar los récords del anterior. Una selección local de versiones anteriores sin sesión firmada no demuestra identidad; la recuperación automática es una excepción de compatibilidad para los perfiles elegibles. Puede cerrarse manualmente desde Apps Script. Los récords siguen en Google Sheets.
 - No hay protección completa frente a altas masivas o aciertos manipulados desde un cliente modificado. El servidor recalcula los puntos, pero no verifica cada multiplicación.
-- Se necesita conexión a Internet para cargar jugadores, iniciar sesión y guardar resultados. Si el navegador pierde la respuesta de guardado, el juego consulta el acuse por GET y, si falta, reenvía una vez la misma misión. El backend usa un ID de envío y un acuse temporal en caché para evitar duplicados. Si no puede confirmarse, el botón Reintentar guardado reutiliza el ID mientras se conserva la pantalla de resultado. No hay cola persistente de partidas.
+- Se necesita conexión a Internet para cargar jugadores nuevos, identificarse en otro dispositivo y sincronizar resultados. Las misiones sin confirmar se guardan localmente según la sección Sincronización de misiones sin conexión.
 
 ## Licencia
 
@@ -268,4 +252,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261226.1` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261227.1` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261226.1">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261226.1">
-    <link rel="stylesheet" href="./css/learning.css?v=20261226.1">
+    <link rel="stylesheet" href="./css/styles.css?v=20261227.1">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261227.1">
+    <link rel="stylesheet" href="./css/learning.css?v=20261227.1">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -64,6 +64,7 @@
             <button class="competition" id="compete">🚀 Misión Especial</button>
             <button id="rankingButton">🥇 Ranking</button>
             <button class="secondary" id="recordsButton">⭐ Mis récords</button>
+            <p id="offlineStatus" class="offline-notice" role="status" hidden></p>
         </section>
 
         <!-- JUGADORES: primero los conocidos y luego el resto, sin duplicados. -->
@@ -199,19 +200,14 @@
         <section id="ranking" hidden>
             <div class="screen-description">
                 <h2 id="rankTitle">🏆 Ranking global</h2>
-                <p>Elige duración y periodo.</p>
+                <p>Consulta las mejores puntuaciones de Misión Especial.</p>
             </div>
             <div class="rankselect">
-                <select aria-label="Duración" id="rankDuration">
-                    <option value="60" selected>1 min</option>
-                    <option value="180">3 min</option>
-                    <option value="300">5 min</option>
-                </select>
                 <select aria-label="Ranking y periodo" id="rankPeriod">
                     <option value="all" selected>Histórico</option>
-                    <option value="day">Hoy</option>
-                    <option value="week">Semana</option>
                     <option value="month">Mes</option>
+                    <option value="week">Semana</option>
+                    <option value="day">Día</option>
                 </select>
             </div>
             <p id="rankStatus" role="status"></p>
@@ -219,18 +215,18 @@
             <button class="secondary" id="refreshRank">Actualizar</button>
         </section>
 
-        <!-- RÉCORDS PERSONALES: mejor marca por duración y periodo. -->
+        <!-- RÉCORDS PERSONALES: mejor marca de competición por periodo. -->
         <section id="records" hidden>
             <div class="screen-description">
                 <h2>⭐ Mis récords</h2>
-                <p>Tus mejores marcas en cada duración.</p>
+                <p>Tus mejores puntuaciones de Misión Especial.</p>
             </div>
             <div class="rankselect">
                 <select aria-label="Periodo" id="recordPeriod">
                     <option value="all">Histórico</option>
-                    <option value="day">Hoy</option>
-                    <option value="week">Semana</option>
                     <option value="month">Mes</option>
+                    <option value="week">Semana</option>
+                    <option value="day">Día</option>
                 </select>
             </div>
             <div id="recordContent"></div>
@@ -247,9 +243,11 @@
                 <span id="learnStep">Paso 1 de 11</span>
             </div>
             <div class="lesson-card" id="learnCard" aria-live="polite">
-                <h3 id="learnTitle"></h3>
-                <p id="learnDescription"></p>
-                <p id="learnNote" class="lesson-note" hidden></p>
+                <div class="lesson-heading" id="learnHeading">
+                    <h3 id="learnTitle"></h3>
+                    <p id="learnDescription"></p>
+                    <p id="learnNote" class="lesson-note" hidden></p>
+                </div>
                 <div id="learnGroups" class="lesson-groups" role="group" aria-label="Grupos de monedas"></div>
                 <div id="learnGiant" class="lesson-giant" hidden>
                     <div id="learnGiantGrid" class="lesson-giant-grid" role="img" aria-label="100 cofres con 2 monedas cada uno"></div>
@@ -318,7 +316,7 @@
                 <h2 id="setupTitle"></h2>
                 <p id="trainingHint">Practica a tu ritmo, sin límite de tiempo.</p>
                 <div id="rankingHint" class="mission-hint" hidden>
-                    <p><strong>Objetivo:</strong> consigue el mayor número de puntos.</p>
+                    <p><strong>Objetivo:</strong> consigue el mayor número de puntos en 90 segundos.</p>
                     <p><strong>Ranking:</strong> ¡si eres de los mejores, entras!</p>
                     <p><strong>+ Tablas</strong> = + Puntos</p>
                     <p><strong>+ Dificultad</strong> = + Puntos</p>
@@ -329,14 +327,6 @@
                 <div class="selection-actions">
                     <button type="button" id="all">Todas</button>
                     <button type="button" id="none">Ninguna</button>
-                </div>
-            </div>
-            <div id="duration" hidden>
-                <h2>Duración de la misión</h2>
-                <div class="times">
-                    <label><input checked name="time" type="radio" value="60"> 🚀 Misión rápida (1 min)</label>
-                    <label><input name="time" type="radio" value="180"> ⚔️ Gran desafío (3 min)</label>
-                    <label><input name="time" type="radio" value="300"> 🔥 Desafío épico (5 min)</label>
                 </div>
             </div>
             <button id="start">Empezar</button>
@@ -363,7 +353,7 @@
                     </div>
                 </nav>
             </div>
-            <div id="clock" role="timer" hidden>00:00</div>
+            <div id="clock" role="timer" hidden>90 s</div>
             <div class="stats" id="missionStats" hidden>
                 <div>Puntos <strong id="liveScore">0</strong></div>
                 <div>Aciertos <strong id="missionCorrect">0</strong></div>
@@ -396,12 +386,19 @@
             <div id="finalGraph" aria-label="Posición en la escala de rangos"></div>
             <p id="summary"></p>
             <p id="resultTables" class="hint"></p>
-            <!-- Celebración únicamente tras confirmar un nuevo puesto global. -->
+            <!-- Celebración: récords personales y posiciones agrupadas. -->
             <div class="rank-celebration" id="rankCelebration" role="status" aria-live="polite" hidden>
-                <span class="rank-celebration-icon" aria-hidden="true">🏆</span>
-                <h2>¡NUEVO PUESTO EN EL RANKING!</h2>
-                <p id="rankCongratulations"></p>
-                <div class="rank-celebration-places" id="rankCelebrationPlaces"></div>
+                <span id="achievementIcon" class="rank-celebration-icon" aria-hidden="true">🎉</span>
+                <h2 id="rankCongratulations"></h2>
+                <div class="achievement-section" id="recordCelebration" hidden>
+                    <h3>Nuevos récords personales</h3>
+                    <div class="rank-celebration-places" id="recordCelebrationPlaces"></div>
+                </div>
+                <div class="achievement-section" id="rankingCelebration" hidden>
+                    <h3>Nuevos puestos en el ranking</h3>
+                    <div class="rank-celebration-places" id="rankCelebrationPlaces"></div>
+                </div>
+                <p id="testRankingNotice" class="test-ranking-notice" hidden>Los puestos mostrados son simulados. El ranking no se actualiza para este jugador de prueba.</p>
             </div>
             <p id="personalResult" class="result-notice"></p>
             <p id="globalResult" class="result-notice" role="status"></p>
@@ -433,7 +430,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261226.1"
+    <script type="module" src="./js/app.js?v=20261227.1"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

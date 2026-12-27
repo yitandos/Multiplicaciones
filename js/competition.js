@@ -1,6 +1,6 @@
 // competition — Multiplicaciones
-import { $ } from './dom.js?v=20261226.1';
-import { show } from './navigation.js?v=20261226.1';
+import { $ } from './dom.js?v=20261227.1';
+import { show } from './navigation.js?v=20261227.1';
 export function countdown(beginGame) {
     show('countdown');
     const readyAt = Date.now() + 3000;
@@ -17,5 +17,5 @@ export function countdown(beginGame) {
     }, 50);
     return countdownTimer;
 }
-export function clockText(left) { return String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); }
+export function clockText(left) { return String(left) + ' s'; }
 export const feedback = { correct: 150, incorrect: 800 };
