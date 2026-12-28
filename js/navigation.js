@@ -1,11 +1,11 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261228.3';
-import { GROUPS } from './config.js?v=20261228.3';
-import { player } from './players.js?v=20261228.3';
-import { setGameViewport, initViewport } from './viewport.js?v=20261228.3';
-import { stop } from './game.js?v=20261228.3';
-import { syncPendingMissions } from './ranking.js?v=20261228.3';
-import { prefetchRecords } from './records.js?v=20261228.3';
+import { $ } from './dom.js?v=20261228.4';
+import { GROUPS } from './config.js?v=20261228.4';
+import { player } from './players.js?v=20261228.4';
+import { setGameViewport, initViewport } from './viewport.js?v=20261228.4';
+import { stop } from './game.js?v=20261228.4';
+import { syncPendingMissions } from './ranking.js?v=20261228.4';
+import { prefetchRecords } from './records.js?v=20261228.4';
 // La intro solo se utiliza en el primer arranque del documento.
 let initialLoading = true;
 // El encabezado reúne el perfil y las acciones disponibles en cada pantalla.

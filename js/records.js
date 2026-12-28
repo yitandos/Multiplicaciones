@@ -1,11 +1,11 @@
 // Récords personales — precarga de histórico y caché en memoria por sesión.
-import { $ } from './dom.js?v=20261228.3';
-import { fetchRecords } from './api.js?v=20261228.3';
-import { player, requestReidentification } from './players.js?v=20261228.3';
-import { show } from './navigation.js?v=20261228.3';
-import { periodLabel, keys } from './periods.js?v=20261228.3';
-import { MISSION_VERSION, TIMEZONE } from './config.js?v=20261228.3';
-import { SCORE_VERSION } from './scoring.js?v=20261228.3';
+import { $ } from './dom.js?v=20261228.4';
+import { fetchRecords } from './api.js?v=20261228.4';
+import { player, requestReidentification } from './players.js?v=20261228.4';
+import { show } from './navigation.js?v=20261228.4';
+import { periodLabel, keys } from './periods.js?v=20261228.4';
+import { MISSION_VERSION, TIMEZONE } from './config.js?v=20261228.4';
+import { SCORE_VERSION } from './scoring.js?v=20261228.4';
 
 const TTL = 60000;
 const cache = new Map();
