@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261227.2">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261227.2">
-    <link rel="stylesheet" href="./css/learning.css?v=20261227.2">
+    <link rel="stylesheet" href="./css/styles.css?v=20261228.1">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261228.1">
+    <link rel="stylesheet" href="./css/learning.css?v=20261228.1">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -247,6 +247,10 @@
                     <h3 id="learnTitle"></h3>
                     <p id="learnDescription"></p>
                     <p id="learnNote" class="lesson-note" hidden></p>
+                    <div id="learnGoal" class="lesson-goal" hidden>
+                        <p>Cuando aprendas estas tablas tendrás el <strong>poder de multiplicar cualquier número del mundo mundial</strong>.</p>
+                        <p>Practica hasta decir el resultado <strong>rápidamente</strong>, sin tener que hacer las sumas.</p>
+                    </div>
                 </div>
                 <div id="learnGroups" class="lesson-groups" role="group" aria-label="Grupos de monedas"></div>
                 <div id="learnGiant" class="lesson-giant" hidden>
@@ -274,10 +278,6 @@
                 <div id="learnTablePanel" class="lesson-example-table" hidden>
                     <h4 id="learnTableTitle"></h4>
                     <div id="learnTableRows" class="lesson-example-rows" role="list" aria-label="Tabla de multiplicar"></div>
-                </div>
-                <div id="learnGoal" class="lesson-goal" hidden>
-                    <p>Aprende las <strong>tablas del 0 al 10</strong>. Sirve para poder multiplicar cualquier número por cualquier otro.</p>
-                    <p>Practica hasta decir el resultado <strong>rápidamente</strong>, sin tener que hacer las sumas.</p>
                 </div>
             </div>
             <div class="lesson-navigation">
@@ -316,8 +316,8 @@
                 <h2 id="setupTitle"></h2>
                 <p id="trainingHint">Practica a tu ritmo, sin límite de tiempo.</p>
                 <div id="rankingHint" class="mission-hint" hidden>
-                    <p><strong>Objetivo:</strong> Dalo todo multiplicando en 90 segundos.</p>
-                    <p><strong>Ranking:</strong> ¡si eres de los mejores, entras!</p>
+                    <p><strong>Objetivo:</strong> Dalo todo en 90 segundos</p>
+                    <p><strong>Ranking:</strong> ¡Si eres de los mejores, entras!</p>
                     <div class="mission-bonuses">
                         <span><strong>+ Tablas</strong> = + Puntos</span>
                         <span><strong>+ Dificultad</strong> = + Puntos</span>
@@ -432,7 +432,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261227.2"
+    <script type="module" src="./js/app.js?v=20261228.1"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

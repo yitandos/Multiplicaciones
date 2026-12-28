@@ -229,7 +229,7 @@ main { --profile-button:64px; --switch-button:86px; }
 }
 @keyframes loading-spin { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion:reduce) { .loading-spinner { animation:none; } }
-.screen-description .mission-hint { display:grid; gap:4px; background:transparent; padding:0; text-align:left; font-size:14px; }
+.screen-description .mission-hint { display:grid; gap:4px; background:transparent; padding:0; text-align:center; font-size:14px; }
 .screen-description .mission-hint p { margin:0; }
 .mission-bonuses {
     display:flex; align-items:center; justify-content:center;
