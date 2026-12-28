@@ -1,7 +1,7 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
-import { $ } from './dom.js?v=20261228.2';
-import { show } from './navigation.js?v=20261228.2';
+import { $ } from './dom.js?v=20261228.3';
+import { show } from './navigation.js?v=20261228.3';
 
 const steps = [
     { number:8, times:10, title:'¿Qué es multiplicar?', intro:true,
@@ -31,7 +31,7 @@ const steps = [
         description:'2 monedas = número que multiplicamos\n100 cofres = veces que multiplicamos', data:true,
         product:true },
     { title:'¿Qué es una tabla de multiplicar?', table:5,
-        description:'Una tabla muestra los resultados de multiplicar un número por cada uno de los números del 0 al 10.' },
+        description:'Una tabla de multiplicar enseña los resultados de multiplicar un número por cada uno de los números del 0 al 10.' },
     { title:'🎯 ¡Domina las tablas!', goal:true,
         description:'Aprende las tablas del 0 al 10.' }
 ];
