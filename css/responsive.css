@@ -278,7 +278,7 @@ main { --profile-button:64px; --switch-button:86px; }
     overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
 }
 /* Indicador vertical independiente del scroll nativo (iOS lo oculta en reposo).
-   La guía fuera del contenido no tapa los botones ni los datos del ranking. */
+   El espacio reservado evita que la guía tape botones o columnas. */
 .scroll-frame {
     display:grid; grid-template-columns:minmax(0,1fr) 5px;
     align-items:stretch; gap:4px; min-width:0;
@@ -295,15 +295,32 @@ main { --profile-button:64px; --switch-button:86px; }
 .scroll-frame .player-list::-webkit-scrollbar { display:none; }
 .scroll-frame .rankscroll {
     min-width:0; overflow:auto; scrollbar-width:none;
-    border-radius:8px;
+    border-radius:0;
 }
-/* Solo la guía exterior; también en Safari y navegadores con barras nativas. */
+/* El ranking integra la guía dentro de su marco, solo en el cuerpo.
+   El canal de 9 px evita que la barra tape la última columna. */
+.rank-table-frame {
+    --rank-header-height:0px;
+    position:relative; grid-template-columns:minmax(0,1fr) 9px; gap:0;
+    border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; background:#fff;
+}
+.rank-table-frame::before {
+    content:""; position:absolute; box-sizing:border-box; top:0; right:0;
+    width:9px; height:var(--rank-header-height);
+    background:#f1f5f9; border-bottom:1px solid #e2e8f0; pointer-events:none;
+}
+.rank-table-frame .scroll-rail {
+    width:5px; justify-self:center;
+    margin-top:calc(var(--rank-header-height) + 2px); margin-bottom:2px;
+}
+/* Una única guía; también en Safari y navegadores con barras nativas. */
 .scroll-frame .rankscroll::-webkit-scrollbar { display:none; width:0; height:0; }
 .scroll-frame .ranktable { border-collapse:separate; border-spacing:0; }
 .scroll-frame .ranktable thead th {
     position:sticky; top:0; z-index:1; background:#f1f5f9;
 }
 .scroll-frame > [role="region"]:focus-visible { outline:2px solid #93c5fd; outline-offset:2px; }
+.rank-table-frame > [role="region"]:focus-visible { outline-offset:-2px; }
 .player-list .player-row {
     display:grid; grid-template-columns:minmax(0,1fr) 66px 18px 9px;
     align-items:center; gap:7px; min-height:40px; margin:0; padding:7px;

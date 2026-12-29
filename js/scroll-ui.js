@@ -1,11 +1,11 @@
 // Indicadores persistentes y límites de filas visibles en jugadores y ranking.
 // El navegador sigue gestionando el scroll táctil, horizontal y por teclado.
-import { $ } from './dom.js?v=20261229.6';
+import { $ } from './dom.js?v=20261229.7';
 
 const VIEWPORTS = ['knownPlayers','otherPlayers','rankContent'];
 const PLAYER_VISIBLE_ROWS = Object.freeze({knownPlayers:2,otherPlayers:5});
 const RANK_VISIBLE_ROWS = 7;
-let observer = null, observedTable = null;
+let observer = null, observedTable = null, rankHeaderHeight = 0;
 
 function fitPlayerList(id) {
     const viewport = $(id), limit = PLAYER_VISIBLE_ROWS[id];
@@ -27,19 +27,29 @@ function fitPlayerList(id) {
 }
 
 function fitRanking() {
-    const viewport = $('rankContent');
+    const viewport = $('rankContent'), frame = $('rankFrame');
     const table = viewport.children[0] || null;
+    frame.hidden = !table;
     if (observer && observedTable !== table) {
         if (observedTable) observer.unobserve(observedTable);
         observedTable = table;
         if (table) observer.observe(table);
     }
     const rows = table?.tBodies?.[0]?.rows;
-    if (!rows || rows.length <= RANK_VISIBLE_ROWS) {
+    if (!table) {
+        rankHeaderHeight = 0;
+        frame.style.setProperty('--rank-header-height','0px');
         viewport.style.maxHeight = '';
         return;
     }
     if (!viewport.clientWidth) return; // Todavía no es visible.
+    // La guía y su proporción se calculan solo sobre el cuerpo desplazable.
+    rankHeaderHeight = Math.ceil(table.tHead?.getBoundingClientRect().height || 0);
+    frame.style.setProperty('--rank-header-height',rankHeaderHeight + 'px');
+    if (!rows || rows.length <= RANK_VISIBLE_ROWS) {
+        viewport.style.maxHeight = '';
+        return;
+    }
     // Medir filas reales: algunos nombres/grupos ocupan más de una línea.
     if (typeof table.getBoundingClientRect !== 'function') return;
     const bottom = rows[RANK_VISIBLE_ROWS - 1].getBoundingClientRect().bottom;
@@ -51,7 +61,8 @@ function fitRanking() {
 
 function updateIndicator(id) {
     const viewport = $(id), rail = $(id+'Rail'), thumb = $(id+'Thumb');
-    const visible = viewport.clientHeight, total = viewport.scrollHeight;
+    const header = id === 'rankContent' ? rankHeaderHeight : 0;
+    const visible = viewport.clientHeight - header, total = viewport.scrollHeight - header;
     const overflow = total - visible;
     // Medir el desbordamiento real tras ajustar la altura de las filas.
     rail.hidden = !(visible > 0 && overflow > 1);
