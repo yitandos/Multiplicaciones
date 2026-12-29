@@ -1,9 +1,9 @@
-// Entrenamiento básico. Piloto local para el ID interno reservado de prueba.
-import { $ } from './dom.js?v=20261229.11';
-import { isTrainingTestPlayer, isRestrictedPlayer } from './config.js?v=20261229.11';
-import { state, completeSession } from './storage.js?v=20261229.11';
-import { show } from './navigation.js?v=20261229.11';
-import { focusAnswer } from './viewport.js?v=20261229.11';
+// Entrenamiento básico: aprendizaje y revisión local para jugadores identificados.
+import { $ } from './dom.js?v=20261229.12';
+import { isRestrictedPlayer } from './config.js?v=20261229.12';
+import { state, completeSession } from './storage.js?v=20261229.12';
+import { show } from './navigation.js?v=20261229.12';
+import { focusAnswer } from './viewport.js?v=20261229.12';
 
 // 9 fases de aprendizaje con tres operaciones cada una y una de repaso
 // completo y secuencial. Cada nueva multiplicación tiene ayuda didáctica.
@@ -24,7 +24,7 @@ let table = null, queue = [], marks = [], phaseIndex = 0, stepIndex = 0;
 let phaseFailed = false, reviewing = false, locked = false, lastAnswer = "";
 let helpTimer, nextTimer, helpAt = 0;
 export let basicActive = false;
-const allowed = () => isTrainingTestPlayer(state.current) && completeSession(state.current) && !isRestrictedPlayer(state.current);
+const allowed = () => completeSession(state.current) && !isRestrictedPlayer(state.current);
 const currentPhase = () => queue[phaseIndex];
 const currentStep = () => phases[currentPhase()]?.[stepIndex];
 const inGame = () => basicActive && allowed() && !$('basic-game').hidden;

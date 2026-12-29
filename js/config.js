@@ -1,8 +1,6 @@
 // config — Multiplicaciones
 export const API = 'https://script.google.com/macros/s/AKfycby-E52GLlqrcVfQgsCPKi-wnZLciV2F5mCCxUNdiFMf8a0X2BMRHnWNR8NGSMagSs16qg/exec';
 export const KEY = 'multiplicaciones.profiles.v2';
-// Piloto: ID interno reservado para usuario_prueba, no su código de acceso.
-export const isTrainingTestPlayer = id => Number(id) === 1;
 // Restricción temporal de perfiles por identificador interno (revisión manual).
 // Retirar el identificador al levantar la restricción o antes de reutilizarlo.
 const REVIEW_PLAYER_IDS = new Set([15]);
