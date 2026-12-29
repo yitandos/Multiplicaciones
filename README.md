@@ -116,7 +116,7 @@ La compatibilidad con selecciones antiguas se limita a los perfiles que ya exist
 
 ## Revisión temporal de cuentas
 
-La lista de identificadores internos en `js/config.js` permite restringir temporalmente un perfil sin borrar ni modificar sus registros. El acceso muestra un aviso y solo permite cambiar a jugadores ya guardados en ese navegador; no se ofrecen altas, identificaciones nuevas ni edición. Los envíos pendientes del perfil restringido se conservan hasta levantar la restricción. Retirar el identificador al finalizar la revisión o antes de reutilizarlo.
+La lista de identificadores internos en `js/config.js` permite restringir temporalmente un perfil sin borrar ni modificar sus registros. El acceso muestra un aviso y solo permite cambiar a jugadores ya guardados en ese navegador; no se ofrecen altas, identificaciones nuevas ni edición. Los envíos pendientes del perfil restringido se conservan hasta levantar la restricción. Retirar el identificador al finalizar la revisión o antes de reutilizarlo. Los avisos temporizados pueden reconocerse una sola vez por navegador: durante 20 segundos el botón de desbloqueo permanece oculto, sin contador. Al pulsarlo se guarda el reconocimiento local y se vuelve al flujo normal. Si se abandona la pantalla antes de desbloquear, el aviso sigue pendiente; borrar los datos del sitio o usar otro navegador permite que vuelva a aparecer.
 
 Esta medida se aplica en el cliente, no es un sistema automático de detección ni un bloqueo de la API. Una versión antigua, manipulación del cliente o un navegador sin la sesión guardada pueden eludir parte de la restricción. Para imponerla en cualquier cliente sería necesario modificar el backend.
 
@@ -258,4 +258,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261229.1` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261229.2` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

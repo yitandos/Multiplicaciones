@@ -250,6 +250,7 @@ main { --profile-button:64px; --switch-button:86px; }
 .account-review h2 { margin:0; color:#be123c; font-size:24px; }
 .account-review h3 { margin:0; font-size:16px; }
 .account-review p { margin:0; font-size:14px; line-height:1.5; }
+.review-unlock { background:#15803d; color:#fff; }
 
 /* ─── Selector de jugadores: listas acotadas con desplazamiento propio ── */
 .player-list-section { margin:14px 0 0; text-align:left; }

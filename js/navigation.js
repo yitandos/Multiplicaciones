@@ -1,14 +1,51 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261229.1';
-import { GROUPS, isRestrictedPlayer } from './config.js?v=20261229.1';
-import { state } from './storage.js?v=20261229.1';
-import { player } from './players.js?v=20261229.1';
-import { setGameViewport, initViewport } from './viewport.js?v=20261229.1';
-import { stop } from './game.js?v=20261229.1';
-import { syncPendingMissions } from './ranking.js?v=20261229.1';
-import { prefetchRecords } from './records.js?v=20261229.1';
+import { $ } from './dom.js?v=20261229.2';
+import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview } from './config.js?v=20261229.2';
+import { state } from './storage.js?v=20261229.2';
+import { player } from './players.js?v=20261229.2';
+import { setGameViewport, initViewport } from './viewport.js?v=20261229.2';
+import { stop } from './game.js?v=20261229.2';
+import { syncPendingMissions } from './ranking.js?v=20261229.2';
+import { prefetchRecords } from './records.js?v=20261229.2';
 // La intro solo se utiliza en el primer arranque del documento.
 let initialLoading = true;
+// El control permanece completamente oculto durante toda la espera.
+// Salir de la pantalla cancela su temporizador; nunca desbloquea otro perfil.
+let reviewId = null, reviewDeadline = 0, reviewTimer;
+function clearReviewTimer() {
+    clearTimeout(reviewTimer);
+    reviewId = null;
+    reviewDeadline = 0;
+    $('blockedUnlock').hidden = true;
+    $('blockedUnlock').disabled = true;
+}
+function updateReviewTimer(view) {
+    const id = state.current, delay = reviewDelay(id);
+    if (view !== 'blocked-player' || delay === null) {
+        clearReviewTimer();
+        return;
+    }
+    if (reviewId === id) return;
+    clearReviewTimer();
+    reviewId = id;
+    reviewDeadline = performance.now() + delay;
+    const reveal = () => {
+        if (reviewId !== id || state.current !== id || $('blocked-player').hidden) return;
+        const remaining = reviewDeadline - performance.now();
+        if (remaining > 0) { reviewTimer = setTimeout(reveal, Math.ceil(remaining)); return; }
+        $('blockedUnlock').hidden = false;
+        $('blockedUnlock').disabled = false;
+    };
+    reviewTimer = setTimeout(reveal, delay);
+}
+// Solo se reconoce un aviso de la misma cuenta, una vez cumplida la espera.
+export function unlockReview() {
+    if (reviewId === null || state.current !== reviewId || $('blocked-player').hidden ||
+        $('blockedUnlock').hidden || performance.now() < reviewDeadline) return false;
+    if (!acknowledgeReview(reviewId) && isRestrictedPlayer(reviewId)) return false;
+    clearReviewTimer();
+    return true;
+}
 // El encabezado reúne el perfil y las acciones disponibles en cada pantalla.
 function canGoHome(p) {
     return p && Number.isInteger(p.accessId) && GROUPS.includes(p.group);
@@ -38,6 +75,7 @@ export function show(id) {
     $('topNavigation').hidden = id !== 'game';
     $('gameActions').hidden = id !== 'game';
     setGameViewport(id === 'game');
+    updateReviewTimer(id);
     if (id === 'menu' && canGoHome(p)) { prefetchRecords(p); void syncPendingMissions(); }
 }
 

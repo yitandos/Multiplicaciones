@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261229.1';
-import { GROUPS, groupLabel, isRestrictedPlayer } from './config.js?v=20261229.1';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261229.1';
-import { show } from './navigation.js?v=20261229.1';
-import { active, stop } from './game.js?v=20261229.1';
+import { $ } from './dom.js?v=20261229.2';
+import { GROUPS, groupLabel, isRestrictedPlayer } from './config.js?v=20261229.2';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261229.2';
+import { show, unlockReview } from './navigation.js?v=20261229.2';
+import { active, stop } from './game.js?v=20261229.2';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261229.1';
+} from './api.js?v=20261229.2';
 
 let players = [], busy = false, loading = false, profileSupported = true;
 let listLoaded = false, refreshToken = 0;
@@ -405,6 +405,12 @@ function leaveGame(message) {
 }
 
 export function initPlayers() {
+    $('blockedUnlock').onclick = () => {
+        if (busy || loading || !unlockReview()) return;
+        // Reanudar el flujo normal: si faltan datos de un perfil antiguo se
+        // recuperan igual que en un inicio ordinario, sin inventar una sesión.
+        return openPlayers(true);
+    };
     $('switchPlayer').onclick = $('blockedChange').onclick = () => {
         if (!leaveGame('¿Cambiar de jugador? Se perderá la partida actual.')) return;
         $('playerCode').value = $('loginCode').value = $('editPlayerCode').value = '';
