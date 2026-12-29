@@ -126,7 +126,7 @@ Una marca por periodo de competición (histórico, mes, semana y día). Se muest
 
 ## 🥇 Ranking
 
-Top 20 por periodo, sin selector de duración, con título fijo «🥇 Ranking» y filtro centrado. Se muestran las primeras seis filas y la cabecera permanece fija al desplazarse verticalmente; una barra persistente indica si hay más puestos. La altura se adapta a las filas reales y se conserva el desplazamiento horizontal cuando es necesario. El filtro sigue el orden Histórico, Grupo (solo el propio), Mes, Semana y Día. Una sola consulta devuelve todos los rankings y la clase; se reutiliza la respuesta durante 60 segundos, se invalida al confirmar una misión o cambiar el periodo de calendario, y Actualizar permite refrescarla.
+Top 20 por periodo, sin selector de duración, con título fijo «🥇 Ranking», descripción breve y filtro centrado en la misma fila que Actualizar. Se muestran las primeras siete filas y la cabecera permanece fija al desplazarse verticalmente; una única barra exterior persistente indica si hay más puestos. La altura se adapta a las filas reales y se conserva el desplazamiento horizontal cuando es necesario. El filtro sigue el orden Histórico, Grupo (solo el propio), Mes, Semana y Día, con fechas en las propias opciones: Mes - Diciembre, Semana - 53 y Día - 29 dic 2026, por ejemplo. Una sola consulta devuelve todos los rankings y la clase; se reutiliza la respuesta durante 60 segundos, se invalida al confirmar una misión o cambiar el periodo de calendario, y Actualizar permite refrescarla.
 
 Los puntos se ordenan de mayor a menor, los fallos de menor a mayor y la fecha anterior primero en caso de empate. Cada jugador ocupa como máximo una posición por periodo. Los periodos usan Europe/Madrid y semanas ISO 8601. Las marcas caducadas se eliminan al consultar o guardar, no mediante una tarea programada.
 
@@ -259,4 +259,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261229.5` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261229.6` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

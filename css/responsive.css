@@ -237,8 +237,12 @@ main { --profile-button:64px; --switch-button:86px; }
     font-size:clamp(10px,3vw,13px); line-height:1.4;
 }
 .mission-bonuses span { white-space:nowrap; }
-#ranking .rankselect { justify-content:center; }
-#ranking #rankPeriod { flex:0 1 200px; width:min(100%,200px); }
+#ranking .rankselect { justify-content:center; align-items:stretch; gap:7px; }
+#ranking #rankPeriod { flex:0 1 220px; width:min(100%,220px); min-width:0; min-height:44px; padding:7px 6px; }
+#ranking #refreshRank {
+    flex:0 0 auto; width:auto; min-height:44px; margin:0;
+    padding:7px 10px; white-space:nowrap; font-size:14px;
+}
 
 /* Cuenta en revisión: aviso privado y única acción para cambiar de jugador. */
 .account-review {
@@ -290,10 +294,11 @@ main { --profile-button:64px; --switch-button:86px; }
 .scroll-frame .player-list { scrollbar-width:none; }
 .scroll-frame .player-list::-webkit-scrollbar { display:none; }
 .scroll-frame .rankscroll {
-    min-width:0; overflow:auto; scrollbar-width:thin;
+    min-width:0; overflow:auto; scrollbar-width:none;
     border-radius:8px;
 }
-.scroll-frame .rankscroll::-webkit-scrollbar:vertical { width:0; }
+/* Solo la guía exterior; también en Safari y navegadores con barras nativas. */
+.scroll-frame .rankscroll::-webkit-scrollbar { display:none; width:0; height:0; }
 .scroll-frame .ranktable { border-collapse:separate; border-spacing:0; }
 .scroll-frame .ranktable thead th {
     position:sticky; top:0; z-index:1; background:#f1f5f9;
