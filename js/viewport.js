@@ -1,5 +1,5 @@
 // Adaptación del juego al área visible real, incluso con el teclado de iOS.
-import { $ } from './dom.js?v=20261229.7';
+import { $ } from './dom.js?v=20261229.8';
 let playing = false, frame = 0;
 function syncViewport() {
     if (!playing) return;
@@ -35,8 +35,8 @@ export function setGameViewport(enabled) {
         frame = 0;
     }
 }
-export function focusAnswer() {
-    const answer = $('answer');
+export function focusAnswer(id = 'answer') {
+    const answer = $(id);
     if (document.activeElement !== answer) {
         try { answer.focus({ preventScroll:true }); }
         catch { answer.focus(); }
@@ -83,4 +83,5 @@ export function initViewport() {
     window.visualViewport?.addEventListener('resize', scheduleViewport);
     window.visualViewport?.addEventListener('scroll', scheduleViewport);
     $('answer').addEventListener('focus', scheduleViewport);
+    $('basicAnswer').addEventListener('focus', scheduleViewport);
 }

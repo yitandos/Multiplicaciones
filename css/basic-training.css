@@ -1,0 +1,36 @@
+/* Piloto de entrenamiento: todos los estilos están acotados a sus vistas. */
+#training-menu .training-option { min-height:64px; padding:12px; font-size:18px; line-height:1.3; }
+#training-menu .training-option small { display:block; font-size:13px; font-weight:500; margin-top:4px; }
+#training-menu #freeTraining { background:#087e76; }
+#basicTables { grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+#basicTables button { min-width:0; min-height:46px; padding:5px; font-size:20px; }
+#basic-game .basic-navigation { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+#basic-game .basic-navigation button { white-space:normal; }
+.basic-phases { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:3px; margin:9px 0 5px; }
+.basic-phase { display:grid; place-items:center; gap:0; border:1px solid #cbd5e1; border-radius:7px; background:#f8fafc; color:#475569; padding:3px 0; font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; }
+.basic-phase strong { font-size:15px; line-height:1; }
+.basic-phase.is-current { outline:2px solid #2563eb; outline-offset:0; }
+.basic-phase.is-ok { color:#15803d; background:#dcfce7; border-color:#86efac; }
+.basic-phase.is-failed { color:#b91c1c; background:#fee2e2; border-color:#fca5a5; }
+.basic-status { margin:6px 0; color:#475569; font-size:13px; font-weight:600; line-height:1.25; }
+#basicQuestion { margin:10px 0; font-size:clamp(28px,8.5vw,46px); line-height:1.15; font-weight:800; font-variant-numeric:tabular-nums; }
+#basicForm { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:8px; align-items:center; }
+#basicAnswer, #basicCheck, #basicContinue { width:100%; min-width:0; height:48px; margin:0; }
+#basicAnswer { text-align:center; font-size:32px; border:2px solid #93c5fd; border-radius:12px; padding:4px; }
+#basicCheck, #basicContinue { padding:0 6px; font-size:clamp(14px,4vw,17px); }
+#basicFeedback { min-height:1.25em; }
+#basicFeedback.ok { color:#15803d; }
+#basicFeedback.bad { color:#b91c1c; }
+#basicHelp { margin:0; min-height:38px; padding:5px; color:#92400e; background:#fef3c7; font-size:15px; }
+#basic-result .basic-phases { margin-block:14px; }
+#basic-result > button { font-size:16px; min-height:44px; padding:10px 8px; }
+.playing.compact-game #basic-game .basic-phases { margin:5px 0 3px; }
+.playing.compact-game #basicQuestion { margin:5px 0; font-size:clamp(25px,8vw,40px); }
+.playing.compact-game .basic-status { margin:3px 0; }
+.playing.compact-game #basicAnswer, .playing.compact-game #basicCheck, .playing.compact-game #basicContinue { height:43px; }
+.playing.tiny-game #basicAnswer, .playing.tiny-game #basicCheck, .playing.tiny-game #basicContinue { height:36px; }
+.playing.tiny-game #basicHelp { min-height:28px; padding:3px; }
+@media (max-width:350px) {
+    .basic-phase { font-size:10px; }
+    .basic-phase strong { font-size:13px; }
+}

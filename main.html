@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261229.7">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261229.7">
-    <link rel="stylesheet" href="./css/learning.css?v=20261229.7">
+    <link rel="stylesheet" href="./css/styles.css?v=20261229.8">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261229.8">
+    <link rel="stylesheet" href="./css/learning.css?v=20261229.8">
+    <link rel="stylesheet" href="./css/basic-training.css?v=20261229.8">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -338,6 +339,70 @@
             </div>
         </section>
 
+        <!-- Modalidades experimentales: solo para el ID interno de la cuenta de prueba. -->
+        <section id="training-menu" hidden>
+            <div class="screen-description">
+                <h2>💪 Entrenamiento</h2>
+                <p>Elige cómo quieres entrenar.</p>
+            </div>
+            <button id="basicTraining" type="button" class="training-option">📘 Entrenamiento básico
+                <small>Aprende una tabla paso a paso.</small>
+            </button>
+            <button id="advancedTraining" type="button" class="training-option competition" disabled>🧠 Entrenamiento avanzado
+                <small>Próximamente</small>
+            </button>
+            <button id="freeTraining" type="button" class="training-option">🎯 Entrenamiento libre
+                <small>Practica las tablas que quieras.</small>
+            </button>
+        </section>
+
+        <section id="basic-setup" hidden>
+            <div class="screen-description">
+                <h2>📘 Configurar entrenamiento básico</h2>
+                <p>Aprende una tabla en 10 fases. Practica las últimas multiplicaciones, memoriza la siguiente y termina repasando del 0 al 10.</p>
+                <p>Si necesitas ayuda, podrás pedirla tras 10 segundos. Al final repasarás las fases con errores o ayudas.</p>
+            </div>
+            <p><strong>Elige una tabla</strong></p>
+            <div id="basicTables" class="choices" role="group" aria-label="Elegir una tabla"></div>
+            <button id="basicStart" type="button" disabled>Empezar</button>
+            <button id="basicBack" type="button" class="secondary">Volver a Entrenamiento</button>
+        </section>
+
+        <section id="basic-game" hidden>
+            <div class="screen-description game-description">
+                <h2 id="basicTitle">📘 Entrenamiento básico</h2>
+                <nav class="navigation basic-navigation" aria-label="Navegación">
+                    <button id="basicRestart" type="button" class="secondary">Reiniciar</button>
+                    <button id="basicConfigure" type="button" class="secondary">Configurar entrenamiento</button>
+                </nav>
+            </div>
+            <div id="basicPhases" class="basic-phases" aria-label="Progreso de las 10 fases" role="list"></div>
+            <p id="basicPhaseLabel" class="basic-status" role="status"></p>
+            <div id="basicQuestion" role="status" aria-live="polite"></div>
+            <p id="basicExampleHint" class="basic-status" hidden>Memoriza esta multiplicación.</p>
+            <button id="basicContinue" type="button" hidden>Continuar</button>
+            <form id="basicForm">
+                <input id="basicAnswer" aria-label="Resultado" autocomplete="off" enterkeyhint="go"
+                       inputmode="numeric" autocorrect="off" autocapitalize="off" spellcheck="false"
+                       pattern="[0-9]+" placeholder="?" required type="text">
+                <button id="basicCheck" type="submit">Comprobar</button>
+            </form>
+            <p id="basicFeedback" class="basic-status" role="status"></p>
+            <button id="basicHelp" class="secondary" type="button" hidden>💡 Ayuda</button>
+        </section>
+
+        <section id="basic-result" hidden>
+            <div class="screen-description">
+                <h2 id="basicResultTitle"></h2>
+                <p id="basicResultMessage"></p>
+            </div>
+            <div id="basicResultPhases" class="basic-phases" aria-label="Resultado de las 10 fases" role="list"></div>
+            <p id="basicResultCount" class="basic-status"></p>
+            <button id="basicReview" type="button" hidden>Repasar fases con ✗</button>
+            <button id="basicAgain" type="button" class="secondary">Reiniciar</button>
+            <button id="basicResultConfigure" type="button" class="secondary">Configurar entrenamiento</button>
+        </section>
+
         <!-- CONFIGURACIÓN COMPARTIDA: entrenamiento y misión especial. -->
         <section id="setup" hidden>
             <div class="screen-description">
@@ -460,7 +525,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261229.7"
+    <script type="module" src="./js/app.js?v=20261229.8"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>
