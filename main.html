@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261229.8">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261229.8">
-    <link rel="stylesheet" href="./css/learning.css?v=20261229.8">
-    <link rel="stylesheet" href="./css/basic-training.css?v=20261229.8">
+    <link rel="stylesheet" href="./css/styles.css?v=20261229.9">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261229.9">
+    <link rel="stylesheet" href="./css/learning.css?v=20261229.9">
+    <link rel="stylesheet" href="./css/basic-training.css?v=20261229.9">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -359,9 +359,9 @@
         <section id="basic-setup" hidden>
             <div class="screen-description">
                 <h2>📘 Configurar entrenamiento básico</h2>
-                <p>Aprende una tabla en 10 fases. Practica las últimas multiplicaciones, memoriza la siguiente y termina repasando del 0 al 10.</p>
+                <p>Aprende una tabla en 10 fases. Practica las últimas multiplicaciones, escribe la siguiente con el resultado visible y termina repasando del 0 al 10.</p>
                 <p><strong>💡 Ayuda:</strong> si no sabes el resultado, tras 10 segundos aparecerá el botón Ayuda. Al pulsarlo, verás el resultado, pero tendrás que escribirlo tú.</p>
-                <p>Al final repasarás las fases en las que hayas fallado o utilizado la ayuda.</p>
+                <p>Si fallas, verás el resultado correcto durante 5 segundos antes de pasar a la siguiente multiplicación. Al final repasarás las fases en las que hayas fallado o pedido ayuda.</p>
             </div>
             <p><strong>Elige una tabla</strong></p>
             <div id="basicTables" class="choices" role="group" aria-label="Elegir una tabla"></div>
@@ -371,25 +371,27 @@
 
         <section id="basic-game" hidden>
             <div class="screen-description game-description">
-                <h2 id="basicTitle">📘 Entrenamiento básico</h2>
-                <nav class="navigation basic-navigation" aria-label="Navegación">
-                    <button id="basicRestart" type="button" class="secondary">Reiniciar</button>
-                    <button id="basicConfigure" type="button" class="secondary">Configurar entrenamiento</button>
-                </nav>
+                <h2>📘 Entrenamiento básico</h2>
+                <p id="basicTableDescription"></p>
             </div>
+            <nav class="navigation basic-navigation" aria-label="Navegación">
+                <button id="basicRestart" type="button" class="secondary">Reiniciar</button>
+                <button id="basicConfigure" type="button" class="secondary">Configurar entrenamiento</button>
+            </nav>
             <div id="basicPhases" class="basic-phases" aria-label="Progreso de las 10 fases" role="list"></div>
             <p id="basicPhaseLabel" class="basic-status" role="status"></p>
+            <div id="basicHelpRow">
+                <button id="basicHelp" class="secondary" type="button" hidden>💡 Ayuda</button>
+                <div id="basicHelpText" role="status" aria-live="polite"></div>
+            </div>
             <div id="basicQuestion" role="status" aria-live="polite"></div>
-            <p id="basicExampleHint" class="basic-status" hidden>Memoriza esta multiplicación.</p>
-            <button id="basicContinue" type="button" hidden>Continuar</button>
             <form id="basicForm">
                 <input id="basicAnswer" aria-label="Resultado" autocomplete="off" enterkeyhint="go"
                        inputmode="numeric" autocorrect="off" autocapitalize="off" spellcheck="false"
                        pattern="[0-9]+" placeholder="?" required type="text">
                 <button id="basicCheck" type="submit">Comprobar</button>
             </form>
-            <p id="basicFeedback" class="basic-status" role="status"></p>
-            <button id="basicHelp" class="secondary" type="button" hidden>💡 Ayuda</button>
+
         </section>
 
         <section id="basic-result" hidden>
@@ -526,7 +528,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261229.8"
+    <script type="module" src="./js/app.js?v=20261229.9"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

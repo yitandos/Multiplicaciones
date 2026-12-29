@@ -1,14 +1,14 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261229.8';
-import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview, isTrainingTestPlayer } from './config.js?v=20261229.8';
-import { state } from './storage.js?v=20261229.8';
-import { player } from './players.js?v=20261229.8';
-import { setGameViewport, initViewport } from './viewport.js?v=20261229.8';
-import { stop } from './game.js?v=20261229.8';
-import { stopBasic } from './basic-training.js?v=20261229.8';
-import { syncPendingMissions } from './ranking.js?v=20261229.8';
-import { prefetchRecords } from './records.js?v=20261229.8';
-import { refreshScrolls } from './scroll-ui.js?v=20261229.8';
+import { $ } from './dom.js?v=20261229.9';
+import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview, isTrainingTestPlayer } from './config.js?v=20261229.9';
+import { state } from './storage.js?v=20261229.9';
+import { player } from './players.js?v=20261229.9';
+import { setGameViewport, initViewport } from './viewport.js?v=20261229.9';
+import { stop } from './game.js?v=20261229.9';
+import { stopBasic } from './basic-training.js?v=20261229.9';
+import { syncPendingMissions } from './ranking.js?v=20261229.9';
+import { prefetchRecords } from './records.js?v=20261229.9';
+import { refreshScrolls } from './scroll-ui.js?v=20261229.9';
 // La intro solo se utiliza en el primer arranque del documento.
 let initialLoading = true;
 // El control permanece completamente oculto durante toda la espera.

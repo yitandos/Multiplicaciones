@@ -1,19 +1,19 @@
 // Entrenamiento básico. Piloto local para el ID interno reservado de prueba.
-import { $ } from './dom.js?v=20261229.8';
-import { isTrainingTestPlayer, isRestrictedPlayer } from './config.js?v=20261229.8';
-import { state, completeSession } from './storage.js?v=20261229.8';
-import { show } from './navigation.js?v=20261229.8';
-import { focusAnswer } from './viewport.js?v=20261229.8';
+import { $ } from './dom.js?v=20261229.9';
+import { isTrainingTestPlayer, isRestrictedPlayer } from './config.js?v=20261229.9';
+import { state, completeSession } from './storage.js?v=20261229.9';
+import { show } from './navigation.js?v=20261229.9';
+import { focusAnswer } from './viewport.js?v=20261229.9';
 
-// 9 fases de aprendizaje y una de repaso completo. La introducción no cuenta
-// como una pregunta: se muestra el resultado y después se pregunta sin él.
+// 9 fases de aprendizaje y una de repaso completo. Cada nueva multiplicación
+// se responde con el resultado visible, en la misma pregunta (ayuda didáctica).
 export function buildBasicPhases() {
     const phases = [];
     for (let n = 2; n <= 10; n++) {
         const first = n === 2 ? 0 : Math.max(1, n - 3);
         const steps = [];
         for (let b = first; b < n; b++) steps.push({ b, example:false });
-        steps.push({ b:n, example:true }, { b:n, example:false });
+        steps.push({ b:n, example:true });
         phases.push(steps);
     }
     phases.push(Array.from({ length:11 }, (_, b) => ({ b, example:false })));
@@ -40,6 +40,7 @@ export function stopBasic() {
     basicActive = false;
     locked = true;
     $('basicHelp').hidden = true;
+    $('basicHelpText').textContent = '';
 }
 function configure(resetSelection = false) {
     if (!allowed()) return;
@@ -79,7 +80,7 @@ function start(review = false) {
     phaseIndex = stepIndex = 0;
     phaseFailed = locked = false;
     basicActive = true;
-    $('basicTitle').textContent = '📘 Entrenamiento básico · Tabla del ' + table;
+    $('basicTableDescription').textContent = 'Tabla del ' + table;
     show('basic-game');
     renderStep();
 }
@@ -92,6 +93,10 @@ function updateHelp() {
     }
     $('basicHelp').hidden = false;
 }
+function showHelpResult() {
+    $('basicHelp').hidden = true;
+    $('basicHelpText').textContent = table + ' × ' + currentStep().b + ' = ' + table * currentStep().b;
+}
 function renderStep() {
     cancelTimers();
     if (!inGame()) return;
@@ -100,25 +105,23 @@ function renderStep() {
     $('basicPhaseLabel').textContent = (reviewing ? 'Repaso · ' : '') +
         'Fase ' + (phase + 1) + ' de ' + phases.length +
         (phase === 9 ? ' · Tabla completa' : '');
-    $('basicQuestion').textContent = table + ' × ' + step.b + ' = ' + (step.example ? table * step.b : '?');
-    $('basicQuestion').classList.toggle('ok', step.example);
-    $('basicFeedback').textContent = '';
-    $('basicFeedback').className = 'basic-status';
+    $('basicQuestion').textContent = table + ' × ' + step.b + ' = ?';
+    $('basicQuestion').classList.remove('ok');
+    $('basicQuestion').classList.remove('bad');
     $('basicHelp').hidden = true;
-    $('basicExampleHint').hidden = !step.example;
-    $('basicContinue').hidden = !step.example;
-    $('basicForm').hidden = step.example;
+    $('basicHelpText').textContent = '';
     $('basicAnswer').value = '';
     lastAnswer = '';
     $('basicCheck').removeAttribute('aria-disabled');
     locked = false;
-    if (!step.example) {
+    if (step.example) {
+        // La ayuda didáctica inicial es parte de la pregunta; no penaliza.
+        showHelpResult();
+    } else {
         helpAt = performance.now() + 10000;
         helpTimer = setTimeout(updateHelp, 10000);
-        focusAnswer('basicAnswer');
-    } else {
-        $('basicAnswer').blur();
     }
+    focusAnswer('basicAnswer');
 }
 function advance() {
     if (!inGame()) return;
@@ -136,8 +139,8 @@ function finish() {
     $('basicAnswer').blur();
     $('basicResultTitle').textContent = pending ? '¡Vamos a repasar!' : '🎉 ¡Tabla del ' + table + ' superada!';
     $('basicResultMessage').textContent = pending ?
-        'Repite las fases marcadas con ✗ hasta responderlas sin fallos ni ayuda.' :
-        'Has completado las 10 fases sin fallos ni ayuda en el último intento.';
+        'Repite las fases marcadas con ✗ hasta responderlas sin fallos ni pedir ayuda.' :
+        'Has completado las 10 fases sin fallos ni pedir ayuda en el último intento.';
     $('basicResultCount').textContent = (phases.length - pending) + ' de ' + phases.length + ' fases superadas';
     renderMarks('basicResultPhases');
     $('basicReview').hidden = pending === 0;
@@ -147,33 +150,29 @@ function finish() {
 function revealHelp() {
     if (!inGame() || locked || !helpAt || performance.now() < helpAt || $('basicHelp').hidden) return;
     phaseFailed = true;
-    $('basicFeedback').className = 'basic-status ok';
-    $('basicFeedback').textContent = 'Ayuda: ' + table + ' × ' + currentStep().b + ' = ' + table * currentStep().b;
+    helpAt = 0;
+    clearTimeout(helpTimer);
+    showHelpResult();
     focusAnswer('basicAnswer');
 }
 function submit(event) {
     event.preventDefault();
-    if (!inGame() || locked || currentStep().example) return;
+    if (!inGame() || locked) return;
     const answer = $('basicAnswer'), value = answer.value.trim();
     if (!/^\d+$/.test(value)) return;
-    if (Number(value) !== table * currentStep().b) {
-        phaseFailed = true;
-        $('basicFeedback').className = 'basic-status bad';
-        $('basicFeedback').textContent = '✗ Inténtalo otra vez.';
-        answer.value = '';
-        focusAnswer('basicAnswer');
-        return;
-    }
+    const correct = Number(value) === table * currentStep().b;
     locked = true;
     cancelTimers();
     $('basicHelp').hidden = true;
-    $('basicQuestion').textContent = table + ' × ' + currentStep().b + ' = ' + table * currentStep().b + ' ✓';
-    $('basicQuestion').classList.add('ok');
-    $('basicFeedback').textContent = '¡Correcto!';
-    $('basicFeedback').className = 'basic-status ok';
+    $('basicHelpText').textContent = '';
+    if (!correct) phaseFailed = true;
+    $('basicQuestion').textContent = table + ' × ' + currentStep().b + ' = ' + table * currentStep().b + (correct ? ' ✓' : ' ✗');
+    $('basicQuestion').classList.toggle('ok', correct);
+    $('basicQuestion').classList.toggle('bad', !correct);
     $('basicCheck').setAttribute('aria-disabled','true');
     lastAnswer = answer.value;
-    nextTimer = setTimeout(advance, 600);
+    focusAnswer('basicAnswer');
+    nextTimer = setTimeout(advance, correct ? 600 : 5000);
 }
 
 export function initBasicTraining() {
@@ -193,7 +192,6 @@ export function initBasicTraining() {
     $('basicRestart').onclick = $('basicAgain').onclick = () => start();
     $('basicConfigure').onclick = $('basicResultConfigure').onclick = () => configure();
     $('basicReview').onclick = () => start(true);
-    $('basicContinue').onclick = () => { if (inGame() && currentStep().example) advance(); };
     $('basicHelp').onclick = revealHelp;
     for (const id of ['basicCheck','basicHelp']) $(id).addEventListener('pointerdown', event => event.preventDefault());
     $('basicAnswer').addEventListener('input', () => { if (locked) $('basicAnswer').value = lastAnswer; });
