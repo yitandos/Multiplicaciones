@@ -7,7 +7,7 @@ const REVIEW_PLAYER_IDS = new Set([15]);
 // Avisos de una sola vez por navegador. Cambiar la clave permite emitir
 // otro aviso en el futuro sin afectar a los ya reconocidos.
 const TIMED_REVIEWS = new Map([
-    [12, { delay:20000, key:'multiplicaciones.review.v1.12.20261229' }]
+    [12, { delay:10000, key:'multiplicaciones.review.v1.12.20261229' }]
 ]);
 const acknowledgedReviews = new Set();
 function pendingReview(id) {

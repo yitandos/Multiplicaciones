@@ -74,7 +74,7 @@ El resultado indica «TU NIVEL ES» seguido del icono y nombre del nivel logrado
 ## 👤 Jugadores
 
 - La cabecera común muestra nombre, ID y grupo del jugador actual. El botón **Cambiar jugador** abre **Elegir jugador**: el directorio precargado y los jugadores guardados en local se muestran de inmediato; se refrescan silenciosamente si han pasado al menos 60 segundos. En el panel descriptivo aparecen **Editar jugador** (solo con un perfil identificado y completo) y **Crear jugador**. **Menú** permanece a la derecha de la cabecera cuando procede.
-- **Jugadores conocidos** aparecen primero (el actual en primer lugar y el resto A-Z); se reconocen por el candado abierto. Los **Otros jugadores** aparecen ordenados A-Z, con un buscador que no distingue tildes ni mayúsculas. Las listas tienen desplazamiento propio, con una barra visible siempre que no quepan todos los jugadores, incluso en Safari. Las clases aparecen alineadas junto al candado; si el jugador no tiene grupo, aparece Sin grupo. El apartado permanece visible aunque no haya jugadores guardados, con un mensaje informativo. La cruz junto a cada jugador conocido permite quitar su sesión de este navegador tras confirmar: el jugador vuelve a Otros jugadores y necesitará identificarse con su ID para entrar. Si era el actual, se limpia la selección. No se elimina su cuenta, sus récords ni su cola de misiones pendientes. La cruz no se ofrece desde una sesión bloqueada.
+- **Jugadores conocidos** aparecen primero (el actual en primer lugar y el resto A-Z); se reconocen por el candado abierto. Los **Otros jugadores** aparecen ordenados A-Z, con un buscador que no distingue tildes ni mayúsculas. Las listas muestran dos jugadores conocidos y cinco otros jugadores como máximo antes de hacer scroll, con una barra visible siempre que no quepan todos, incluso en Safari. La altura se ajusta a las filas reales. Las clases aparecen alineadas junto al candado; si el jugador no tiene grupo, aparece Sin grupo. El apartado permanece visible aunque no haya jugadores guardados, con un mensaje informativo. La cruz junto a cada jugador conocido permite quitar su sesión de este navegador tras confirmar: el jugador vuelve a Otros jugadores y necesitará identificarse con su ID para entrar. Si era el actual, se limpia la selección. No se elimina su cuenta, sus récords ni su cola de misiones pendientes. La cruz no se ofrece desde una sesión bloqueada.
 - **Crear jugador** abre una pantalla propia: nombre o alias de 2 a 30 caracteres, grupo e ID del 0 al 99. El ID permite entrar y recuperar los récords desde otros dispositivos y puede consultarse en la tarjeta del jugador, arriba del todo, en una sesión iniciada. Se recomienda un número fácil de recordar, como el día del cumpleaños. La ayuda del ID se muestra junto a su campo en el alta, identificación, asignación y edición. Se muestra con dos cifras (por ejemplo, 07); se admite escribir 7 o 07.
 - El nombre es único, ignorando mayúsculas/minúsculas y espacios redundantes, incluso entre jugadores inactivos. Distintos jugadores pueden elegir el mismo ID.
 - Si un perfil existente aún no tiene ID en Sheets, cuando se selecciona se pide elegirlo. Si ya tiene un código, un navegador nuevo deberá introducirlo. Para los jugadores con un código provisional que nunca han accedido, el administrador debe dejar vacía su celda `ID_ACCESO` antes de que elijan uno por primera vez.
@@ -116,7 +116,7 @@ La compatibilidad con selecciones antiguas se limita a los perfiles que ya exist
 
 ## Revisión temporal de cuentas
 
-La lista de identificadores internos en `js/config.js` permite restringir temporalmente un perfil sin borrar ni modificar sus registros. El acceso muestra un aviso y solo permite cambiar a jugadores ya guardados en ese navegador; no se ofrecen altas, identificaciones nuevas ni edición. Los envíos pendientes del perfil restringido se conservan hasta levantar la restricción. Retirar el identificador al finalizar la revisión o antes de reutilizarlo. Los avisos temporizados pueden reconocerse una sola vez por navegador: durante 20 segundos el botón de desbloqueo permanece oculto, sin contador. Al pulsarlo se guarda el reconocimiento local y se vuelve al flujo normal. Si se abandona la pantalla antes de desbloquear, el aviso sigue pendiente; borrar los datos del sitio o usar otro navegador permite que vuelva a aparecer.
+La lista de identificadores internos en `js/config.js` permite restringir temporalmente un perfil sin borrar ni modificar sus registros. El acceso muestra un aviso y solo permite cambiar a jugadores ya guardados en ese navegador; no se ofrecen altas, identificaciones nuevas ni edición. Los envíos pendientes del perfil restringido se conservan hasta levantar la restricción. Retirar el identificador al finalizar la revisión o antes de reutilizarlo. Los avisos temporizados pueden reconocerse una sola vez por navegador: durante 10 segundos el botón de desbloqueo permanece oculto, sin contador. Al pulsarlo se guarda el reconocimiento local y se vuelve al flujo normal. Si se abandona la pantalla antes de desbloquear, el aviso sigue pendiente; borrar los datos del sitio o usar otro navegador permite que vuelva a aparecer.
 
 Esta medida se aplica en el cliente, no es un sistema automático de detección ni un bloqueo de la API. Una versión antigua, manipulación del cliente o un navegador sin la sesión guardada pueden eludir parte de la restricción. Para imponerla en cualquier cliente sería necesario modificar el backend.
 
@@ -177,7 +177,7 @@ js/scoring.js          Dificultad, ocurrencia y cálculo de puntos
 js/dom.js              Acceso al DOM
 js/navigation.js       Navegación
 js/viewport.js         Ajuste del juego al área visible con teclado móvil
-js/scroll-ui.js        Barras visibles de desplazamiento y altura del ranking
+js/scroll-ui.js        Barras visibles de desplazamiento y límites de filas
 js/tables.js           Tablas y generación aleatoria
 js/learning.js         Lección visual interactiva
 js/game.js             Motor compartido
@@ -259,4 +259,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261229.4` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261229.5` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

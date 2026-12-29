@@ -270,10 +270,9 @@ main { --profile-button:64px; --switch-button:86px; }
 .player-list {
     display:grid; align-content:start; gap:4px; padding:4px;
     background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;
-    max-height:230px; max-height:clamp(112px,28vh,230px);
+    /* La altura se ajusta a las filas reales en scroll-ui.js. */
     overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
 }
-.player-list.is-long { height:230px; height:clamp(112px,28vh,230px); }
 /* Indicador vertical independiente del scroll nativo (iOS lo oculta en reposo).
    La guía fuera del contenido no tapa los botones ni los datos del ranking. */
 .scroll-frame {

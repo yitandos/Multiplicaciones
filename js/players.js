@@ -1,14 +1,14 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261229.4';
-import { GROUPS, groupLabel, isRestrictedPlayer } from './config.js?v=20261229.4';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261229.4';
-import { show, unlockReview } from './navigation.js?v=20261229.4';
-import { refreshScroll } from './scroll-ui.js?v=20261229.4';
-import { active, stop } from './game.js?v=20261229.4';
+import { $ } from './dom.js?v=20261229.5';
+import { GROUPS, groupLabel, isRestrictedPlayer } from './config.js?v=20261229.5';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261229.5';
+import { show, unlockReview } from './navigation.js?v=20261229.5';
+import { refreshScroll } from './scroll-ui.js?v=20261229.5';
+import { active, stop } from './game.js?v=20261229.5';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261229.4';
+} from './api.js?v=20261229.5';
 
 let players = [], busy = false, loading = false, profileSupported = true;
 let listLoaded = false, refreshToken = 0;
@@ -144,10 +144,9 @@ function playerRow(p) {
     row.append(name, group, lock, arrow);
     return row;
 }
-function renderList(id, list, total, emptyMessage) {
+function renderList(id, list, emptyMessage) {
     const el = $(id);
     el.replaceChildren(...list.map(playerRow));
-    el.classList.toggle('is-long', total > 5);
     if (!list.length && emptyMessage) {
         const empty = document.createElement('p');
         empty.className = 'player-empty';
@@ -169,8 +168,8 @@ function renderPlayers() {
         : 'Toca tu nombre para empezar.';
     const query = searchText($('playerSearch').value);
     $('knownPlayersSection').hidden = false;
-    renderList('knownPlayers', known, known.length, 'No se han encontrado jugadores guardados en este dispositivo.');
-    renderList('otherPlayers', others.filter(p => searchText(p.name).includes(query)), others.length,
+    renderList('knownPlayers', known, 'No se han encontrado jugadores guardados en este dispositivo.');
+    renderList('otherPlayers', others.filter(p => searchText(p.name).includes(query)),
         !listLoaded ? (directoryRequest ? 'Cargando…' : 'Lista aún no disponible.') : query ? 'No hay coincidencias.' : 'No hay otros jugadores.');
 }
 

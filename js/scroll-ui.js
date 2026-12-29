@@ -1,10 +1,30 @@
-// Indicadores de desplazamiento persistentes y límite de seis filas del ranking.
+// Indicadores persistentes y límites de filas visibles en jugadores y ranking.
 // El navegador sigue gestionando el scroll táctil, horizontal y por teclado.
-import { $ } from './dom.js?v=20261229.4';
+import { $ } from './dom.js?v=20261229.5';
 
 const VIEWPORTS = ['knownPlayers','otherPlayers','rankContent'];
+const PLAYER_VISIBLE_ROWS = Object.freeze({knownPlayers:2,otherPlayers:5});
 const RANK_VISIBLE_ROWS = 6;
 let observer = null, observedTable = null;
+
+function fitPlayerList(id) {
+    const viewport = $(id), limit = PLAYER_VISIBLE_ROWS[id];
+    if (viewport.children.length <= limit) {
+        viewport.style.maxHeight = '';
+        return;
+    }
+    if (!viewport.clientWidth) return; // Todavía no es visible.
+    const last = viewport.children[limit - 1];
+    // Incluir los márgenes interiores, huecos, bordes y alturas reales de las
+    // filas (nombre, grupo y botón de quitar sesión pueden ocupar varias líneas).
+    const rect = viewport.getBoundingClientRect();
+    const bottom = last.getBoundingClientRect().bottom;
+    const style = getComputedStyle(viewport);
+    const padding = parseFloat(style.paddingBottom) || 0;
+    const border = parseFloat(style.borderBottomWidth) || 0;
+    const height = Math.ceil(bottom - rect.top + viewport.scrollTop + padding + border);
+    if (height > 0) viewport.style.maxHeight = height + 'px';
+}
 
 function fitRanking() {
     const viewport = $('rankContent');
@@ -33,8 +53,7 @@ function updateIndicator(id) {
     const viewport = $(id), rail = $(id+'Rail'), thumb = $(id+'Thumb');
     const visible = viewport.clientHeight, total = viewport.scrollHeight;
     const overflow = total - visible;
-    // Medir desbordamiento real, no el número de elementos: cinco jugadores
-    // pueden no caber en una pantalla móvil de poca altura.
+    // Medir el desbordamiento real tras ajustar la altura de las filas.
     rail.hidden = !(visible > 0 && overflow > 1);
     if (rail.hidden) return;
     const size = Math.min(100, Math.max(100 * visible / total, 100 * 12 / visible));
@@ -45,6 +64,7 @@ function updateIndicator(id) {
 
 export function refreshScroll(id) {
     if (id === 'rankContent') fitRanking();
+    else if (id in PLAYER_VISIBLE_ROWS) fitPlayerList(id);
     updateIndicator(id);
 }
 export function refreshScrolls() {
