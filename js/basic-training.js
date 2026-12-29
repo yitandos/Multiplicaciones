@@ -1,9 +1,9 @@
 // Entrenamiento básico. Piloto local para el ID interno reservado de prueba.
-import { $ } from './dom.js?v=20261229.9';
-import { isTrainingTestPlayer, isRestrictedPlayer } from './config.js?v=20261229.9';
-import { state, completeSession } from './storage.js?v=20261229.9';
-import { show } from './navigation.js?v=20261229.9';
-import { focusAnswer } from './viewport.js?v=20261229.9';
+import { $ } from './dom.js?v=20261229.10';
+import { isTrainingTestPlayer, isRestrictedPlayer } from './config.js?v=20261229.10';
+import { state, completeSession } from './storage.js?v=20261229.10';
+import { show } from './navigation.js?v=20261229.10';
+import { focusAnswer } from './viewport.js?v=20261229.10';
 
 // 9 fases de aprendizaje y una de repaso completo. Cada nueva multiplicación
 // se responde con el resultado visible, en la misma pregunta (ayuda didáctica).
@@ -164,9 +164,15 @@ function submit(event) {
     locked = true;
     cancelTimers();
     $('basicHelp').hidden = true;
-    $('basicHelpText').textContent = '';
-    if (!correct) phaseFailed = true;
-    $('basicQuestion').textContent = table + ' × ' + currentStep().b + ' = ' + table * currentStep().b + (correct ? ' ✓' : ' ✗');
+    if (correct) {
+        $('basicHelpText').textContent = '';
+    } else {
+        phaseFailed = true;
+        // La corrección usa la misma fila y formato que la ayuda.
+        showHelpResult();
+    }
+    const shown = correct ? table * currentStep().b : (value.length <= 3 ? value : '?');
+    $('basicQuestion').textContent = table + ' × ' + currentStep().b + ' = ' + shown + (correct ? ' ✓' : ' ✗');
     $('basicQuestion').classList.toggle('ok', correct);
     $('basicQuestion').classList.toggle('bad', !correct);
     $('basicCheck').setAttribute('aria-disabled','true');
