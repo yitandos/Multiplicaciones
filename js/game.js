@@ -1,15 +1,15 @@
 // game — Multiplicaciones
-import { $ } from './dom.js?v=20261229.10';
-import { show } from './navigation.js?v=20261229.10';
-import { boxes, update, randomQuestion } from './tables.js?v=20261229.10';
-import { finalGraph, celebration, titleColor } from './titles.js?v=20261229.10';
-import { publishResult } from './ranking.js?v=20261229.10';
-import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261229.10';
-import { feedback as practiceFeedback } from './practice.js?v=20261229.10';
-import { focusAnswer } from './viewport.js?v=20261229.10';
-import { MISSION_DURATION, isRestrictedPlayer, isTrainingTestPlayer } from './config.js?v=20261229.10';
-import { state } from './storage.js?v=20261229.10';
-import { score, SCORE_VERSION } from './scoring.js?v=20261229.10';
+import { $ } from './dom.js?v=20261229.11';
+import { show } from './navigation.js?v=20261229.11';
+import { boxes, update, randomQuestion } from './tables.js?v=20261229.11';
+import { finalGraph, celebration, titleColor } from './titles.js?v=20261229.11';
+import { publishResult } from './ranking.js?v=20261229.11';
+import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261229.11';
+import { feedback as practiceFeedback } from './practice.js?v=20261229.11';
+import { focusAnswer } from './viewport.js?v=20261229.11';
+import { MISSION_DURATION, isRestrictedPlayer, isTrainingTestPlayer } from './config.js?v=20261229.11';
+import { state } from './storage.js?v=20261229.11';
+import { score, SCORE_VERSION } from './scoring.js?v=20261229.11';
 let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = MISSION_DURATION, locked = false, active = false, selected = [], lastAnswer = '';
 export function stop() { active = false; locked = true; clearTimeout(feedbackTimer); clearInterval(clockTimer); clearInterval(countdownTimer); }
 function trainingTitle() {

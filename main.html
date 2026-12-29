@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261229.10">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261229.10">
-    <link rel="stylesheet" href="./css/learning.css?v=20261229.10">
-    <link rel="stylesheet" href="./css/basic-training.css?v=20261229.10">
+    <link rel="stylesheet" href="./css/styles.css?v=20261229.11">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261229.11">
+    <link rel="stylesheet" href="./css/learning.css?v=20261229.11">
+    <link rel="stylesheet" href="./css/basic-training.css?v=20261229.11">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -359,7 +359,7 @@
         <section id="basic-setup" hidden>
             <div class="screen-description">
                 <h2>📘 Entrenamiento Básico</h2>
-                <p>Aprende una tabla en 10 fases. Practica las últimas multiplicaciones, escribe la siguiente con el resultado visible y termina repasando del 0 al 10.</p>
+                <p>Aprende una tabla en 10 fases. Practica tres multiplicaciones en cada fase de aprendizaje y termina repasando del 0 al 10 en orden.</p>
             </div>
             <p><strong>Elige una tabla</strong></p>
             <div id="basicTables" class="choices" role="group" aria-label="Elegir una tabla"></div>
@@ -399,7 +399,6 @@
             </div>
             <div id="basicResultPhases" class="basic-phases" aria-label="Resultado de las 10 fases" role="list"></div>
             <p id="basicResultCount" class="basic-status"></p>
-            <button id="basicReview" type="button" hidden>Repasar fases con ✗</button>
             <button id="basicAgain" type="button" class="secondary">Reiniciar</button>
             <button id="basicResultConfigure" type="button" class="secondary">Configurar entrenamiento</button>
         </section>
@@ -526,7 +525,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261229.10"
+    <script type="module" src="./js/app.js?v=20261229.11"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

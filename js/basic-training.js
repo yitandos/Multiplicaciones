@@ -1,16 +1,16 @@
 // Entrenamiento básico. Piloto local para el ID interno reservado de prueba.
-import { $ } from './dom.js?v=20261229.10';
-import { isTrainingTestPlayer, isRestrictedPlayer } from './config.js?v=20261229.10';
-import { state, completeSession } from './storage.js?v=20261229.10';
-import { show } from './navigation.js?v=20261229.10';
-import { focusAnswer } from './viewport.js?v=20261229.10';
+import { $ } from './dom.js?v=20261229.11';
+import { isTrainingTestPlayer, isRestrictedPlayer } from './config.js?v=20261229.11';
+import { state, completeSession } from './storage.js?v=20261229.11';
+import { show } from './navigation.js?v=20261229.11';
+import { focusAnswer } from './viewport.js?v=20261229.11';
 
-// 9 fases de aprendizaje y una de repaso completo. Cada nueva multiplicación
-// se responde con el resultado visible, en la misma pregunta (ayuda didáctica).
+// 9 fases de aprendizaje con tres operaciones cada una y una de repaso
+// completo y secuencial. Cada nueva multiplicación tiene ayuda didáctica.
 export function buildBasicPhases() {
     const phases = [];
     for (let n = 2; n <= 10; n++) {
-        const first = n === 2 ? 0 : Math.max(1, n - 3);
+        const first = n - 2;
         const steps = [];
         for (let b = first; b < n; b++) steps.push({ b, example:false });
         steps.push({ b:n, example:true });
@@ -80,7 +80,7 @@ function start(review = false) {
     phaseIndex = stepIndex = 0;
     phaseFailed = locked = false;
     basicActive = true;
-    $('basicTableDescription').textContent = 'Tabla del ' + table;
+    $('basicTableDescription').textContent = 'Tabla del ' + table + (reviewing ? ' - Revisión' : '');
     show('basic-game');
     renderStep();
 }
@@ -102,8 +102,7 @@ function renderStep() {
     if (!inGame()) return;
     const phase = currentPhase(), step = currentStep();
     renderMarks('basicPhases', phase);
-    $('basicPhaseLabel').textContent = (reviewing ? 'Repaso · ' : '') +
-        'Fase ' + (phase + 1) + ' de ' + phases.length +
+    $('basicPhaseLabel').textContent = 'Fase ' + (phase + 1) + ' de ' + phases.length +
         (phase === 9 ? ' · Tabla completa' : '');
     $('basicQuestion').textContent = table + ' × ' + step.b + ' = ?';
     $('basicQuestion').classList.remove('ok');
@@ -135,15 +134,17 @@ function advance() {
     else finish();
 }
 function finish() {
-    const pending = remaining().length;
+    // Al terminar cada vuelta, revisar automáticamente solo las fases
+    // pendientes. Las ✓ se conservan; una ✗ se repite hasta superarla.
+    if (remaining().length) {
+        start(true);
+        return;
+    }
     $('basicAnswer').blur();
-    $('basicResultTitle').textContent = pending ? '¡Vamos a repasar!' : '🎉 ¡Tabla del ' + table + ' superada!';
-    $('basicResultMessage').textContent = pending ?
-        'Repite las fases marcadas con ✗ hasta responderlas sin fallos ni pedir ayuda.' :
-        'Has completado las 10 fases sin fallos ni pedir ayuda en el último intento.';
-    $('basicResultCount').textContent = (phases.length - pending) + ' de ' + phases.length + ' fases superadas';
+    $('basicResultTitle').textContent = '🎉 ¡Tabla del ' + table + ' superada!';
+    $('basicResultMessage').textContent = 'Has completado las 10 fases sin fallos ni pedir ayuda en el último intento.';
+    $('basicResultCount').textContent = phases.length + ' de ' + phases.length + ' fases superadas';
     renderMarks('basicResultPhases');
-    $('basicReview').hidden = pending === 0;
     show('basic-result');
 }
 
@@ -197,7 +198,6 @@ export function initBasicTraining() {
     $('basicStart').onclick = () => start();
     $('basicRestart').onclick = $('basicAgain').onclick = () => start();
     $('basicConfigure').onclick = $('basicResultConfigure').onclick = () => configure();
-    $('basicReview').onclick = () => start(true);
     $('basicHelp').onclick = revealHelp;
     for (const id of ['basicCheck','basicHelp']) $(id).addEventListener('pointerdown', event => event.preventDefault());
     $('basicAnswer').addEventListener('input', () => { if (locked) $('basicAnswer').value = lastAnswer; });
