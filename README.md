@@ -74,7 +74,7 @@ El resultado indica «TU NIVEL ES» seguido del icono y nombre del nivel logrado
 ## 👤 Jugadores
 
 - La cabecera común muestra nombre, ID y grupo del jugador actual. El botón **Cambiar jugador** abre **Elegir jugador**: el directorio precargado y los jugadores guardados en local se muestran de inmediato; se refrescan silenciosamente si han pasado al menos 60 segundos. En el panel descriptivo aparecen **Editar jugador** (solo con un perfil identificado y completo) y **Crear jugador**. **Menú** permanece a la derecha de la cabecera cuando procede.
-- **Jugadores conocidos** aparecen primero (el actual en primer lugar y el resto A-Z); se reconocen por el candado abierto. Los **Otros jugadores** aparecen ordenados A-Z, con un buscador que no distingue tildes ni mayúsculas. Las listas tienen desplazamiento propio y las clases aparecen alineadas junto al candado; si el jugador no tiene grupo, aparece Sin grupo. El apartado permanece visible aunque no haya jugadores guardados, con un mensaje informativo. La cruz junto a cada jugador conocido permite quitar su sesión de este navegador tras confirmar: el jugador vuelve a Otros jugadores y necesitará identificarse con su ID para entrar. Si era el actual, se limpia la selección. No se elimina su cuenta, sus récords ni su cola de misiones pendientes. La cruz no se ofrece desde una sesión bloqueada.
+- **Jugadores conocidos** aparecen primero (el actual en primer lugar y el resto A-Z); se reconocen por el candado abierto. Los **Otros jugadores** aparecen ordenados A-Z, con un buscador que no distingue tildes ni mayúsculas. Las listas tienen desplazamiento propio, con una barra visible siempre que no quepan todos los jugadores, incluso en Safari. Las clases aparecen alineadas junto al candado; si el jugador no tiene grupo, aparece Sin grupo. El apartado permanece visible aunque no haya jugadores guardados, con un mensaje informativo. La cruz junto a cada jugador conocido permite quitar su sesión de este navegador tras confirmar: el jugador vuelve a Otros jugadores y necesitará identificarse con su ID para entrar. Si era el actual, se limpia la selección. No se elimina su cuenta, sus récords ni su cola de misiones pendientes. La cruz no se ofrece desde una sesión bloqueada.
 - **Crear jugador** abre una pantalla propia: nombre o alias de 2 a 30 caracteres, grupo e ID del 0 al 99. El ID permite entrar y recuperar los récords desde otros dispositivos y puede consultarse en la tarjeta del jugador, arriba del todo, en una sesión iniciada. Se recomienda un número fácil de recordar, como el día del cumpleaños. La ayuda del ID se muestra junto a su campo en el alta, identificación, asignación y edición. Se muestra con dos cifras (por ejemplo, 07); se admite escribir 7 o 07.
 - El nombre es único, ignorando mayúsculas/minúsculas y espacios redundantes, incluso entre jugadores inactivos. Distintos jugadores pueden elegir el mismo ID.
 - Si un perfil existente aún no tiene ID en Sheets, cuando se selecciona se pide elegirlo. Si ya tiene un código, un navegador nuevo deberá introducirlo. Para los jugadores con un código provisional que nunca han accedido, el administrador debe dejar vacía su celda `ID_ACCESO` antes de que elijan uno por primera vez.
@@ -126,7 +126,7 @@ Una marca por periodo de competición (histórico, mes, semana y día). Se muest
 
 ## 🥇 Ranking
 
-Top 20 por periodo, sin selector de duración, con título fijo «🥇 Ranking» y filtro centrado. El filtro sigue el orden Histórico, Grupo (solo el propio), Mes, Semana y Día. Una sola consulta devuelve todos los rankings y la clase; se reutiliza la respuesta durante 60 segundos, se invalida al confirmar una misión o cambiar el periodo de calendario, y Actualizar permite refrescarla.
+Top 20 por periodo, sin selector de duración, con título fijo «🥇 Ranking» y filtro centrado. Se muestran las primeras seis filas y la cabecera permanece fija al desplazarse verticalmente; una barra persistente indica si hay más puestos. La altura se adapta a las filas reales y se conserva el desplazamiento horizontal cuando es necesario. El filtro sigue el orden Histórico, Grupo (solo el propio), Mes, Semana y Día. Una sola consulta devuelve todos los rankings y la clase; se reutiliza la respuesta durante 60 segundos, se invalida al confirmar una misión o cambiar el periodo de calendario, y Actualizar permite refrescarla.
 
 Los puntos se ordenan de mayor a menor, los fallos de menor a mayor y la fecha anterior primero en caso de empate. Cada jugador ocupa como máximo una posición por periodo. Los periodos usan Europe/Madrid y semanas ISO 8601. Las marcas caducadas se eliminan al consultar o guardar, no mediante una tarea programada.
 
@@ -177,6 +177,7 @@ js/scoring.js          Dificultad, ocurrencia y cálculo de puntos
 js/dom.js              Acceso al DOM
 js/navigation.js       Navegación
 js/viewport.js         Ajuste del juego al área visible con teclado móvil
+js/scroll-ui.js        Barras visibles de desplazamiento y altura del ranking
 js/tables.js           Tablas y generación aleatoria
 js/learning.js         Lección visual interactiva
 js/game.js             Motor compartido
@@ -258,4 +259,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261229.3` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261229.4` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

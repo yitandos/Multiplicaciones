@@ -274,6 +274,32 @@ main { --profile-button:64px; --switch-button:86px; }
     overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
 }
 .player-list.is-long { height:230px; height:clamp(112px,28vh,230px); }
+/* Indicador vertical independiente del scroll nativo (iOS lo oculta en reposo).
+   La guía fuera del contenido no tapa los botones ni los datos del ranking. */
+.scroll-frame {
+    display:grid; grid-template-columns:minmax(0,1fr) 5px;
+    align-items:stretch; gap:4px; min-width:0;
+}
+.scroll-rail {
+    position:relative; min-height:0; border-radius:999px;
+    background:#e2e8f0; margin-block:2px; pointer-events:none;
+}
+.scroll-thumb {
+    position:absolute; left:0; right:0; top:0; border-radius:999px;
+    background:#64748b; min-height:8px;
+}
+.scroll-frame .player-list { scrollbar-width:none; }
+.scroll-frame .player-list::-webkit-scrollbar { display:none; }
+.scroll-frame .rankscroll {
+    min-width:0; overflow:auto; scrollbar-width:thin;
+    border-radius:8px;
+}
+.scroll-frame .rankscroll::-webkit-scrollbar:vertical { width:0; }
+.scroll-frame .ranktable { border-collapse:separate; border-spacing:0; }
+.scroll-frame .ranktable thead th {
+    position:sticky; top:0; z-index:1; background:#f1f5f9;
+}
+.scroll-frame > [role="region"]:focus-visible { outline:2px solid #93c5fd; outline-offset:2px; }
 .player-list .player-row {
     display:grid; grid-template-columns:minmax(0,1fr) 66px 18px 9px;
     align-items:center; gap:7px; min-height:40px; margin:0; padding:7px;

@@ -1,12 +1,13 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261229.3';
-import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview } from './config.js?v=20261229.3';
-import { state } from './storage.js?v=20261229.3';
-import { player } from './players.js?v=20261229.3';
-import { setGameViewport, initViewport } from './viewport.js?v=20261229.3';
-import { stop } from './game.js?v=20261229.3';
-import { syncPendingMissions } from './ranking.js?v=20261229.3';
-import { prefetchRecords } from './records.js?v=20261229.3';
+import { $ } from './dom.js?v=20261229.4';
+import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview } from './config.js?v=20261229.4';
+import { state } from './storage.js?v=20261229.4';
+import { player } from './players.js?v=20261229.4';
+import { setGameViewport, initViewport } from './viewport.js?v=20261229.4';
+import { stop } from './game.js?v=20261229.4';
+import { syncPendingMissions } from './ranking.js?v=20261229.4';
+import { prefetchRecords } from './records.js?v=20261229.4';
+import { refreshScrolls } from './scroll-ui.js?v=20261229.4';
 // La intro solo se utiliza en el primer arranque del documento.
 let initialLoading = true;
 // El control permanece completamente oculto durante toda la espera.
@@ -76,6 +77,7 @@ export function show(id) {
     $('gameActions').hidden = id !== 'game';
     setGameViewport(id === 'game');
     updateReviewTimer(id);
+    refreshScrolls();
     if (id === 'menu' && canGoHome(p)) { prefetchRecords(p); void syncPendingMissions(); }
 }
 

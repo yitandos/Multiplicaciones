@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261229.3">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261229.3">
-    <link rel="stylesheet" href="./css/learning.css?v=20261229.3">
+    <link rel="stylesheet" href="./css/styles.css?v=20261229.4">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261229.4">
+    <link rel="stylesheet" href="./css/learning.css?v=20261229.4">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -92,7 +92,12 @@
             </div>
             <div id="knownPlayersSection" class="player-list-section">
                 <h3>Jugadores conocidos</h3>
-                <div class="player-list" id="knownPlayers" aria-label="Jugadores conocidos"></div>
+                <div class="scroll-frame">
+                    <div class="player-list" id="knownPlayers" role="region" aria-label="Jugadores conocidos" tabindex="0"></div>
+                    <div class="scroll-rail" id="knownPlayersRail" aria-hidden="true" hidden>
+                        <span class="scroll-thumb" id="knownPlayersThumb"></span>
+                    </div>
+                </div>
             </div>
             <div id="otherPlayersSection" class="player-list-section">
                 <div class="player-list-heading">
@@ -103,7 +108,12 @@
                                placeholder="Buscar nombre…" autocomplete="off" autocapitalize="off" spellcheck="false">
                     </div>
                 </div>
-                <div class="player-list" id="otherPlayers" aria-label="Otros jugadores"></div>
+                <div class="scroll-frame">
+                    <div class="player-list" id="otherPlayers" role="region" aria-label="Otros jugadores" tabindex="0"></div>
+                    <div class="scroll-rail" id="otherPlayersRail" aria-hidden="true" hidden>
+                        <span class="scroll-thumb" id="otherPlayersThumb"></span>
+                    </div>
+                </div>
             </div>
             <p id="playerError" role="status" class="player-status"></p>
         </section>
@@ -224,7 +234,12 @@
                 </select>
             </div>
             <p id="rankStatus" role="status"></p>
-            <div class="rankscroll" id="rankContent"></div>
+            <div class="scroll-frame">
+                <div class="rankscroll" id="rankContent" role="region" aria-label="Clasificación" tabindex="0"></div>
+                <div class="scroll-rail" id="rankContentRail" aria-hidden="true" hidden>
+                    <span class="scroll-thumb" id="rankContentThumb"></span>
+                </div>
+            </div>
             <button class="secondary" id="refreshRank">Actualizar</button>
         </section>
 
@@ -445,7 +460,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261229.3"
+    <script type="module" src="./js/app.js?v=20261229.4"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

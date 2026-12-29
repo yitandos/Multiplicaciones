@@ -1,14 +1,15 @@
 // Ranking, resultado y sincronización de misiones pendientes.
-import { $ } from './dom.js?v=20261229.3';
-import { show } from './navigation.js?v=20261229.3';
-import { player, requestReidentification } from './players.js?v=20261229.3';
-import { state } from './storage.js?v=20261229.3';
-import { periods, PERIOD_ORDER, RANK_ORDER, TIMEZONE, GROUPS, MISSION_DURATION, MISSION_VERSION, groupLabel, isRestrictedPlayer } from './config.js?v=20261229.3';
-import { periodLabel, keys } from './periods.js?v=20261229.3';
-import { SCORE_VERSION, score } from './scoring.js?v=20261229.3';
-import { fetchRankings, submitResult, newSubmissionId } from './api.js?v=20261229.3';
-import { refreshPersonalRecords } from './records.js?v=20261229.3';
-import { keepMission, pendingMissions, removeMission, isVolatile } from './pending.js?v=20261229.3';
+import { $ } from './dom.js?v=20261229.4';
+import { show } from './navigation.js?v=20261229.4';
+import { refreshScroll } from './scroll-ui.js?v=20261229.4';
+import { player, requestReidentification } from './players.js?v=20261229.4';
+import { state } from './storage.js?v=20261229.4';
+import { periods, PERIOD_ORDER, RANK_ORDER, TIMEZONE, GROUPS, MISSION_DURATION, MISSION_VERSION, groupLabel, isRestrictedPlayer } from './config.js?v=20261229.4';
+import { periodLabel, keys } from './periods.js?v=20261229.4';
+import { SCORE_VERSION, score } from './scoring.js?v=20261229.4';
+import { fetchRankings, submitResult, newSubmissionId } from './api.js?v=20261229.4';
+import { refreshPersonalRecords } from './records.js?v=20261229.4';
+import { keepMission, pendingMissions, removeMission, isVolatile } from './pending.js?v=20261229.4';
 
 let resultId=null, syncing=null;
 const blocked=new Map(); // Token rechazado: no insistir hasta que se identifique otra vez.
@@ -287,7 +288,11 @@ function rankingEntry(group) {
 function drawRanking(out,selection,group,currentId) {
     const rows=out.rankings[selection], period=selection==='group'?'all':selection;
     $('rankStatus').textContent=periodLabel(period,out.periodKeys[period])+(rows.length?'':' - Todavía no hay resultados');
-    $('rankContent').replaceChildren(makeTable(rows,currentId,selection==='group'?group:null));
+    const viewport = $('rankContent');
+    viewport.replaceChildren(makeTable(rows,currentId,selection==='group'?group:null));
+    viewport.scrollTop = 0;
+    viewport.scrollLeft = 0;
+    refreshScroll('rankContent');
 }
 async function loadRanking() {
     if(isRestrictedPlayer(state.current)) { show('blocked-player'); return; }
@@ -297,7 +302,7 @@ async function loadRanking() {
     $('rankTitle').textContent='🥇 Ranking';
     const entry=rankingEntry(group);
     if(entry.value) drawRanking(entry.value,selection,group,currentId);
-    else { $('rankStatus').textContent='Cargando…'; $('rankContent').replaceChildren(); }
+    else { $('rankStatus').textContent='Cargando…'; $('rankContent').replaceChildren(); refreshScroll('rankContent'); }
     await entry.pending;
     if(token!==rankToken||$('ranking').hidden||String(player()?.id)!==String(currentId)||ownGroup()!==group) return;
     if(rankingCache.get(group||'')!==entry) return loadRanking();
