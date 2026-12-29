@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261229.2';
-import { GROUPS, groupLabel, isRestrictedPlayer } from './config.js?v=20261229.2';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261229.2';
-import { show, unlockReview } from './navigation.js?v=20261229.2';
-import { active, stop } from './game.js?v=20261229.2';
+import { $ } from './dom.js?v=20261229.3';
+import { GROUPS, groupLabel, isRestrictedPlayer } from './config.js?v=20261229.3';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261229.3';
+import { show, unlockReview } from './navigation.js?v=20261229.3';
+import { active, stop } from './game.js?v=20261229.3';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261229.2';
+} from './api.js?v=20261229.3';
 
 let players = [], busy = false, loading = false, profileSupported = true;
 let listLoaded = false, refreshToken = 0;
@@ -70,6 +70,23 @@ function updateControls() {
         $(id).disabled = waiting || restricted();
 }
 
+// Elimina la identificación local, nunca la cuenta ni las partidas pendientes.
+function forgetLocalSession(p) {
+    if (busy || loading || restricted() || $('players').hidden || !remembered(p)) return;
+    if (!confirm('¿Quitar la sesión de ' + p.name + ' de este dispositivo? Tendrás que introducir su ID para volver a entrar. Sus récords se conservan.')) return;
+    ++refreshToken;
+    // Si era el jugador actual, la cabecera se queda sin jugador seleccionado.
+    forgetPlayer(p.id);
+    if (loginTarget && String(loginTarget.id) === String(p.id)) loginTarget = null;
+    $('playerSearch').value = '';
+    updateHeader();
+    renderPlayers();
+    show('players');
+    updateControls();
+    if (storageOK) status('Sesión de ' + p.name + ' eliminada de este dispositivo.', true);
+    else status('No se pudo confirmar el cambio en el almacenamiento local.');
+}
+
 // Las dos listas comparten el mismo diseño. Solo se filtra la lista de otros jugadores.
 function playerRow(p) {
     const row = document.createElement('button');
@@ -106,8 +123,24 @@ function playerRow(p) {
     arrow.setAttribute('aria-hidden','true');
     row.setAttribute('aria-label', [p.name, group.textContent, current ? 'Jugador actual' : '',
         known ? 'Jugador conocido' : p.hasAccessId ? 'Identificación necesaria' : 'Elegir ID'].filter(Boolean).join(', '));
-    row.append(name, group, lock, arrow);
     row.onclick = () => choosePlayer(p);
+    if (known && !restricted()) {
+        // Dos botones hermanos, para que pulsar la cruz nunca seleccione al jugador.
+        const item = document.createElement('div');
+        item.className = 'player-known-row';
+        const forget = document.createElement('button');
+        forget.type = 'button';
+        forget.className = 'player-forget';
+        forget.disabled = busy || loading;
+        forget.textContent = '×';
+        forget.setAttribute('aria-label', 'Quitar sesión de ' + p.name);
+        forget.title = 'Quitar sesión local';
+        forget.onclick = () => forgetLocalSession(p);
+        row.append(name, group, lock);
+        item.append(row, forget);
+        return item;
+    }
+    row.append(name, group, lock, arrow);
     return row;
 }
 function renderList(id, list, total, emptyMessage) {
