@@ -240,6 +240,17 @@ main { --profile-button:64px; --switch-button:86px; }
 #ranking .rankselect { justify-content:center; }
 #ranking #rankPeriod { flex:0 1 200px; width:min(100%,200px); }
 
+/* Cuenta en revisión: aviso privado y única acción para cambiar de jugador. */
+.account-review {
+    display:grid; justify-items:center; gap:10px; padding:22px 14px;
+    background:#fff1f2; border:1px solid #fecdd3; border-radius:14px;
+    color:#881337; text-align:center;
+}
+.account-review-icon { font-size:42px; line-height:1; }
+.account-review h2 { margin:0; color:#be123c; font-size:24px; }
+.account-review h3 { margin:0; font-size:16px; }
+.account-review p { margin:0; font-size:14px; line-height:1.5; }
+
 /* ─── Selector de jugadores: listas acotadas con desplazamiento propio ── */
 .player-list-section { margin:14px 0 0; text-align:left; }
 .player-list-section h3 { font-size:13px; margin:0 0 6px; color:#334155; line-height:1.25; }

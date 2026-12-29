@@ -1,18 +1,20 @@
 // game — Multiplicaciones
-import { $ } from './dom.js?v=20261228.4';
-import { show } from './navigation.js?v=20261228.4';
-import { boxes, update, randomQuestion } from './tables.js?v=20261228.4';
-import { finalGraph, celebration, titleColor } from './titles.js?v=20261228.4';
-import { publishResult } from './ranking.js?v=20261228.4';
-import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261228.4';
-import { feedback as practiceFeedback } from './practice.js?v=20261228.4';
-import { focusAnswer } from './viewport.js?v=20261228.4';
-import { MISSION_DURATION } from './config.js?v=20261228.4';
-import { score, SCORE_VERSION } from './scoring.js?v=20261228.4';
+import { $ } from './dom.js?v=20261229.1';
+import { show } from './navigation.js?v=20261229.1';
+import { boxes, update, randomQuestion } from './tables.js?v=20261229.1';
+import { finalGraph, celebration, titleColor } from './titles.js?v=20261229.1';
+import { publishResult } from './ranking.js?v=20261229.1';
+import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261229.1';
+import { feedback as practiceFeedback } from './practice.js?v=20261229.1';
+import { focusAnswer } from './viewport.js?v=20261229.1';
+import { MISSION_DURATION, isRestrictedPlayer } from './config.js?v=20261229.1';
+import { state } from './storage.js?v=20261229.1';
+import { score, SCORE_VERSION } from './scoring.js?v=20261229.1';
 let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = MISSION_DURATION, locked = false, active = false, selected = [], lastAnswer = '';
 export function stop() { active = false; locked = true; clearTimeout(feedbackTimer); clearInterval(clockTimer); clearInterval(countdownTimer); }
 function setup(m) {
     stop();
+    if (isRestrictedPlayer(state.current)) { show('blocked-player'); return; }
     mode = m;
     $('setupTitle').textContent = m === 'competition' ? '🚀 Misión Especial' : '💪 Entrenamiento';
     $('rankingHint').hidden = m !== 'competition';
@@ -70,6 +72,7 @@ function next() {
 }
 function start() {
     stop();
+    if (isRestrictedPlayer(state.current)) { show('blocked-player'); return; }
     if (!selected.length)
         return;
     if (mode !== 'competition') {
@@ -80,6 +83,7 @@ function start() {
 }
 function beginGame() {
     stop();
+    if (isRestrictedPlayer(state.current)) { show('blocked-player'); return; }
     if (!selected.length)
         return;
     g = e = 0;

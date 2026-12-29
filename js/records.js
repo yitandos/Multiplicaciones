@@ -1,11 +1,11 @@
 // Récords personales — precarga de histórico y caché en memoria por sesión.
-import { $ } from './dom.js?v=20261228.4';
-import { fetchRecords } from './api.js?v=20261228.4';
-import { player, requestReidentification } from './players.js?v=20261228.4';
-import { show } from './navigation.js?v=20261228.4';
-import { periodLabel, keys } from './periods.js?v=20261228.4';
-import { MISSION_VERSION, TIMEZONE } from './config.js?v=20261228.4';
-import { SCORE_VERSION } from './scoring.js?v=20261228.4';
+import { $ } from './dom.js?v=20261229.1';
+import { fetchRecords } from './api.js?v=20261229.1';
+import { player, requestReidentification } from './players.js?v=20261229.1';
+import { show } from './navigation.js?v=20261229.1';
+import { periodLabel, keys } from './periods.js?v=20261229.1';
+import { MISSION_VERSION, TIMEZONE, isRestrictedPlayer } from './config.js?v=20261229.1';
+import { SCORE_VERSION } from './scoring.js?v=20261229.1';
 
 const TTL = 60000;
 const cache = new Map();
@@ -40,7 +40,7 @@ function recordEntry(p, period) {
 
 // La precarga no cambia de pantalla ni obliga a identificarse si falla.
 export function prefetchRecords(p = player()) {
-    if (p?.sessionToken) recordEntry(p, 'all');
+    if (p?.sessionToken && !isRestrictedPlayer(p.id)) recordEntry(p, 'all');
 }
 
 function drawRecords(out, period) {
@@ -82,6 +82,7 @@ function drawRecords(out, period) {
 
 async function renderRecords() {
     const p = player(), select = $('recordPeriod'), token = ++requestToken;
+    if (isRestrictedPlayer(p?.id)) { show('blocked-player'); return; }
     const period = ['all','day','week','month'].includes(select.value) ? select.value : 'all';
     select.value = period;
     const content = $('recordContent');

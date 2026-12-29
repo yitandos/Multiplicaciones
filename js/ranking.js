@@ -1,14 +1,14 @@
 // Ranking, resultado y sincronización de misiones pendientes.
-import { $ } from './dom.js?v=20261228.4';
-import { show } from './navigation.js?v=20261228.4';
-import { player, requestReidentification } from './players.js?v=20261228.4';
-import { state } from './storage.js?v=20261228.4';
-import { periods, PERIOD_ORDER, RANK_ORDER, TIMEZONE, GROUPS, MISSION_DURATION, MISSION_VERSION, groupLabel } from './config.js?v=20261228.4';
-import { periodLabel, keys } from './periods.js?v=20261228.4';
-import { SCORE_VERSION, score } from './scoring.js?v=20261228.4';
-import { fetchRankings, submitResult, newSubmissionId } from './api.js?v=20261228.4';
-import { refreshPersonalRecords } from './records.js?v=20261228.4';
-import { keepMission, pendingMissions, removeMission, isVolatile } from './pending.js?v=20261228.4';
+import { $ } from './dom.js?v=20261229.1';
+import { show } from './navigation.js?v=20261229.1';
+import { player, requestReidentification } from './players.js?v=20261229.1';
+import { state } from './storage.js?v=20261229.1';
+import { periods, PERIOD_ORDER, RANK_ORDER, TIMEZONE, GROUPS, MISSION_DURATION, MISSION_VERSION, groupLabel, isRestrictedPlayer } from './config.js?v=20261229.1';
+import { periodLabel, keys } from './periods.js?v=20261229.1';
+import { SCORE_VERSION, score } from './scoring.js?v=20261229.1';
+import { fetchRankings, submitResult, newSubmissionId } from './api.js?v=20261229.1';
+import { refreshPersonalRecords } from './records.js?v=20261229.1';
+import { keepMission, pendingMissions, removeMission, isVolatile } from './pending.js?v=20261229.1';
 
 let resultId=null, syncing=null;
 const blocked=new Map(); // Token rechazado: no insistir hasta que se identifique otra vez.
@@ -41,7 +41,7 @@ function pendingStatus(entry, text='') {
     $('retrySave').disabled=false;
 }
 function updatePendingNotice() {
-    const entries=pendingMissions(), n=entries.length;
+    const entries=pendingMissions().filter(e=>!isRestrictedPlayer(e.data.playerId)), n=entries.length;
     $('offlineStatus').hidden=!n;
     $('offlineStatus').textContent=n
         ? (entries.some(e=>isVolatile(e.data.submissionId))?'No cierres el juego: ': '')+
@@ -50,7 +50,7 @@ function updatePendingNotice() {
 }
 export function publishResult(result) {
     const p=player();
-    if(!p) return;
+    if(!p || isRestrictedPlayer(p.id)) return;
     const entry={
         data:{playerId:p.id,sessionToken:p.sessionToken,...result,finishedAt:result.finishedAt??Date.now(),submissionId:newSubmissionId()},
         name:p.name,
@@ -87,6 +87,8 @@ async function syncQueue(force=false) {
     // Procesar en orden de fecha, incluyendo otros jugadores conocidos.
     for(const entry of pendingMissions()) {
         const {data}=entry;
+        // Conservar las partidas de un perfil en revisión hasta su desbloqueo.
+        if(isRestrictedPlayer(data.playerId)) continue;
         if(!online()) { pendingStatus(entry); break; }
         refreshEntrySession(entry);
         if(!force&&blocked.get(data.submissionId)===data.sessionToken) continue;
@@ -288,6 +290,7 @@ function drawRanking(out,selection,group,currentId) {
     $('rankContent').replaceChildren(makeTable(rows,currentId,selection==='group'?group:null));
 }
 async function loadRanking() {
+    if(isRestrictedPlayer(state.current)) { show('blocked-player'); return; }
     const token=++rankToken, group=ownGroup(), currentId=player()?.id, select=$('rankPeriod');
     const selection=RANK_ORDER.includes(select.value)&&(select.value!=='group'||group)?select.value:'all';
     select.value=selection;

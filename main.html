@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261228.4">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261228.4">
-    <link rel="stylesheet" href="./css/learning.css?v=20261228.4">
+    <link rel="stylesheet" href="./css/styles.css?v=20261229.1">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261229.1">
+    <link rel="stylesheet" href="./css/learning.css?v=20261229.1">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -67,11 +67,23 @@
             <p id="offlineStatus" class="offline-notice" role="status" hidden></p>
         </section>
 
+        <!-- CUENTA EN REVISIÓN: no ofrece acceso a las modalidades del juego. -->
+        <section id="blocked-player" hidden>
+            <div class="account-review" role="alert">
+                <span class="account-review-icon" aria-hidden="true">⚠️</span>
+                <h2>Cuenta bloqueada</h2>
+                <h3>Sistema de detección de trampas</h3>
+                <p>Una de tus puntuaciones ha sido marcada para su revisión por una posible irregularidad.</p>
+                <p><strong>Contacta con el administrador para desbloquear tu cuenta.</strong></p>
+            </div>
+            <button class="secondary" id="blockedChange" type="button">Cambiar jugador</button>
+        </section>
+
         <!-- JUGADORES: primero los conocidos y luego el resto, sin duplicados. -->
         <section id="players" hidden>
             <div class="screen-description">
                 <h2>Elegir jugador</h2>
-                <p>Toca tu nombre para empezar.</p>
+                <p id="playerChoiceHint">Toca tu nombre para empezar.</p>
                 <div class="description-actions" aria-label="Acciones de jugadores">
                     <button class="secondary" id="editPlayer" type="button" hidden>Editar jugador</button>
                     <button id="newPlayer" type="button">+ Crear jugador</button>
@@ -432,7 +444,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261228.4"
+    <script type="module" src="./js/app.js?v=20261229.1"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

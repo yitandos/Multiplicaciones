@@ -1,11 +1,11 @@
 // app — Multiplicaciones
-import { initNavigation } from './navigation.js?v=20261228.4';
-import { initTables } from './tables.js?v=20261228.4';
-import { initLearning } from './learning.js?v=20261228.4';
-import { initGame } from './game.js?v=20261228.4';
-import { initPlayers, openPlayers } from './players.js?v=20261228.4';
-import { initRanking } from './ranking.js?v=20261228.4';
-import { initRecords } from './records.js?v=20261228.4';
+import { initNavigation } from './navigation.js?v=20261229.1';
+import { initTables } from './tables.js?v=20261229.1';
+import { initLearning } from './learning.js?v=20261229.1';
+import { initGame } from './game.js?v=20261229.1';
+import { initPlayers, openPlayers } from './players.js?v=20261229.1';
+import { initRanking } from './ranking.js?v=20261229.1';
+import { initRecords } from './records.js?v=20261229.1';
 try {
 initNavigation();
 initTables();

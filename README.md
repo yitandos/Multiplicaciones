@@ -114,6 +114,12 @@ La compatibilidad con selecciones antiguas se limita a los perfiles que ya exist
 
 **Limitación de seguridad:** antes de la identificación, la selección local no era una credencial; el servidor no puede demostrar que una solicitud de recuperación realmente procede de un navegador antiguo. Por eso un tercero que manipule el almacenamiento o invoque directamente la API podría recuperar un perfil elegible sin conocer su código mientras la compatibilidad esté abierta. Cuando los navegadores antiguos estén actualizados, el administrador puede ejecutar `cerrarMigracionLegada` para cerrar esta excepción sin afectar a los tokens ya guardados. `habilitarMigracionLegada` vuelve a abrirla para los mismos perfiles existentes; no amplía el conjunto a nuevas cuentas. No hay un límite de recuperaciones por jugador ni una fecha de caducidad automática. La interfaz normal siempre exige identificación en navegadores sin información local.
 
+## Revisión temporal de cuentas
+
+La lista de identificadores internos en `js/config.js` permite restringir temporalmente un perfil sin borrar ni modificar sus registros. El acceso muestra un aviso y solo permite cambiar a jugadores ya guardados en ese navegador; no se ofrecen altas, identificaciones nuevas ni edición. Los envíos pendientes del perfil restringido se conservan hasta levantar la restricción. Retirar el identificador al finalizar la revisión o antes de reutilizarlo.
+
+Esta medida se aplica en el cliente, no es un sistema automático de detección ni un bloqueo de la API. Una versión antigua, manipulación del cliente o un navegador sin la sesión guardada pueden eludir parte de la restricción. Para imponerla en cualquier cliente sería necesario modificar el backend.
+
 ## ⭐ Mis récords
 
 Una marca por periodo de competición (histórico, mes, semana y día). Se muestran los puntos, los aciertos, el número de tablas y la fecha y hora originales de la misión, sin etiqueta de duración anterior. Queda pendiente ampliar la API para mostrar las tablas concretas seleccionadas. Se conserva la duración real en Sheets. La mejor marca de 60 o 90 segundos cuenta para el récord y el ranking; las marcas anteriores de 60 s permanecen hasta que se superen. Los récords de 180 y 300 segundos permanecen en Records según la caducidad habitual, pero no se mezclan en la nueva competición.
@@ -252,4 +258,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261228.4` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261229.1` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

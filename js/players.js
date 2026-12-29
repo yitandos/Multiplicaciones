@@ -1,13 +1,13 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20261228.4';
-import { GROUPS, groupLabel } from './config.js?v=20261228.4';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261228.4';
-import { show } from './navigation.js?v=20261228.4';
-import { active, stop } from './game.js?v=20261228.4';
+import { $ } from './dom.js?v=20261229.1';
+import { GROUPS, groupLabel, isRestrictedPlayer } from './config.js?v=20261229.1';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20261229.1';
+import { show } from './navigation.js?v=20261229.1';
+import { active, stop } from './game.js?v=20261229.1';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20261228.4';
+} from './api.js?v=20261229.1';
 
 let players = [], busy = false, loading = false, profileSupported = true;
 let listLoaded = false, refreshToken = 0;
@@ -17,6 +17,14 @@ let loginTarget = null, loginIntent = 'menu', loginMode = 'login';
 let groupEditDestination = 'menu';
 const sortPlayers = list => [...list].sort((a,b) => a.name.localeCompare(b.name, 'es', { sensitivity:'base', numeric:true }));
 const remembered = p => Boolean(state.sessions[String(p.id)]) || legacyPlayerId === String(p.id);
+const restricted = () => isRestrictedPlayer(state.current);
+function showReview(id = state.current) {
+    state.current = String(id);
+    persist();
+    updateHeader();
+    show('blocked-player');
+    updateControls();
+}
 const searchText = text => String(text).normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('es').trim();
 const formatCode = code => String(code).padStart(2, '0');
 players = sortPlayers(cachedPlayers());
@@ -53,13 +61,13 @@ function status(message = '', success = false) {
 
 function updateControls() {
     const waiting = loading || busy;
-    for (const id of ['switchPlayer','editPlayer','topHome','newPlayer','playerSearch','backToPlayers','createAnother'])
-        $(id).disabled = waiting;
+    for (const id of ['switchPlayer','blockedChange','editPlayer','topHome','newPlayer','playerSearch','backToPlayers','createAnother'])
+        $(id).disabled = waiting || (restricted() && !['switchPlayer','blockedChange'].includes(id));
     for (const id of ['knownPlayers','otherPlayers'])
         $(id).querySelectorAll('button').forEach(button => button.disabled = waiting);
     for (const id of ['savePlayer','loginButton','playerName','playerCode','loginCode','newPlayerGroup',
         'editPlayerGroup','saveGroup','editPlayerName','editPlayerCode','editProfileGroup','saveProfile'])
-        $(id).disabled = waiting;
+        $(id).disabled = waiting || restricted();
 }
 
 // Las dos listas comparten el mismo diseño. Solo se filtra la lista de otros jugadores.
@@ -117,7 +125,13 @@ function renderPlayers() {
     const known = players.filter(remembered);
     // El jugador actual, si lo hay, va primero; los demás permanecen ordenados A-Z.
     known.sort((a,b) => Number(String(b.id) === state.current) - Number(String(a.id) === state.current));
-    const others = players.filter(p => !remembered(p));
+    const limited = restricted();
+    const others = limited ? [] : players.filter(p => !remembered(p));
+    $('otherPlayersSection').hidden = limited;
+    $('newPlayer').hidden = limited;
+    $('playerChoiceHint').textContent = limited
+        ? 'Solo puedes elegir jugadores ya guardados en este dispositivo.'
+        : 'Toca tu nombre para empezar.';
     const query = searchText($('playerSearch').value);
     $('knownPlayersSection').hidden = false;
     renderList('knownPlayers', known, known.length, 'No se han encontrado jugadores guardados en este dispositivo.');
@@ -141,7 +155,9 @@ function acceptSession(out, expectedId = null, destination = 'menu') {
     rememberPlayer(p.id, out.sessionToken, p.accessId, p.name, p.group);
     $('playerCode').value = $('loginCode').value = '';
     updateHeader();
-    if (p.accessId === null) {
+    if (isRestrictedPlayer(p.id)) {
+        showReview(p.id);
+    } else if (p.accessId === null) {
         showLogin(publicPlayer, '', destination, 'assign');
     } else if (p.group === null) {
         groupEditDestination = destination;
@@ -162,6 +178,8 @@ function acceptSession(out, expectedId = null, destination = 'menu') {
 }
 
 function showLogin(p, message = '', intent = 'menu', mode = p.hasAccessId === false ? 'assign' : 'login') {
+    // Una sesión bloqueada no puede añadir ni volver a identificar jugadores.
+    if (restricted()) { showReview(); return; }
     loginTarget = p;
     loginIntent = intent;
     loginMode = mode;
@@ -187,13 +205,14 @@ function enterCached(id) {
     persist();
     updateHeader();
     show('menu');
+    updateControls();
     return true;
 }
 
 // Solo una respuesta explícita de sesión inválida obliga a identificarse
 // otra vez. Un error de red no borra el perfil guardado.
 export function requestReidentification(p, destination = 'menu', message = '') {
-    if (!p || String(state.current) !== String(p.id) ||
+    if (restricted() || !p || String(state.current) !== String(p.id) ||
         state.sessions[String(p.id)]?.sessionToken !== p.sessionToken) return false;
     ++refreshToken;
     ++directoryRevision;
@@ -205,6 +224,7 @@ export function requestReidentification(p, destination = 'menu', message = '') {
 }
 
 async function tryRemembered(p, intent = 'menu') {
+    if (isRestrictedPlayer(p.id) && remembered(p)) { showReview(p.id); return; }
     const session = state.sessions[String(p.id)];
     if (!session) {
         if (legacyPlayerId === String(p.id)) {
@@ -282,6 +302,11 @@ function refreshDirectory() {
 
 export async function openPlayers(auto = false) {
     if (busy || loading) return;
+    if (auto && restricted()) {
+        showReview();
+        void refreshDirectory();
+        return;
+    }
     if (auto && enterCached(state.current)) {
         // El menú se muestra antes de iniciar la petición de lista pública.
         void refreshDirectory();
@@ -335,7 +360,8 @@ export async function openPlayers(auto = false) {
 }
 
 async function choosePlayer(p, intent = 'menu') {
-    if (busy || loading) return;
+    if (busy || loading || (restricted() && (intent !== 'menu' || !remembered(p)))) return;
+    if (isRestrictedPlayer(p.id) && remembered(p)) { showReview(p.id); return; }
     ++refreshToken;
     status();
     if (intent === 'menu' && enterCached(p.id)) return;
@@ -365,7 +391,7 @@ function formProfile(nameId, codeId, groupId, errorId) {
     return { name, code, group };
 }
 function openCreate() {
-    if (busy || loading) return;
+    if (busy || loading || restricted()) return;
     ++refreshToken;
     $('playerName').value = $('playerCode').value = '';
     $('createPlayerError').textContent = '';
@@ -379,14 +405,14 @@ function leaveGame(message) {
 }
 
 export function initPlayers() {
-    $('switchPlayer').onclick = () => {
+    $('switchPlayer').onclick = $('blockedChange').onclick = () => {
         if (!leaveGame('¿Cambiar de jugador? Se perderá la partida actual.')) return;
         $('playerCode').value = $('loginCode').value = $('editPlayerCode').value = '';
         openPlayers();
     };
     $('editPlayer').onclick = () => {
         const p = player();
-        if (!p || busy || loading || $('players').hidden) return;
+        if (!p || busy || loading || restricted() || $('players').hidden) return;
         if (!profileSupported) {
             alert('La edición requiere la nueva versión de Apps Script.');
             return;
@@ -401,7 +427,7 @@ export function initPlayers() {
     $('editGroupForm').onsubmit = async ev => {
         ev.preventDefault();
         const p = player(), group = $('editPlayerGroup').value;
-        if (!p || busy || loading || !GROUPS.includes(group)) return;
+        if (!p || busy || loading || restricted() || !GROUPS.includes(group)) return;
         busy = true;
         updateControls();
         $('groupError').textContent = 'Guardando grupo…';
@@ -423,7 +449,7 @@ export function initPlayers() {
     $('editProfileForm').onsubmit = async ev => {
         ev.preventDefault();
         const p = player();
-        if (!p || busy || loading) return;
+        if (!p || busy || loading || restricted()) return;
         const data = formProfile('editPlayerName','editPlayerCode','editProfileGroup','editProfileError');
         if (!data) return;
         busy = true;
@@ -448,7 +474,7 @@ export function initPlayers() {
 
     $('createPlayerForm').onsubmit = async ev => {
         ev.preventDefault();
-        if (busy || loading) return;
+        if (busy || loading || restricted()) return;
         const data = formProfile('playerName','playerCode','newPlayerGroup','createPlayerError');
         if (!data) return;
         busy = true;
@@ -462,7 +488,7 @@ export function initPlayers() {
 
     $('loginPlayerForm').onsubmit = async ev => {
         ev.preventDefault();
-        if (!loginTarget || busy || loading) return;
+        if (!loginTarget || busy || loading || restricted()) return;
         const code = codeValue($('loginCode'));
         if (code === null) {
             $('loginPlayerError').textContent = 'Introduce un número del 0 al 99.';
