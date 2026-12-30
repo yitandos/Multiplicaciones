@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261230.1">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261230.1">
-    <link rel="stylesheet" href="./css/learning.css?v=20261230.1">
-    <link rel="stylesheet" href="./css/basic-training.css?v=20261230.1">
+    <link rel="stylesheet" href="./css/styles.css?v=20261230.2">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261230.2">
+    <link rel="stylesheet" href="./css/learning.css?v=20261230.2">
+    <link rel="stylesheet" href="./css/basic-training.css?v=20261230.2">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -62,6 +62,9 @@
                 <button class="consult" id="consult" type="button">📖 Ver Tablas</button>
             </div>
             <button id="practice">💪 Entrenamiento</button>
+            <button id="tableMissions" type="button" class="training-option competition" disabled>🏆 Misiones de Tablas
+                <small>Próximamente</small>
+            </button>
             <button class="competition" id="compete">🚀 Misión Especial</button>
             <button id="rankingButton">🥇 Ranking</button>
             <button class="secondary" id="recordsButton">⭐ Mis récords</button>
@@ -359,7 +362,7 @@
         <section id="basic-setup" hidden>
             <div class="screen-description">
                 <h2>📘 Entrenamiento Básico</h2>
-                <p>Aprende una tabla en 10 fases. Practica tres multiplicaciones en cada fase de aprendizaje y termina repasando del 0 al 10 en orden.</p>
+                <p>Aprende del 1 al 5 y después del 6 al 10: tabla visible, tabla que se descubre y sin tabla. Termina repasando la tabla completa.</p>
             </div>
             <p><strong>Elige una tabla</strong></p>
             <div id="basicTables" class="choices" role="group" aria-label="Elegir una tabla"></div>
@@ -376,19 +379,29 @@
                 <button id="basicRestart" type="button" class="secondary">Reiniciar</button>
                 <button id="basicConfigure" type="button" class="secondary">Configurar entrenamiento</button>
             </nav>
-            <div id="basicPhases" class="basic-phases" aria-label="Progreso de las 10 fases" role="list"></div>
+            <div id="basicPhases" class="basic-phases" aria-label="Progreso de las fases" role="list"></div>
             <p id="basicPhaseLabel" class="basic-status" role="status"></p>
-            <div id="basicHelpRow">
-                <button id="basicHelp" class="secondary" type="button" hidden>💡 Ayuda</button>
-                <div id="basicHelpText" role="status" aria-live="polite"></div>
+            <div id="basicExercise" class="basic-exercise">
+                <div class="basic-prompt">
+                    <div id="basicHelpRow">
+                        <button id="basicHelp" class="secondary" type="button" hidden>💡 Ayuda</button>
+                        <div id="basicHelpText" role="status" aria-live="polite"></div>
+                    </div>
+                    <div id="basicQuestion" role="status" aria-live="polite"></div>
+                </div>
+                <div id="basicSupport" class="basic-support" role="list" aria-label="Tabla de apoyo" hidden></div>
+                <form id="basicForm">
+                    <input id="basicAnswer" aria-label="Resultado" autocomplete="off" enterkeyhint="go"
+                           inputmode="numeric" autocorrect="off" autocapitalize="off" spellcheck="false"
+                           pattern="[0-9]+" placeholder="?" required type="text">
+                    <button id="basicCheck" type="submit">Comprobar</button>
+                </form>
             </div>
-            <div id="basicQuestion" role="status" aria-live="polite"></div>
-            <form id="basicForm">
-                <input id="basicAnswer" aria-label="Resultado" autocomplete="off" enterkeyhint="go"
-                       inputmode="numeric" autocorrect="off" autocapitalize="off" spellcheck="false"
-                       pattern="[0-9]+" placeholder="?" required type="text">
-                <button id="basicCheck" type="submit">Comprobar</button>
-            </form>
+            <div id="basicRetry" class="basic-retry" hidden>
+                <h3>No has superado esta fase</h3>
+                <p id="basicRetryMessage" role="status"></p>
+                <button id="basicRetryButton" type="button">↻ Repetir fase</button>
+            </div>
 
         </section>
 
@@ -397,7 +410,7 @@
                 <h2 id="basicResultTitle"></h2>
                 <p id="basicResultMessage"></p>
             </div>
-            <div id="basicResultPhases" class="basic-phases" aria-label="Resultado de las 10 fases" role="list"></div>
+            <div id="basicResultPhases" class="basic-phases" aria-label="Resultado de las fases" role="list"></div>
             <p id="basicResultCount" class="basic-status"></p>
             <button id="basicAgain" type="button" class="secondary">Reiniciar</button>
             <button id="basicResultConfigure" type="button" class="secondary">Configurar entrenamiento</button>
@@ -525,7 +538,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261230.1"
+    <script type="module" src="./js/app.js?v=20261230.2"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

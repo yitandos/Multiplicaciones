@@ -1,11 +1,11 @@
 // titles — Multiplicaciones
-import { $ } from './dom.js?v=20261230.1';
-import { THRESHOLDS, MISSION_DURATION } from './config.js?v=20261230.1';
+import { $ } from './dom.js?v=20261230.2';
+import { THRESHOLDS, MISSION_DURATION } from './config.js?v=20261230.2';
 export const TITLES = [
     { name:'Aprendiz', icon:'📖', color:'#475569', text:'#ffffff' },
     { name:'Guardián', icon:'🛡️', color:'#0f766e', text:'#ffffff' },
     { name:'Héroe', icon:'🦸', color:'#4338ca', text:'#ffffff' },
-    { name:'Superhéroe', icon:'⚡', color:'#be185d', text:'#ffffff' },
+    { name:'Maestro', icon:'🧙', color:'#be185d', text:'#ffffff' },
     { name:'Leyenda', icon:'🌟', color:'#f59e0b', text:'#422006' }
 ];
 export function goals(seconds) { return THRESHOLDS[seconds] || THRESHOLDS[MISSION_DURATION]; }
