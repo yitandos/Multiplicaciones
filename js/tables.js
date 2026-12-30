@@ -1,9 +1,9 @@
 // tables — Multiplicaciones
-import { $ } from './dom.js?v=20261230.4';
-import { show } from './navigation.js?v=20261230.4';
-import { openTricks } from './tricks.js?v=20261230.4';
+import { $ } from './dom.js?v=20261230.5';
+import { show } from './navigation.js?v=20261230.5';
+import { openTricks } from './tricks.js?v=20261230.5';
 let lookupTable = 1;
-import { TABLES, DIFFICULTY, OCCURRENCE } from './scoring.js?v=20261230.4';
+import { TABLES, DIFFICULTY, OCCURRENCE } from './scoring.js?v=20261230.5';
 
 function randomInt(n) {
     const buf = new Uint32Array(1), limit = Math.floor(4294967296 / n) * n;
@@ -37,6 +37,7 @@ function renderTable(n) {
         $('tableRows').append(row);
     }
 }
+export function openLookup(n=1) { show('lookup'); renderTable(n); }
 export const boxes = () => Array.from($('choices').querySelectorAll('input'));
 export function update() {
     const selected = boxes().filter(x => x.checked).length;
@@ -74,8 +75,8 @@ export function initTables() {
         btn.onclick = () => renderTable(n);
         $('tableChoices').append(btn);
     }
-    $('consult').onclick = () => { show('lookup'); renderTable(1); };
-    $('lookupTricks').onclick = () => openTricks(lookupTable, () => { show('lookup'); renderTable(lookupTable); }, 'Volver a Ver Tablas');
+    $('consult').onclick = () => openLookup();
+    $('lookupTricks').onclick = () => openTricks(lookupTable, () => openLookup(lookupTable), 'Volver a Tablas');
     $('choices').addEventListener('change', update);
     $('all').onclick = () => { boxes().forEach(x => x.checked = true); update(); };
     $('none').onclick = () => { boxes().forEach(x => x.checked = false); update(); };

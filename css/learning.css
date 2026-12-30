@@ -203,12 +203,8 @@
 #learning-menu .learning-option { min-height:64px; padding:10px 6px; font-size:18px; line-height:1.3; }
 #trickChoices { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin:10px 0; }
 #trickChoices button { margin:0; min-height:42px; min-width:0; padding:4px; font-size:18px; }
-.trick-card { background:#f0fdfa; color:#134e4a; border:1px solid #99f6e4; border-radius:14px; padding:14px 10px; }
-.trick-card h3 { margin:0 0 8px; font-size:18px; }
-.trick-card p { margin:0; font-size:15px; line-height:1.4; }
-.trick-example { margin-top:12px; font-weight:800; font-size:clamp(17px,5vw,24px); color:#0f766e; }
+.trick-card { text-align:center; background:#f0fdfa; color:#134e4a; border:1px solid #99f6e4; border-radius:14px; padding:14px 10px; }
 
-.trick-general { font-size:14px; color:#475569; margin:10px 0 0; }
 
 /* Cada modalidad de aprendizaje tiene un color reconocible. */
 .tricks-button { background:#b45309; color:white; }
@@ -217,10 +213,6 @@
 .trick-general h3 { margin:0 0 4px; font-size:17px; }
 .trick-general p { margin:0 0 5px; font-size:13px; line-height:1.35; }
 .trick-general strong { font-size:20px; font-variant-numeric:tabular-nums; }
-.trick-example { overflow-wrap:anywhere; }
-.trick-nine { border-top:1px solid #99f6e4; margin-top:12px; padding-top:10px; }
-.trick-nine h4 { margin:5px 0 6px; font-size:16px; }
-.trick-nine p { font-size:13px; }
 .trick-nine-rows {
     display:grid;
     grid-template-rows:repeat(5,minmax(0,1fr));
@@ -233,4 +225,29 @@
 .trick-nine-row strong { text-align:center; min-width:22px; border-radius:4px; padding:3px; font-size:20px; line-height:1; }
 .trick-tens { color:#1d4ed8; background:#dbeafe; }
 .trick-units { color:#c2410c; background:#ffedd5; }
-.trick-nine-example { display:block; margin-top:7px; font-size:14px; }
+
+/* Un único formato de trucos: título breve, explicación y ejemplo. */
+.trick-item + .trick-item { border-top:1px solid #99f6e4; margin-top:12px; padding-top:12px; }
+.trick-item h3 { margin:0 0 5px; font-size:17px; }
+.trick-item p { margin:0; font-size:14px; line-height:1.4; }
+.trick-item .trick-example { display:block; color:#0f766e; font-weight:800; overflow-wrap:anywhere; margin-top:8px; font-size:clamp(14px,4vw,17px); line-height:1.35; }
+.trick-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.trick-nav button { font-size:14px; min-height:44px; padding:8px 4px; }
+.trick-nav:has(#tricksBack[hidden]) { grid-template-columns:1fr; }
+.finger-diagram { margin:12px auto 4px; max-width:295px; }
+.finger-hands { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.finger-hand { min-width:0; }
+.finger-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; align-items:end; }
+.finger-cell { display:flex; flex-direction:column; align-items:center; justify-content:end; height:76px; min-width:0; }
+.finger-shape { width:calc(100% - 3px); max-width:23px; height:48px; border:1px solid #94a3b8; border-radius:12px 12px 5px 5px; }
+.finger-shape.tens { background:#93c5fd; border-color:#60a5fa; }
+.finger-shape.units { background:#fdba74; border-color:#fb923c; }
+.finger-shape.folded { height:25px; background:#e2e8f0; border-color:#94a3b8; border-radius:8px; display:grid; place-items:center; color:#475569; font-size:16px; }
+.left-hand .finger-1,.right-hand .finger-5 { height:36px; }
+.left-hand .finger-2,.right-hand .finger-4 { height:53px; }
+.left-hand .finger-3,.right-hand .finger-3 { height:60px; }
+.left-hand .finger-5,.right-hand .finger-1 { height:32px; }
+.finger-cell small { font-size:11px; color:#475569; line-height:16px; }
+.finger-palm { width:90%; height:24px; margin:0 auto; border:1px solid #d6b79c; border-radius:5px 5px 19px 19px; background:#f6dfc9; }
+.finger-labels { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:8px; }
+.finger-labels strong { padding:5px; font-size:14px; border-radius:7px; }

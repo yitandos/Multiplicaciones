@@ -1,5 +1,5 @@
 // Adaptación del juego al área visible real, incluso con el teclado de iOS.
-import { $ } from './dom.js?v=20261230.4';
+import { $ } from './dom.js?v=20261230.5';
 let playing = false, frame = 0;
 function syncViewport() {
     if (!playing) return;
@@ -15,6 +15,22 @@ function syncViewport() {
     body.style.setProperty('--game-width', width + 'px');
     body.classList.toggle('compact-game', height < 510);
     body.classList.toggle('tiny-game', height < 320);
+    alignBasicViewport();
+}
+function alignBasicViewport() {
+    const game=$('basic-game'), answer=$('basicAnswer');
+    if (!game || game.hidden || $('basicExercise')?.hidden || document.activeElement!==answer) return;
+    const main=game.closest('main'), title=game.querySelector('.game-description'), check=$('basicCheck');
+    if (!main || !title || !check) return;
+    const maxScroll=Math.max(0,main.scrollHeight-main.clientHeight);
+    if (!maxScroll) return;
+    // Alinear la caja del título con la parte visible del panel. Si el teclado
+    // deja un espacio excepcionalmente pequeño, priorizar el campo y el botón.
+    const mainTop=main.getBoundingClientRect().top;
+    const titleTop=title.getBoundingClientRect().top-mainTop+main.scrollTop-4;
+    const checkBottom=check.getBoundingClientRect().bottom-mainTop+main.scrollTop;
+    const target=Math.min(maxScroll,Math.max(0,titleTop,checkBottom-main.clientHeight+4));
+    if (Math.abs(main.scrollTop-target)>1) main.scrollTop=target;
 }
 function scheduleViewport() {
     if (!playing || frame) return;

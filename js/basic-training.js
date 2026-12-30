@@ -1,11 +1,11 @@
 // Entrenamiento Básico: cada bloque es una partida independiente.
 // Los bloques cortos exigen una pasada perfecta; el final admite una incidencia.
-import { $ } from './dom.js?v=20261230.4';
-import { isRestrictedPlayer } from './config.js?v=20261230.4';
-import { state, completeSession } from './storage.js?v=20261230.4';
-import { show } from './navigation.js?v=20261230.4';
-import { focusAnswer } from './viewport.js?v=20261230.4';
-import { openTricks } from './tricks.js?v=20261230.4';
+import { $ } from './dom.js?v=20261230.5';
+import { isRestrictedPlayer } from './config.js?v=20261230.5';
+import { state, completeSession } from './storage.js?v=20261230.5';
+import { show } from './navigation.js?v=20261230.5';
+import { focusAnswer } from './viewport.js?v=20261230.5';
+import { openTricks } from './tricks.js?v=20261230.5';
 
 const BLOCKS = [1,2,3];
 const blockName = block => block === 1 ? 'Del 1 al 5' : block === 2 ? 'Del 6 al 10' : 'Tabla completa';
@@ -106,34 +106,13 @@ function renderMarks(target, current = null) {
                 (selected?', en curso':''));
             node.title=phase.label;
             if(selected)node.setAttribute('aria-current','step');
-            const number=document.createElement('span');
-            number.textContent=n===3?'Repaso':i+1;
-            const icon=document.createElement('strong');
-            icon.textContent=mark==='ok'?'✓':mark==='failed'?'✗':mark==='helped'?'!':'–';
-            node.append(number,icon);
+            node.textContent=n===3?'Repaso':'F'+(i+1);
             steps.append(node);
         });
         group.append(button,steps);
         return group;
     }));
 }
-function overview(resetProgress = false) {
-    if (!allowed() || table===null) return;
-    stopBasic();
-    if(resetProgress) progress=emptyProgress();
-    block=null;
-    phases=[];
-    marks=[];
-    $('basicTableDescription').textContent='Tabla del '+table;
-    $('basicChooseBlock').hidden=false;
-    $('basicExercise').hidden=true;
-    $('basicRetry').hidden=true;
-    $('basicPhaseLabel').hidden=true;
-    $('basicRestart').disabled=true;
-    show('basic-game');
-    renderMarks('basicPhases');
-}
-
 function start(review = false) {
     if (!allowed() || !Number.isInteger(table) || table<1 || table>10 || !BLOCKS.includes(block)) return;
     stopBasic();
@@ -147,9 +126,7 @@ function start(review = false) {
     basicActive=true;
     $('basicTableDescription').textContent='Tabla del '+table+' - '+blockName(block)+(reviewing?' - Revisión':'');
     $('basicRetry').hidden=true;
-    $('basicChooseBlock').hidden=true;
-    $('basicPhaseLabel').hidden=false;
-    $('basicRestart').disabled=false;
+    $('basicTricks').disabled=false;
     $('basicExercise').hidden=false;
     show('basic-game');
     beginPhase();
@@ -213,6 +190,7 @@ function renderStep() {
     $('basicAnswer').value='';
     lastAnswer='';
     $('basicCheck').removeAttribute('aria-disabled');
+    $('basicTricks').disabled=false;
     locked=false;
     // La ayuda solicitada solo existe en el repaso de toda la tabla.
     if (block===3) {
@@ -228,6 +206,7 @@ function offerRetry() {
     $('basicAnswer').blur();
     $('basicExercise').hidden=true;
     $('basicRetry').hidden=false;
+    $('basicTricks').disabled=false;
     $('basicRetryMessage').textContent=block===3
         ? 'Has acumulado dos incidencias. Repite la tabla completa desde el principio.'
         : 'Has cometido un fallo. Reinicia el bloque desde Aprender para volver a intentarlo.';
@@ -276,6 +255,7 @@ function revealHelp() {
         locked=true;
         lastAnswer=$('basicAnswer').value;
         $('basicCheck').setAttribute('aria-disabled','true');
+        $('basicTricks').disabled=true;
         nextTimer=setTimeout(offerRetry,5000);
     }
     focusAnswer('basicAnswer');
@@ -300,9 +280,38 @@ function submit(event) {
     $('basicQuestion').classList.toggle('ok',correct);
     $('basicQuestion').classList.toggle('bad',!correct);
     $('basicCheck').setAttribute('aria-disabled','true');
+    $('basicTricks').disabled=true;
     lastAnswer=answer.value;
     focusAnswer('basicAnswer');
     nextTimer=setTimeout(advance,correct?600:5000);
+}
+
+// Consultar trucos pausa el intento; volver conserva el bloque, pregunta y respuesta.
+function openBasicTricks() {
+    if(!inGame() || (locked && !awaitingRetry)) return;
+    const wasRetry=awaitingRetry;
+    const answer=$('basicAnswer').value;
+    const visibleHelp=$('basicHelpText').textContent;
+    const wasHelpVisible=!$('basicHelp').hidden;
+    const remainingHelp=helpAt ? Math.max(0,helpAt-performance.now()) : 0;
+    openTricks(table,()=>{
+        if(!allowed())return;
+        basicActive=true;
+        show('basic-game');
+        if(wasRetry) { offerRetry(); return; }
+        renderStep();
+        $('basicAnswer').value=answer;
+        // La ayuda ya solicitada no se contabiliza de nuevo por volver de Trucos.
+        if(block===3&&visibleHelp) {
+            cancelTimers();
+            showHelpResult();
+        } else if(block===3&&(wasHelpVisible||remainingHelp>0)) {
+            cancelTimers();
+            helpAt=Math.max(1,performance.now()+remainingHelp);
+            if(wasHelpVisible) $('basicHelp').hidden=false;
+            else helpTimer=setTimeout(updateHelp,remainingHelp);
+        }
+    });
 }
 
 export function initBasicTraining() {
@@ -313,14 +322,14 @@ export function initBasicTraining() {
         button.textContent=n;
         button.setAttribute('aria-label','Tabla del '+n);
         button.setAttribute('aria-pressed','false');
-        button.onclick=()=>{if(allowed()){table=n;overview(true);}};
+        button.onclick=()=>{if(allowed()){table=n;block=1;progress=emptyProgress();start();}};
         $('basicTables').append(button);
     }
     $('basicTraining').onclick=()=>configure(true);
     $('basicBack').onclick=()=>show('training-menu');
     $('basicRestart').onclick=$('basicAgain').onclick=()=>start();
     $('basicConfigure').onclick=$('basicResultConfigure').onclick=()=>configure();
-    $('basicTricks').onclick=()=>{if(allowed()&&table!==null)openTricks(table,()=>overview());};
+    $('basicTricks').onclick=openBasicTricks;
     $('basicNextBlock').onclick=()=>{if(allowed()&&block<3){block++;start();}};
     $('basicRetryButton').onclick=()=>{if(inGame()&&awaitingRetry)start(true);};
     $('basicHelp').onclick=revealHelp;

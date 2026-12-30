@@ -1,14 +1,14 @@
 // app — Multiplicaciones
-import { initNavigation } from './navigation.js?v=20261230.4';
-import { initTables } from './tables.js?v=20261230.4';
-import { initLearning } from './learning.js?v=20261230.4';
-import { initTricks } from './tricks.js?v=20261230.4';
-import { initGame } from './game.js?v=20261230.4';
-import { initBasicTraining } from './basic-training.js?v=20261230.4';
-import { initPlayers, openPlayers } from './players.js?v=20261230.4';
-import { initRanking } from './ranking.js?v=20261230.4';
-import { initRecords } from './records.js?v=20261230.4';
-import { initScrollUi } from './scroll-ui.js?v=20261230.4';
+import { initNavigation } from './navigation.js?v=20261230.5';
+import { initTables } from './tables.js?v=20261230.5';
+import { initLearning } from './learning.js?v=20261230.5';
+import { initTricks } from './tricks.js?v=20261230.5';
+import { initGame } from './game.js?v=20261230.5';
+import { initBasicTraining } from './basic-training.js?v=20261230.5';
+import { initPlayers, openPlayers } from './players.js?v=20261230.5';
+import { initRanking } from './ranking.js?v=20261230.5';
+import { initRecords } from './records.js?v=20261230.5';
+import { initScrollUi } from './scroll-ui.js?v=20261230.5';
 try {
 initScrollUi();
 initNavigation();
