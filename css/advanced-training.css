@@ -1,0 +1,37 @@
+/* Avanzado: una fila por vuelta, diez casillas y el reloj compartido. */
+#advancedTables { grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+#advancedTables button { min-width:0; min-height:46px; padding:5px; font-size:20px; }
+#advanced-game .navigation { margin:0 0 6px; }
+#advanced-game .navigation button { margin:0; min-height:40px; }
+.advanced-stats { display:flex; justify-content:space-evenly; gap:5px; margin:9px 0; }
+.advanced-stats > div { flex:1; display:grid; justify-items:center; gap:2px; padding:5px; background:#f1f5f9; border-radius:10px; }
+.advanced-stats strong { font-size:clamp(23px,7vw,34px); font-weight:800; font-variant-numeric:tabular-nums; color:#172554; }
+.advanced-stats small { color:#475569; font-size:12px; font-weight:600; }
+#advancedClock.urgent { color:#b91c1c; }
+.advanced-progress { display:grid; gap:6px; margin:12px 0; }
+.advanced-lap { display:grid; grid-template-columns: minmax(0,62px) minmax(0,1fr) 39px; align-items:center; gap:5px; border:1px solid #e2e8f0; border-radius:9px; padding:6px; background:#f8fafc; }
+.advanced-lap.is-current { border-color:#2563eb; background:#eff6ff; }
+.advanced-lap strong, .advanced-lap-label { font-size:13px; font-weight:700; color:#334155; white-space:nowrap; }
+.advanced-lap strong { text-align:right; font-variant-numeric:tabular-nums; }
+.advanced-track { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:3px; }
+.advanced-cell { height:14px; border-radius:3px; background:#cbd5e1; }
+.advanced-cell.is-current { outline:2px solid #2563eb; outline-offset:0; }
+.advanced-cell.is-ok { background:#22c55e; }
+.advanced-cell.is-failed { background:#ef4444; }
+#advancedQuestion { display:flex; align-items:center; justify-content:center; min-height:52px; margin:10px 0; font-size:clamp(32px,9vw,52px); font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#advancedForm { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:8px; align-items:center; }
+#advancedAnswer, #advancedCheck { width:100%; min-width:0; height:48px; margin:0; }
+#advancedAnswer { text-align:center; font-size:32px; border:2px solid #93c5fd; border-radius:12px; padding:4px; }
+#advancedCheck { padding:0 6px; font-size:clamp(14px,4vw,17px); }
+.playing.compact-game .advanced-stats { margin:4px 0; }
+.playing.compact-game .advanced-stats > div { padding:2px; gap:0; }
+.playing.compact-game .advanced-stats strong { font-size:25px; }
+.playing.compact-game .advanced-progress { margin:6px 0; gap:3px; }
+.playing.compact-game .advanced-lap { padding:4px; }
+.playing.compact-game .advanced-cell { height:11px; }
+.playing.compact-game #advancedQuestion { min-height:0; margin:6px 0; font-size:clamp(29px,8.5vw,43px); }
+.playing.compact-game #advancedAnswer, .playing.compact-game #advancedCheck { height:43px; }
+.playing.tiny-game #advancedAnswer, .playing.tiny-game #advancedCheck { height:36px; }
+.playing.tiny-game #advanced-game .navigation button { min-height:30px; }
+.playing.tiny-game .advanced-lap { padding:2px 4px; }
+.playing.tiny-game .advanced-cell { height:9px; }

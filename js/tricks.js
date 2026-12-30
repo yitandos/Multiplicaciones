@@ -1,7 +1,7 @@
 // Trucos de las tablas: patrones visuales y comprobaciones sencillas.
-import { $ } from './dom.js?v=20261230.7';
-import { show } from './navigation.js?v=20261230.7';
-import { openLookup } from './tables.js?v=20261230.7';
+import { $ } from './dom.js?v=20261230.8';
+import { show } from './navigation.js?v=20261230.8';
+import { openLookup } from './tables.js?v=20261230.8';
 
 // Todas las fichas comparten el mismo título breve, explicación y ejemplo.
 const tricks = [

@@ -1,14 +1,15 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261230.7';
-import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview } from './config.js?v=20261230.7';
-import { state } from './storage.js?v=20261230.7';
-import { player } from './players.js?v=20261230.7';
-import { setGameViewport, initViewport } from './viewport.js?v=20261230.7';
-import { stop } from './game.js?v=20261230.7';
-import { stopBasic } from './basic-training.js?v=20261230.7';
-import { syncPendingMissions } from './ranking.js?v=20261230.7';
-import { prefetchRecords } from './records.js?v=20261230.7';
-import { refreshScrolls } from './scroll-ui.js?v=20261230.7';
+import { $ } from './dom.js?v=20261230.8';
+import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview } from './config.js?v=20261230.8';
+import { state } from './storage.js?v=20261230.8';
+import { player } from './players.js?v=20261230.8';
+import { setGameViewport, initViewport } from './viewport.js?v=20261230.8';
+import { stop } from './game.js?v=20261230.8';
+import { stopBasic } from './basic-training.js?v=20261230.8';
+import { stopAdvanced } from './advanced-training.js?v=20261230.8';
+import { syncPendingMissions } from './ranking.js?v=20261230.8';
+import { prefetchRecords } from './records.js?v=20261230.8';
+import { refreshScrolls } from './scroll-ui.js?v=20261230.8';
 // La intro solo se utiliza en el primer arranque del documento.
 let initialLoading = true;
 // El control permanece completamente oculto durante toda la espera.
@@ -60,11 +61,12 @@ export function show(id) {
         id = 'blocked-player';
         stop();
     }
-    const trainingView = id === 'training-menu' || id.startsWith('basic-') ||
+    const trainingView = id === 'training-menu' || id.startsWith('basic-') || id.startsWith('advanced-') ||
         ['learning-menu','learning','lookup','tricks'].includes(id);
     if (trainingView && !canGoHome(player())) id = 'players';
     if (id !== 'basic-game') stopBasic();
-    const playing = id === 'game' || id === 'basic-game';
+    if (id !== 'advanced-game') stopAdvanced();
+    const playing = id === 'game' || id === 'basic-game' || id === 'advanced-game';
     for (const s of document.querySelectorAll('main>section'))
         s.hidden = s.id !== id;
     if (id !== 'loading') initialLoading = false;

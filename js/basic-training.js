@@ -1,17 +1,18 @@
 // Entrenamiento Básico: cada bloque es una partida independiente.
 // Los bloques cortos exigen una pasada perfecta; el final admite un fallo y una ayuda.
-import { $ } from './dom.js?v=20261230.7';
-import { isRestrictedPlayer } from './config.js?v=20261230.7';
-import { state, completeSession } from './storage.js?v=20261230.7';
-import { show } from './navigation.js?v=20261230.7';
-import { focusAnswer } from './viewport.js?v=20261230.7';
-import { openTricks } from './tricks.js?v=20261230.7';
+import { $ } from './dom.js?v=20261230.8';
+import { isRestrictedPlayer } from './config.js?v=20261230.8';
+import { state, completeSession } from './storage.js?v=20261230.8';
+import { show } from './navigation.js?v=20261230.8';
+import { focusAnswer } from './viewport.js?v=20261230.8';
+import { openAdvanced } from './advanced-training.js?v=20261230.8';
+import { openTricks } from './tricks.js?v=20261230.8';
 
 const BLOCKS = [1,2,3];
-const blockName = block => block === 1 ? 'Del 1 al 5' : block === 2 ? 'Del 6 al 10' : 'Tabla completa';
-const blockRange = block => block === 1 ? '×1 al ×5' : block === 2 ? '×6 al ×10' : '×1 al ×10';
+const blockName = block => block === 1 ? 'Del 1 al 5' : block === 2 ? 'Del 6 al 10' : 'Prueba';
+const blockRange = block => block === 1 ? '×1 al ×5' : block === 2 ? '×6 al ×10' : 'Prueba';
 export function buildBasicPhases(block) {
-    if (block === 3) return [{ label:'Repaso final', factors:Array.from({length:10},(_,i)=>i+1), support:'none', random:false }];
+    if (block === 3) return [{ label:'Prueba', factors:Array.from({length:10},(_,i)=>i+1), support:'none', random:false }];
     const first = block === 1 ? 1 : 6;
     const factors = Array.from({length:5},(_,i)=>first+i);
     return [
@@ -66,7 +67,7 @@ function configure(resetSelection = false) {
 function selectBlock(selected) {
     if (!allowed() || !BLOCKS.includes(selected) || table===null) return;
     // Evitar reiniciar por error el bloque que ya se está resolviendo.
-    // Reiniciar sigue disponible de forma explícita.
+    // El reintento solo se ofrece al fallar, o después de completar un bloque.
     if (basicActive && selected===block && !awaitingRetry) return;
     block=selected;
     start();
@@ -85,11 +86,11 @@ function renderMarks(target, current = null) {
         button.type='button';
         button.value=String(n);
         button.className='basic-block-button'+(completed?' is-ok':'')+(selected?' is-current':'');
-        button.setAttribute('aria-label',(n===3?'Final':'Bloque '+n)+', '+blockName(n)+(completed?', superado':''));
+        button.setAttribute('aria-label',('Bloque '+n)+', '+blockName(n)+(completed?', superado':''));
         button.setAttribute('aria-pressed',String(selected));
         button.onclick=()=>selectBlock(n);
         const title=document.createElement('strong');
-        title.textContent=n===3?'Final':'Bloque '+n;
+        title.textContent='Bloque '+n;
         const range=document.createElement('small');
         range.textContent=blockRange(n);
         button.append(title,range);
@@ -99,7 +100,7 @@ function renderMarks(target, current = null) {
     detail.className='basic-block-detail';
     const heading=document.createElement('h3');
     heading.className='basic-block-title';
-    heading.textContent=(block===3?'Final':'Bloque '+block)+' - '+blockRange(block);
+    heading.textContent=('Bloque '+block)+' - '+blockRange(block);
     detail.append(heading);
     const steps=document.createElement('div');
     steps.className='basic-block-steps'+(block===3?' single':'');
@@ -225,8 +226,8 @@ function offerRetry() {
     $('basicRetry').hidden=false;
     $('basicTricks').disabled=false;
     $('basicRetryMessage').textContent=block===3
-        ? 'Has cometido dos fallos. Repite la tabla completa.'
-        : 'Has cometido un fallo. Vuelve a memorizar para volver a intentarlo.';
+        ? 'Has cometido dos fallos. Aprende bien la tabla y vuelve a intentarlo.'
+        : 'Has cometido un fallo. Aprende bien la tabla y vuelve a intentarlo.';
 }
 function advance() {
     if (!inGame() || awaitingRetry) return;
@@ -241,17 +242,37 @@ function advance() {
     if (phaseIndex<phases.length) beginPhase();
     else finish();
 }
+// Avanzar al siguiente bloque pendiente, sin repetir los que ya están verdes.
+function nextAvailableBlock() {
+    return [...BLOCKS.filter(n=>n>block), ...BLOCKS.filter(n=>n<block)]
+        .find(n=>!progress[n].every(mark=>mark==='ok')) ?? null;
+}
+function goToNextBlock() {
+    if (!allowed() || $('basic-result').hidden || block===3) return;
+    const next=nextAvailableBlock();
+    if (next!==null) selectBlock(next);
+}
 function finish() {
     $('basicAnswer').blur();
-    $('basicResultTitle').textContent=block===3?'🎉 ¡Tabla del '+table+' superada!':'🎉 ¡Bloque superado!';
-    $('basicResultMessage').textContent=block===3
-        ? (failures===0&&helps===0?'Has completado toda la tabla sin fallos ni ayuda.':
-            'Has superado la tabla completa con '+(failures?'un fallo':'')+(failures&&helps?' y ':'')+(helps?'una ayuda':'')+'.')
-        : 'Has superado el bloque '+blockName(block).toLowerCase()+' sin fallos. ¡Sigue así!';
-    $('basicResultCount').textContent=block===3?'Repaso final superado':'3 de 3 fases superadas';
-    $('basicNextBlock').hidden=block===3;
+    const final=block===3;
+    const next=final?null:nextAvailableBlock();
+    $('basicResultTitle').textContent=final?'🎉 ¡Enhorabuena!':'🎉 ¡Bloque superado!';
+    $('basicResultMessage').textContent=final
+        ? 'Has superado la prueba de la tabla del '+table+'.'+(failures||helps
+            ? ' Con '+(failures?'un fallo':'')+(failures&&helps?' y ':'')+(helps?'una ayuda':'')+'.'
+            : ' ¡Sin fallos ni ayuda!')
+        : 'Has superado el bloque '+block+' sin fallos.';
+    $('basicResultCount').textContent=final?'Prueba superada':'3 de 3 fases superadas';
+    $('basicNextBlock').hidden=next===null;
+    $('basicNextBlock').textContent=next===null?'Siguiente bloque':'Siguiente - Bloque '+next;
+    $('basicAutoNext').hidden=next===null;
+    $('basicAutoNext').textContent=next===null?'':'El siguiente bloque empezará en 5 segundos.';
+    $('basicAgain').textContent=final?'Repetir':'Repetir bloque';
+    $('basicGoAdvanced').hidden=!final;
+    $('basicResultConfigure').hidden=final;
     show('basic-result');
     renderMarks('basicResultPhases');
+    if(next!==null) nextTimer=setTimeout(goToNextBlock,5000);
 }
 
 // Los dos márgenes del repaso final son independientes; el rojo prevalece.
@@ -293,6 +314,7 @@ function submit(event) {
     $('basicCheck').setAttribute('aria-disabled','true');
     $('basicTricks').disabled=true;
     lastAnswer=answer.value;
+    if (!correct && atLimit()) { offerRetry(); return; }
     focusAnswer('basicAnswer');
     nextTimer=setTimeout(advance,correct?600:5000);
 }
@@ -341,10 +363,11 @@ export function initBasicTraining() {
     }
     $('basicTraining').onclick=()=>configure(true);
     $('basicBack').onclick=()=>show('training-menu');
-    $('basicRestart').onclick=$('basicAgain').onclick=()=>start();
+    $('basicAgain').onclick=()=>start();
+    $('basicGoAdvanced').onclick=()=>openAdvanced(table);
     $('basicConfigure').onclick=$('basicResultConfigure').onclick=()=>configure();
     $('basicTricks').onclick=openBasicTricks;
-    $('basicNextBlock').onclick=()=>{if(allowed()&&block<3){block++;start();}};
+    $('basicNextBlock').onclick=goToNextBlock;
     $('basicRetryButton').onclick=()=>{if(inGame()&&awaitingRetry)start(true);};
     $('basicHelp').onclick=revealHelp;
     for(const id of ['basicCheck','basicHelp'])$(id).addEventListener('pointerdown',event=>event.preventDefault());

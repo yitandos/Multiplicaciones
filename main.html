@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261230.7">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261230.7">
-    <link rel="stylesheet" href="./css/learning.css?v=20261230.7">
-    <link rel="stylesheet" href="./css/basic-training.css?v=20261230.7">
+    <link rel="stylesheet" href="./css/styles.css?v=20261230.8">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261230.8">
+    <link rel="stylesheet" href="./css/learning.css?v=20261230.8">
+    <link rel="stylesheet" href="./css/basic-training.css?v=20261230.8">
+    <link rel="stylesheet" href="./css/advanced-training.css?v=20261230.8">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -391,8 +392,8 @@
             <button id="basicTraining" type="button" class="training-option">📘 Entrenamiento básico
                 <small>Aprende una tabla paso a paso.</small>
             </button>
-            <button id="advancedTraining" type="button" class="training-option competition" disabled>🧠 Entrenamiento avanzado
-                <small>Próximamente</small>
+            <button id="advancedTraining" type="button" class="training-option competition">🧠 Entrenamiento avanzado
+                <small>Practica una tabla contra el reloj.</small>
             </button>
             <button id="freeTraining" type="button" class="training-option">🎯 Entrenamiento libre
                 <small>Practica las tablas que quieras.</small>
@@ -415,7 +416,6 @@
                 <p id="basicTableDescription"></p>
             </div>
             <nav class="navigation basic-navigation" aria-label="Navegación">
-                <button id="basicRestart" type="button" class="secondary">Reiniciar</button>
                 <button id="basicTricks" type="button" class="secondary">Trucos</button>
                 <button id="basicConfigure" type="button" class="secondary">Elegir Tabla</button>
             </nav>
@@ -438,7 +438,7 @@
                 </form>
                 <div id="basicRetry" class="basic-retry" hidden>
                     <p id="basicRetryMessage" role="status"></p>
-                    <button id="basicRetryButton" type="button">↻ Reiniciar bloque</button>
+                    <button id="basicRetryButton" type="button">Reintentar bloque</button>
                 </div>
             </div>
 
@@ -451,9 +451,60 @@
             </div>
             <div id="basicResultPhases" class="basic-phases" aria-label="Progreso de los bloques"></div>
             <p id="basicResultCount" class="basic-status"></p>
+            <p id="basicAutoNext" class="basic-status" hidden></p>
             <button id="basicNextBlock" type="button" hidden>Siguiente bloque</button>
+            <button id="basicGoAdvanced" type="button" hidden>Entrenamiento avanzado</button>
             <button id="basicAgain" type="button" class="secondary">Repetir bloque</button>
             <button id="basicResultConfigure" type="button" class="secondary">Elegir Tabla</button>
+        </section>
+
+        <!-- AVANZADO: tres vueltas completas de una tabla, 120 segundos en total. -->
+        <section id="advanced-setup" hidden>
+            <div class="screen-description">
+                <h2>🧠 Entrenamiento Avanzado</h2>
+                <p>Completa la tabla 3 veces en 120 segundos, con un máximo de 2 fallos.</p>
+            </div>
+            <p><strong>Elige una tabla</strong></p>
+            <div id="advancedTables" class="choices" role="group" aria-label="Elegir una tabla"></div>
+            <button id="advancedStart" type="button" disabled>Empezar</button>
+            <button id="advancedBack" type="button" class="secondary">Volver a Entrenamiento</button>
+        </section>
+
+        <section id="advanced-game" hidden>
+            <div class="screen-description game-description">
+                <h2>🧠 Entrenamiento Avanzado</h2>
+                <p id="advancedDescription"></p>
+            </div>
+            <nav class="navigation" aria-label="Navegación">
+                <button id="advancedConfigure" type="button" class="secondary">Elegir Tabla</button>
+            </nav>
+            <div class="advanced-stats">
+                <div><strong id="advancedClock" aria-label="Tiempo restante">120 s</strong><small>Tiempo</small></div>
+                <div><strong id="advancedFailures">0/2</strong><small>Fallos</small></div>
+            </div>
+            <div id="advancedProgress" class="advanced-progress" aria-label="Progreso de las tres vueltas"></div>
+            <div id="advancedQuestion" role="status" aria-live="polite"></div>
+            <form id="advancedForm">
+                <input id="advancedAnswer" aria-label="Resultado" autocomplete="off" enterkeyhint="go"
+                       inputmode="numeric" autocorrect="off" autocapitalize="off" spellcheck="false"
+                       pattern="[0-9]+" placeholder="?" required type="text">
+                <button id="advancedCheck" type="submit">Comprobar</button>
+            </form>
+        </section>
+
+        <section id="advanced-result" hidden>
+            <div class="screen-description">
+                <h2 id="advancedResultTitle"></h2>
+                <p id="advancedResultMessage"></p>
+            </div>
+            <div id="advancedResultProgress" class="advanced-progress" aria-label="Resultado de las tres vueltas"></div>
+            <div class="advanced-stats">
+                <div><strong id="advancedResultCorrect">0</strong><small>Aciertos</small></div>
+                <div><strong id="advancedResultFailures">0</strong><small>Fallos</small></div>
+                <div><strong id="advancedResultTime">0 s</strong><small>Tiempo</small></div>
+            </div>
+            <button id="advancedAgain" type="button">Repetir</button>
+            <button id="advancedResultConfigure" type="button" class="secondary">Elegir Tabla</button>
         </section>
 
         <!-- CONFIGURACIÓN COMPARTIDA: entrenamiento y misión especial. -->
@@ -578,7 +629,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261230.7"
+    <script type="module" src="./js/app.js?v=20261230.8"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

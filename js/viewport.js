@@ -1,5 +1,5 @@
 // Adaptación del juego al área visible real, incluso con el teclado de iOS.
-import { $ } from './dom.js?v=20261230.7';
+import { $ } from './dom.js?v=20261230.8';
 let playing = false, frame = 0;
 function syncViewport() {
     if (!playing) return;
@@ -15,12 +15,14 @@ function syncViewport() {
     body.style.setProperty('--game-width', width + 'px');
     body.classList.toggle('compact-game', height < 510);
     body.classList.toggle('tiny-game', height < 320);
-    alignBasicViewport();
+    alignTrainingViewport();
 }
-function alignBasicViewport() {
-    const game=$('basic-game'), answer=$('basicAnswer');
-    if (!game || game.hidden || $('basicExercise')?.hidden || $('basicForm')?.hidden || document.activeElement!==answer) return;
-    const main=game.closest('main'), title=game.querySelector('.game-description'), check=$('basicCheck');
+function alignTrainingViewport() {
+    const advanced=!$('advanced-game')?.hidden;
+    const game=$(advanced?'advanced-game':'basic-game'), answer=$(advanced?'advancedAnswer':'basicAnswer');
+    if (!game || game.hidden || $(advanced?'advancedForm':'basicForm')?.hidden ||
+        (!advanced&&$('basicExercise')?.hidden) || document.activeElement!==answer) return;
+    const main=game.closest('main'), title=game.querySelector('.game-description'), check=$(advanced?'advancedCheck':'basicCheck');
     if (!main || !title || !check) return;
     const maxScroll=Math.max(0,main.scrollHeight-main.clientHeight);
     if (!maxScroll) return;
@@ -100,4 +102,5 @@ export function initViewport() {
     window.visualViewport?.addEventListener('scroll', scheduleViewport);
     $('answer').addEventListener('focus', scheduleViewport);
     $('basicAnswer').addEventListener('focus', scheduleViewport);
+    $('advancedAnswer').addEventListener('focus', scheduleViewport);
 }
