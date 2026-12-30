@@ -1,12 +1,12 @@
 // Entrenamiento Básico: cada bloque es una partida independiente.
 // Los bloques cortos exigen una pasada perfecta; el final admite un fallo y una ayuda.
-import { $ } from './dom.js?v=20261230.8';
-import { isRestrictedPlayer } from './config.js?v=20261230.8';
-import { state, completeSession } from './storage.js?v=20261230.8';
-import { show } from './navigation.js?v=20261230.8';
-import { focusAnswer } from './viewport.js?v=20261230.8';
-import { openAdvanced } from './advanced-training.js?v=20261230.8';
-import { openTricks } from './tricks.js?v=20261230.8';
+import { $ } from './dom.js?v=20261230.9';
+import { isRestrictedPlayer } from './config.js?v=20261230.9';
+import { state, completeSession } from './storage.js?v=20261230.9';
+import { show } from './navigation.js?v=20261230.9';
+import { focusAnswer } from './viewport.js?v=20261230.9';
+import { openAdvanced } from './advanced-training.js?v=20261230.9';
+import { openTricks } from './tricks.js?v=20261230.9';
 
 const BLOCKS = [1,2,3];
 const blockName = block => block === 1 ? 'Del 1 al 5' : block === 2 ? 'Del 6 al 10' : 'Prueba';
@@ -362,7 +362,6 @@ export function initBasicTraining() {
         $('basicTables').append(button);
     }
     $('basicTraining').onclick=()=>configure(true);
-    $('basicBack').onclick=()=>show('training-menu');
     $('basicAgain').onclick=()=>start();
     $('basicGoAdvanced').onclick=()=>openAdvanced(table);
     $('basicConfigure').onclick=$('basicResultConfigure').onclick=()=>configure();

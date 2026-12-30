@@ -1,15 +1,15 @@
 // game — Multiplicaciones
-import { $ } from './dom.js?v=20261230.8';
-import { show } from './navigation.js?v=20261230.8';
-import { boxes, update, randomQuestion } from './tables.js?v=20261230.8';
-import { finalGraph, celebration, titleColor } from './titles.js?v=20261230.8';
-import { publishResult } from './ranking.js?v=20261230.8';
-import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261230.8';
-import { feedback as practiceFeedback } from './practice.js?v=20261230.8';
-import { focusAnswer } from './viewport.js?v=20261230.8';
-import { MISSION_DURATION, isRestrictedPlayer } from './config.js?v=20261230.8';
-import { state } from './storage.js?v=20261230.8';
-import { score, SCORE_VERSION } from './scoring.js?v=20261230.8';
+import { $ } from './dom.js?v=20261230.9';
+import { show, openTrainingMenu } from './navigation.js?v=20261230.9';
+import { boxes, update, randomQuestion } from './tables.js?v=20261230.9';
+import { finalGraph, celebration, titleColor } from './titles.js?v=20261230.9';
+import { publishResult } from './ranking.js?v=20261230.9';
+import { countdown, clockText, feedback as competitionFeedback } from './competition.js?v=20261230.9';
+import { feedback as practiceFeedback } from './practice.js?v=20261230.9';
+import { focusAnswer } from './viewport.js?v=20261230.9';
+import { MISSION_DURATION, isRestrictedPlayer } from './config.js?v=20261230.9';
+import { state } from './storage.js?v=20261230.9';
+import { score, SCORE_VERSION } from './scoring.js?v=20261230.9';
 let mode = 'practice', a, b, g = 0, e = 0, feedbackTimer, clockTimer, countdownTimer, deadline = 0, seconds = MISSION_DURATION, locked = false, active = false, selected = [], lastAnswer = '';
 export function stop() { active = false; locked = true; clearTimeout(feedbackTimer); clearInterval(clockTimer); clearInterval(countdownTimer); }
 function setup(m) {
@@ -19,6 +19,7 @@ function setup(m) {
     $('setupTitle').textContent = m === 'competition' ? '🚀 Misión Especial' : '💪 Entrenamiento libre';
     $('rankingHint').hidden = m !== 'competition';
     $('trainingHint').hidden = m === 'competition';
+    $('freeSetupMenu').hidden = m === 'competition';
     show('setup');
     update();
 }
@@ -92,6 +93,8 @@ function beginGame() {
     show('game');
     $('gameTitle').textContent = mode === 'competition' ? '🚀 Misión Especial' : '💪 Entrenamiento libre';
     $('change').textContent = mode === 'competition' ? 'Configurar Misión Especial' : 'Configurar Entrenamiento';
+    $('freeGameMenu').hidden = mode === 'competition';
+    $('topNavigation').classList.toggle('training-actions', mode !== 'competition');
     $('clock').hidden = mode !== 'competition';
     $('medals').hidden = true;
     $('missionStats').hidden = mode !== 'competition';
@@ -106,7 +109,7 @@ function beginGame() {
 }
 function openFreeTraining() { boxes().forEach(x => x.checked = false); setup('practice'); }
 export function initGame() {
-    $('practice').onclick = () => { stop(); show('training-menu'); };
+    $('practice').onclick = openTrainingMenu;
     $('freeTraining').onclick = openFreeTraining;
     $('compete').onclick = () => { boxes().forEach(x => x.checked = false); setup('competition'); };
     $('change').onclick = () => setup(mode);

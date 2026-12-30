@@ -1,12 +1,12 @@
 // Entrenamiento Avanzado: tres vueltas independientes y un único reloj.
 // No guarda récords ni modifica la clasificación de Misión Especial.
-import { $ } from './dom.js?v=20261230.8';
-import { isRestrictedPlayer } from './config.js?v=20261230.8';
-import { state, completeSession } from './storage.js?v=20261230.8';
-import { show } from './navigation.js?v=20261230.8';
-import { focusAnswer } from './viewport.js?v=20261230.8';
-import { shuffledFactors } from './basic-training.js?v=20261230.8';
-import { feedback } from './competition.js?v=20261230.8';
+import { $ } from './dom.js?v=20261230.9';
+import { isRestrictedPlayer } from './config.js?v=20261230.9';
+import { state, completeSession } from './storage.js?v=20261230.9';
+import { show } from './navigation.js?v=20261230.9';
+import { focusAnswer } from './viewport.js?v=20261230.9';
+import { shuffledFactors } from './basic-training.js?v=20261230.9';
+import { feedback } from './competition.js?v=20261230.9';
 
 const DURATION=120, MAX_FAILURES=2, LAPS=3;
 const FACTORS=Array.from({length:10},(_,i)=>i+1);
@@ -152,7 +152,6 @@ export function initAdvancedTraining() {
     }
     $('advancedTraining').onclick=()=>openAdvanced();
     $('advancedStart').onclick=$('advancedAgain').onclick=start;
-    $('advancedBack').onclick=()=>show('training-menu');
     $('advancedConfigure').onclick=$('advancedResultConfigure').onclick=()=>openAdvanced(table);
     $('advancedCheck').addEventListener('pointerdown',event=>event.preventDefault());
     $('advancedAnswer').addEventListener('input',()=>{if(locked)$('advancedAnswer').value=lastAnswer;});

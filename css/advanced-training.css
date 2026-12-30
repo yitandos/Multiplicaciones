@@ -35,3 +35,5 @@
 .playing.tiny-game #advanced-game .navigation button { min-height:30px; }
 .playing.tiny-game .advanced-lap { padding:2px 4px; }
 .playing.tiny-game .advanced-cell { height:9px; }
+
+.advanced-rules { color:#475569; font-size:13px; font-weight:600; line-height:1.35; }

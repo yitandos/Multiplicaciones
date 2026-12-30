@@ -460,3 +460,7 @@ body.startup-view { background:#101a3c; padding:0; }
     height:auto; aspect-ratio:1; object-fit:contain;
 }
 #appTitle span { min-width:0; }
+
+/* Tres acciones compactas en el entrenamiento libre; la misión conserva las dos. */
+#topNavigation.training-actions:not([hidden]) { grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.25fr); }
+#topNavigation.training-actions button { white-space:normal; font-size:clamp(11px,3.3vw,13px); padding:3px 2px; }
