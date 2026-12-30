@@ -1,14 +1,14 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261230.2';
-import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview } from './config.js?v=20261230.2';
-import { state } from './storage.js?v=20261230.2';
-import { player } from './players.js?v=20261230.2';
-import { setGameViewport, initViewport } from './viewport.js?v=20261230.2';
-import { stop } from './game.js?v=20261230.2';
-import { stopBasic } from './basic-training.js?v=20261230.2';
-import { syncPendingMissions } from './ranking.js?v=20261230.2';
-import { prefetchRecords } from './records.js?v=20261230.2';
-import { refreshScrolls } from './scroll-ui.js?v=20261230.2';
+import { $ } from './dom.js?v=20261230.3';
+import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview } from './config.js?v=20261230.3';
+import { state } from './storage.js?v=20261230.3';
+import { player } from './players.js?v=20261230.3';
+import { setGameViewport, initViewport } from './viewport.js?v=20261230.3';
+import { stop } from './game.js?v=20261230.3';
+import { stopBasic } from './basic-training.js?v=20261230.3';
+import { syncPendingMissions } from './ranking.js?v=20261230.3';
+import { prefetchRecords } from './records.js?v=20261230.3';
+import { refreshScrolls } from './scroll-ui.js?v=20261230.3';
 // La intro solo se utiliza en el primer arranque del documento.
 let initialLoading = true;
 // El control permanece completamente oculto durante toda la espera.
@@ -60,7 +60,8 @@ export function show(id) {
         id = 'blocked-player';
         stop();
     }
-    const trainingView = id === 'training-menu' || id.startsWith('basic-');
+    const trainingView = id === 'training-menu' || id.startsWith('basic-') ||
+        ['learning-menu','learning','lookup','tricks'].includes(id);
     if (trainingView && !canGoHome(player())) id = 'players';
     if (id !== 'basic-game') stopBasic();
     const playing = id === 'game' || id === 'basic-game';

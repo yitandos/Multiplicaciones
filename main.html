@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261230.2">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261230.2">
-    <link rel="stylesheet" href="./css/learning.css?v=20261230.2">
-    <link rel="stylesheet" href="./css/basic-training.css?v=20261230.2">
+    <link rel="stylesheet" href="./css/styles.css?v=20261230.3">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261230.3">
+    <link rel="stylesheet" href="./css/learning.css?v=20261230.3">
+    <link rel="stylesheet" href="./css/basic-training.css?v=20261230.3">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -57,17 +57,21 @@
                 <h2>Elige tu aventura</h2>
                 <p>¡Practica y demuestra lo que sabes!</p>
             </div>
-            <div class="menu-learning">
-                <button class="learn-button" id="learn" type="button">💡 Aprender</button>
-                <button class="consult" id="consult" type="button">📖 Ver Tablas</button>
+            <button class="consult" id="learningMenuButton" type="button">📚 Aprendizaje</button>
+            <button id="practice" type="button">💪 Entrenamiento</button>
+            <div class="menu-group">
+                <button id="tableMissions" type="button" class="training-option competition" disabled>🏆 Misiones de Tablas
+                    <small>Próximamente</small>
+                </button>
+                <button class="secondary" id="progressButton" type="button" disabled>🎖️ Mi progreso</button>
             </div>
-            <button id="practice">💪 Entrenamiento</button>
-            <button id="tableMissions" type="button" class="training-option competition" disabled>🏆 Misiones de Tablas
-                <small>Próximamente</small>
-            </button>
-            <button class="competition" id="compete">🚀 Misión Especial</button>
-            <button id="rankingButton">🥇 Ranking</button>
-            <button class="secondary" id="recordsButton">⭐ Mis récords</button>
+            <div class="menu-group">
+                <button class="competition" id="compete" type="button">🚀 Misión Especial</button>
+                <div class="menu-subactions">
+                    <button id="rankingButton" type="button">🥇 Ranking</button>
+                    <button class="secondary" id="recordsButton" type="button">⭐ Mis récords</button>
+                </div>
+            </div>
             <p id="offlineStatus" class="offline-notice" role="status" hidden></p>
         </section>
 
@@ -264,6 +268,38 @@
             <div id="recordContent"></div>
         </section>
 
+        <!-- APRENDIZAJE: lección, consulta y trucos. -->
+        <section id="learning-menu" hidden>
+            <div class="screen-description">
+                <h2>📚 Aprendizaje</h2>
+                <p>Descubre el mundo de las multiplicaciones.</p>
+            </div>
+            <button class="consult learning-option" id="learn" type="button">💡 Aprender
+                <small>Descubre cómo funcionan las multiplicaciones.</small>
+            </button>
+            <button class="consult learning-option" id="consult" type="button">📖 Ver Tablas
+                <small>Consulta las tablas del 0 al 10.</small>
+            </button>
+            <button class="consult learning-option" id="tricksButton" type="button">🪄 Trucos
+                <small>Aprende a multiplicar más fácilmente.</small>
+            </button>
+        </section>
+
+        <section id="tricks" hidden>
+            <div class="screen-description">
+                <h2>🪄 Trucos</h2>
+                <p>Descubre cómo recordar las tablas más fácilmente.</p>
+            </div>
+            <div id="trickChoices" class="choices" role="group" aria-label="Elegir tabla"></div>
+            <article id="trickCard" class="trick-card" aria-live="polite">
+                <h3 id="trickTitle"></h3>
+                <p id="trickText"></p>
+                <div id="trickExample" class="trick-example"></div>
+            </article>
+            <p class="trick-general">Recuerda: 7 × 4 = 4 × 7. ¡Puedes cambiar el orden de los números!</p>
+            <button class="secondary" id="tricksBack" type="button">Volver a Aprendizaje</button>
+        </section>
+
         <!-- APRENDER: lección visual, independiente del entrenamiento y del ranking. -->
         <section id="learning" hidden>
             <div class="screen-description">
@@ -349,7 +385,7 @@
                 <p>Elige cómo quieres entrenar.</p>
             </div>
             <button id="basicTraining" type="button" class="training-option">📘 Entrenamiento básico
-                <small>Aprende una tabla poco a poco.</small>
+                <small>Aprende una tabla paso a paso.</small>
             </button>
             <button id="advancedTraining" type="button" class="training-option competition" disabled>🧠 Entrenamiento avanzado
                 <small>Próximamente</small>
@@ -362,11 +398,18 @@
         <section id="basic-setup" hidden>
             <div class="screen-description">
                 <h2>📘 Entrenamiento Básico</h2>
-                <p>Aprende del 1 al 5 y después del 6 al 10: tabla visible, tabla que se descubre y sin tabla. Termina repasando la tabla completa.</p>
+                <p>Aprende y memoriza las tablas hasta conseguir responder sin ayuda.</p>
             </div>
             <p><strong>Elige una tabla</strong></p>
             <div id="basicTables" class="choices" role="group" aria-label="Elegir una tabla"></div>
+            <p><strong>Elige un bloque</strong></p>
+            <div id="basicBlocks" class="basic-blocks" role="group" aria-label="Elegir bloque">
+                <button type="button" value="1" aria-pressed="false">×1 al ×5</button>
+                <button type="button" value="2" aria-pressed="false">×6 al ×10</button>
+                <button type="button" value="3" aria-pressed="false">Tabla completa</button>
+            </div>
             <button id="basicStart" type="button" disabled>Empezar</button>
+            <button id="basicTricks" type="button" class="secondary" disabled>🪄 Trucos de esta tabla</button>
             <button id="basicBack" type="button" class="secondary">Volver a Entrenamiento</button>
         </section>
 
@@ -398,9 +441,9 @@
                 </form>
             </div>
             <div id="basicRetry" class="basic-retry" hidden>
-                <h3>No has superado esta fase</h3>
+                <h3>No has superado este bloque</h3>
                 <p id="basicRetryMessage" role="status"></p>
-                <button id="basicRetryButton" type="button">↻ Repetir fase</button>
+                <button id="basicRetryButton" type="button">↻ Reiniciar bloque</button>
             </div>
 
         </section>
@@ -412,7 +455,8 @@
             </div>
             <div id="basicResultPhases" class="basic-phases" aria-label="Resultado de las fases" role="list"></div>
             <p id="basicResultCount" class="basic-status"></p>
-            <button id="basicAgain" type="button" class="secondary">Reiniciar</button>
+            <button id="basicNextBlock" type="button" hidden>Siguiente bloque</button>
+            <button id="basicAgain" type="button" class="secondary">Repetir bloque</button>
             <button id="basicResultConfigure" type="button" class="secondary">Configurar entrenamiento</button>
         </section>
 
@@ -538,7 +582,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261230.2"
+    <script type="module" src="./js/app.js?v=20261230.3"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

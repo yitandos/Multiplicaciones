@@ -6,11 +6,12 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 
 ## Modalidades
 
+- **📚 Aprendizaje:** agrupa Aprender, Ver Tablas y Trucos. La sección de trucos permite elegir una tabla del 0 al 10 y consultar un consejo con ejemplo, también desde la configuración del Entrenamiento Básico.
 - **💡 Aprender:** lección visual de once pasos: comparación inicial visual de sumar 8 diez veces con 8 × 10, dos retos de cofres con monedas, resolución por suma y después por multiplicación, ejemplos 3 × 2 y 5 × 4 (primero el número que se suma y después las veces), datos de los factores en dos líneas, reto de 100 cofres con 2 monedas cada uno, seguido de su resolución en un paso independiente (2 × 100 = 200, etiquetas de monedas por cofre y cofres, sin suma ni imagen), tabla del 5 del 0 al 10 en dos columnas verticales y objetivo final de aprender las tablas del 0 al 10 en un paso independiente con descripción y mensaje destacado arriba, con letra más grande. Descripciones centradas, bloque de texto de altura común para que los dibujos comiencen siempre a la misma altura, cuatro cofres compactos en una fila en el segundo ejemplo y altura común adaptada al ancho de pantalla. Botones Anterior/Siguiente con posición estable entre pasos y acceso final a Ver Tablas o Entrenamiento en una misma fila, con idéntica altura.
 - **📖 Ver Tablas:** repaso de las tablas del 0 al 10.
 - **💪 Entrenamiento libre:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
-- **💪 Entrenamiento:** menú para todos los jugadores con Básico, Avanzado (Próximamente, deshabilitado) y Libre. Básico enseña una tabla del 1 al 10 en dos bloques (×1 a ×5 y ×6 a ×10), cada uno con tres subfases secuenciales: Aprender (tabla de apoyo visible), Recordar (destapa los resultados al responder) y Memorizar (sin tabla). Termina con un repaso completo del ×1 al ×10. La tabla de apoyo se ajusta al espacio de la pregunta sin desplazar los controles de respuesta. La ayuda solicitada aparece tras 10 segundos en las fases sin resultado visible. Si se falla, se muestra la solución durante 5 segundos. Cada subfase se supera sin fallos ni ayuda solicitada; en Memorizar, dos incidencias acumuladas (fallos o ayudas) terminan el intento anticipadamente. Si no se supera una fase, se muestra el motivo y el botón «Repetir fase», conservando las anteriores. Una fase se marca ✓ en verde al superarla, ! en amarillo al pedir ayuda y ✗ en rojo al fallar (prevalece el rojo). Reiniciar comienza desde cero, Configurar entrenamiento vuelve a la selección de tabla. El progreso es local a la partida y no afecta a Ranking, Records ni al backend.
-- **🏆 Misiones de Tablas:** botón deshabilitado con «Próximamente». Está pendiente implementar un minijuego por tabla, trofeos y desbloqueos progresivos.
+- **💪 Entrenamiento:** Básico, Avanzado (Próximamente, deshabilitado) y Libre. Básico permite elegir una tabla del 1 al 10 y cualquier bloque: ×1 a ×5, ×6 a ×10 o tabla completa. Los bloques cortos tienen tres subfases: Aprender (tabla de apoyo visible), Recordar (destapa resultados al responder) y Memorizar (sin tabla, orden aleatorio sin repeticiones de los cinco factores). Un fallo muestra la solución durante 5 segundos y obliga a reiniciar todo el bloque desde Aprender; no hay ayuda solicitada. La tabla completa repasa del ×1 al ×10 en orden y admite una incidencia (fallo o ayuda solicitada). La ayuda aparece tras 10 segundos; la segunda incidencia muestra la solución durante 5 segundos y obliga a repetir la tabla completa. Al superar un bloque se puede practicar el siguiente o elegir otro desde Configurar entrenamiento. Los colores verde, amarillo y rojo indican las fases superadas, la ayuda y los fallos, respectivamente. El progreso es local a la partida y no afecta a Ranking, Records ni al backend.
+- **🏆 Misiones de Tablas:** opción deshabilitada con «Próximamente» junto a «Mi progreso», también pendiente. Misión Especial tiene agrupados sus accesos de Ranking y Mis récords en el menú principal. Está pendiente implementar minijuegos por tabla, trofeos y desbloqueos progresivos.
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
 
 El objetivo es «Dalo todo en 90 segundos». La descripción de la misión está centrada. La misión dura **90 segundos** y comienza con una cuenta atrás de 3 segundos que no consume tiempo de juego. El reloj muestra segundos restantes (90 s a 0 s). Se muestran puntos y aciertos; al finalizar aparecen el título, la barra de niveles, los nuevos récords y puestos agrupados en filas centradas y la tabla detallada de marcas y puestos. Entrenamiento sigue sin límite de tiempo.
@@ -182,6 +183,7 @@ js/viewport.js         Ajuste del juego al área visible con teclado móvil
 js/scroll-ui.js        Barras visibles de desplazamiento y límites de filas
 js/tables.js           Tablas y generación aleatoria
 js/learning.js         Lección visual interactiva
+js/tricks.js           Trucos por tabla y navegación desde Aprendizaje y Básico
 js/game.js             Motor compartido
 js/practice.js         Configuración de entrenamiento
 js/basic-training.js   Entrenamiento guiado por fases, ayuda y repaso
@@ -263,4 +265,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261230.2` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20261230.3` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
