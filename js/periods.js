@@ -1,5 +1,5 @@
 // periods — Multiplicaciones
-import { TIMEZONE } from './config.js?v=20261230.6';
+import { TIMEZONE } from './config.js?v=20261230.7';
 export function keys(now = new Date()) {
     const parts = new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
     const get = t => parts.find(p => p.type === t).value;

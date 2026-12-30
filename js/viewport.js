@@ -1,5 +1,5 @@
 // Adaptación del juego al área visible real, incluso con el teclado de iOS.
-import { $ } from './dom.js?v=20261230.6';
+import { $ } from './dom.js?v=20261230.7';
 let playing = false, frame = 0;
 function syncViewport() {
     if (!playing) return;
@@ -19,7 +19,7 @@ function syncViewport() {
 }
 function alignBasicViewport() {
     const game=$('basic-game'), answer=$('basicAnswer');
-    if (!game || game.hidden || $('basicExercise')?.hidden || document.activeElement!==answer) return;
+    if (!game || game.hidden || $('basicExercise')?.hidden || $('basicForm')?.hidden || document.activeElement!==answer) return;
     const main=game.closest('main'), title=game.querySelector('.game-description'), check=$('basicCheck');
     if (!main || !title || !check) return;
     const maxScroll=Math.max(0,main.scrollHeight-main.clientHeight);

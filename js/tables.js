@@ -1,9 +1,9 @@
 // tables — Multiplicaciones
-import { $ } from './dom.js?v=20261230.6';
-import { show } from './navigation.js?v=20261230.6';
-import { openTricks } from './tricks.js?v=20261230.6';
+import { $ } from './dom.js?v=20261230.7';
+import { show } from './navigation.js?v=20261230.7';
+import { openTricks } from './tricks.js?v=20261230.7';
 let lookupTable = 1;
-import { TABLES, DIFFICULTY, OCCURRENCE } from './scoring.js?v=20261230.6';
+import { TABLES, DIFFICULTY, OCCURRENCE } from './scoring.js?v=20261230.7';
 
 function randomInt(n) {
     const buf = new Uint32Array(1), limit = Math.floor(4294967296 / n) * n;

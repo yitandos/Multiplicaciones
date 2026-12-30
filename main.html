@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261230.6">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261230.6">
-    <link rel="stylesheet" href="./css/learning.css?v=20261230.6">
-    <link rel="stylesheet" href="./css/basic-training.css?v=20261230.6">
+    <link rel="stylesheet" href="./css/styles.css?v=20261230.7">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261230.7">
+    <link rel="stylesheet" href="./css/learning.css?v=20261230.7">
+    <link rel="stylesheet" href="./css/basic-training.css?v=20261230.7">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -292,7 +292,7 @@
             </div>
             <div class="trick-general">
                 <h3>Truco general</h3>
-                <p>Puedes cambiar el orden de los números sin cambiar el resultado.</p>
+                <p>Puedes cambiar el orden de los números que se multiplican sin cambiar el resultado.</p>
                 <strong>3 × 7 = 7 × 3 = 21</strong>
             </div>
             <div id="trickChoices" class="choices" role="group" aria-label="Elegir tabla"></div>
@@ -436,11 +436,10 @@
                            pattern="[0-9]+" placeholder="?" required type="text">
                     <button id="basicCheck" type="submit">Comprobar</button>
                 </form>
-            </div>
-            <div id="basicRetry" class="basic-retry" hidden>
-                <h3>No has superado este bloque</h3>
-                <p id="basicRetryMessage" role="status"></p>
-                <button id="basicRetryButton" type="button">↻ Reiniciar bloque</button>
+                <div id="basicRetry" class="basic-retry" hidden>
+                    <p id="basicRetryMessage" role="status"></p>
+                    <button id="basicRetryButton" type="button">↻ Reiniciar bloque</button>
+                </div>
             </div>
 
         </section>
@@ -579,7 +578,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261230.6"
+    <script type="module" src="./js/app.js?v=20261230.7"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

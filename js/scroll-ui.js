@@ -1,6 +1,6 @@
 // Indicadores persistentes y límites de filas visibles en jugadores y ranking.
 // El navegador sigue gestionando el scroll táctil, horizontal y por teclado.
-import { $ } from './dom.js?v=20261230.6';
+import { $ } from './dom.js?v=20261230.7';
 
 const VIEWPORTS = ['knownPlayers','otherPlayers','rankContent'];
 const PLAYER_VISIBLE_ROWS = Object.freeze({knownPlayers:2,otherPlayers:5});

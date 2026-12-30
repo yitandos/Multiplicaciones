@@ -1,8 +1,8 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
-import { $ } from './dom.js?v=20261230.6';
-import { show } from './navigation.js?v=20261230.6';
-import { openTricks } from './tricks.js?v=20261230.6';
+import { $ } from './dom.js?v=20261230.7';
+import { show } from './navigation.js?v=20261230.7';
+import { openTricks } from './tricks.js?v=20261230.7';
 
 const steps = [
     { number:8, times:10, title:'¿Qué es multiplicar?', intro:true,
