@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20261230.3">
-    <link rel="stylesheet" href="./css/responsive.css?v=20261230.3">
-    <link rel="stylesheet" href="./css/learning.css?v=20261230.3">
-    <link rel="stylesheet" href="./css/basic-training.css?v=20261230.3">
+    <link rel="stylesheet" href="./css/styles.css?v=20261230.4">
+    <link rel="stylesheet" href="./css/responsive.css?v=20261230.4">
+    <link rel="stylesheet" href="./css/learning.css?v=20261230.4">
+    <link rel="stylesheet" href="./css/basic-training.css?v=20261230.4">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -274,13 +274,13 @@
                 <h2>📚 Aprendizaje</h2>
                 <p>Descubre el mundo de las multiplicaciones.</p>
             </div>
-            <button class="consult learning-option" id="learn" type="button">💡 Aprender
+            <button class="learn-button learning-option" id="learn" type="button">💡 Aprender
                 <small>Descubre cómo funcionan las multiplicaciones.</small>
             </button>
             <button class="consult learning-option" id="consult" type="button">📖 Ver Tablas
                 <small>Consulta las tablas del 0 al 10.</small>
             </button>
-            <button class="consult learning-option" id="tricksButton" type="button">🪄 Trucos
+            <button class="tricks-button learning-option" id="tricksButton" type="button">🪄 Trucos
                 <small>Aprende a multiplicar más fácilmente.</small>
             </button>
         </section>
@@ -290,13 +290,25 @@
                 <h2>🪄 Trucos</h2>
                 <p>Descubre cómo recordar las tablas más fácilmente.</p>
             </div>
+            <div class="trick-general">
+                <h3>Un truco para todas las tablas</h3>
+                <p>Puedes cambiar el orden de los números sin cambiar el resultado. Si ya sabes una multiplicación, también sabes la otra.</p>
+                <strong>3 × 7 = 7 × 3 = 21</strong>
+            </div>
             <div id="trickChoices" class="choices" role="group" aria-label="Elegir tabla"></div>
             <article id="trickCard" class="trick-card" aria-live="polite">
                 <h3 id="trickTitle"></h3>
                 <p id="trickText"></p>
                 <div id="trickExample" class="trick-example"></div>
+                <div id="trickNine" class="trick-nine" hidden>
+                    <h4>Las decenas suben y las unidades bajan</h4>
+                    <p>Empieza con 0 decenas y 9 unidades (9 × 1). En cada fila aumenta una decena y disminuye una unidad.</p>
+                    <div class="trick-nine-rows" id="trickNineRows" aria-label="Secuencia de los resultados de la tabla del 9"></div>
+                    <h4>El truco de los dedos</h4>
+                    <p>Numera tus dedos del 1 al 10 de izquierda a derecha. Dobla el dedo del número que multiplicas: a la izquierda quedan las decenas y a la derecha las unidades.</p>
+                    <strong class="trick-nine-example">9 × 4: 3 decenas y 6 unidades = 36</strong>
+                </div>
             </article>
-            <p class="trick-general">Recuerda: 7 × 4 = 4 × 7. ¡Puedes cambiar el orden de los números!</p>
             <button class="secondary" id="tricksBack" type="button">Volver a Aprendizaje</button>
         </section>
 
@@ -354,8 +366,8 @@
             </div>
             <div class="lesson-finish-slot">
                 <div class="lesson-finish" id="learnFinish" hidden>
-                    <button class="consult" id="learnTables" type="button"><span class="lesson-action-icon" aria-hidden="true">📖</span> Ver Tablas</button>
-                    <button id="learnPractice" type="button"><span class="lesson-action-icon" aria-hidden="true">💪</span> Entrenamiento</button>
+                    <button class="consult" id="learnTables" type="button"><span class="lesson-action-icon" aria-hidden="true">📖</span> Tablas</button>
+                    <button class="tricks-button" id="learnTricks" type="button"><span class="lesson-action-icon" aria-hidden="true">🪄</span> Trucos</button>
                 </div>
             </div>
         </section>
@@ -376,6 +388,7 @@
                     <div class="choices" id="tableChoices"></div>
                 </div>
             </div>
+            <button class="tricks-button" id="lookupTricks" type="button">🪄 Trucos de esta tabla</button>
         </section>
 
         <!-- Modalidades de entrenamiento. -->
@@ -402,14 +415,6 @@
             </div>
             <p><strong>Elige una tabla</strong></p>
             <div id="basicTables" class="choices" role="group" aria-label="Elegir una tabla"></div>
-            <p><strong>Elige un bloque</strong></p>
-            <div id="basicBlocks" class="basic-blocks" role="group" aria-label="Elegir bloque">
-                <button type="button" value="1" aria-pressed="false">×1 al ×5</button>
-                <button type="button" value="2" aria-pressed="false">×6 al ×10</button>
-                <button type="button" value="3" aria-pressed="false">Tabla completa</button>
-            </div>
-            <button id="basicStart" type="button" disabled>Empezar</button>
-            <button id="basicTricks" type="button" class="secondary" disabled>🪄 Trucos de esta tabla</button>
             <button id="basicBack" type="button" class="secondary">Volver a Entrenamiento</button>
         </section>
 
@@ -422,7 +427,11 @@
                 <button id="basicRestart" type="button" class="secondary">Reiniciar</button>
                 <button id="basicConfigure" type="button" class="secondary">Configurar entrenamiento</button>
             </nav>
-            <div id="basicPhases" class="basic-phases" aria-label="Progreso de las fases" role="list"></div>
+            <div id="basicPhases" class="basic-phases" aria-label="Bloques de entrenamiento"></div>
+            <div id="basicChooseBlock" class="basic-choose-block" hidden>
+                <p>Elige un bloque para empezar.</p>
+                <button id="basicTricks" type="button" class="tricks-button">🪄 Trucos de esta tabla</button>
+            </div>
             <p id="basicPhaseLabel" class="basic-status" role="status"></p>
             <div id="basicExercise" class="basic-exercise">
                 <div class="basic-prompt">
@@ -453,7 +462,7 @@
                 <h2 id="basicResultTitle"></h2>
                 <p id="basicResultMessage"></p>
             </div>
-            <div id="basicResultPhases" class="basic-phases" aria-label="Resultado de las fases" role="list"></div>
+            <div id="basicResultPhases" class="basic-phases" aria-label="Progreso de los bloques"></div>
             <p id="basicResultCount" class="basic-status"></p>
             <button id="basicNextBlock" type="button" hidden>Siguiente bloque</button>
             <button id="basicAgain" type="button" class="secondary">Repetir bloque</button>
@@ -582,7 +591,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20261230.3"
+    <script type="module" src="./js/app.js?v=20261230.4"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>

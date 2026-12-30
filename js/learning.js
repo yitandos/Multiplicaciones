@@ -1,7 +1,8 @@
 // Aprender — lección guiada de multiplicación como suma repetida.
 // El primer factor es el número que sumamos y el segundo las veces que lo sumamos.
-import { $ } from './dom.js?v=20261230.3';
-import { show } from './navigation.js?v=20261230.3';
+import { $ } from './dom.js?v=20261230.4';
+import { show } from './navigation.js?v=20261230.4';
+import { openTricks } from './tricks.js?v=20261230.4';
 
 const steps = [
     { number:8, times:10, title:'¿Qué es multiplicar?', intro:true,
@@ -209,8 +210,7 @@ export function initLearning() {
     window.addEventListener('resize', fitLesson);
     $('learnPrevious').onclick = () => { if (step > 0) { step--; render(); } };
     $('learnNext').onclick = () => { step = (step + 1) % steps.length; render(); };
-    // Aprovechar las mismas entradas del menú: las tablas y el entrenamiento
-    // se inicializan exactamente como cuando el jugador pulsa sus botones.
+    // Accesos de la lección a las otras opciones de Aprendizaje.
     $('learnTables').onclick = () => $('consult').onclick();
-    $('learnPractice').onclick = () => $('practice').onclick();
+    $('learnTricks').onclick = () => openTricks(0, () => { show('learning'); fitLesson(); }, 'Volver a Aprender');
 }

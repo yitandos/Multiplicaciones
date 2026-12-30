@@ -1,11 +1,11 @@
 // Récords personales — precarga de histórico y caché en memoria por sesión.
-import { $ } from './dom.js?v=20261230.3';
-import { fetchRecords } from './api.js?v=20261230.3';
-import { player, requestReidentification } from './players.js?v=20261230.3';
-import { show } from './navigation.js?v=20261230.3';
-import { periodLabel, keys } from './periods.js?v=20261230.3';
-import { MISSION_VERSION, TIMEZONE, isRestrictedPlayer } from './config.js?v=20261230.3';
-import { SCORE_VERSION } from './scoring.js?v=20261230.3';
+import { $ } from './dom.js?v=20261230.4';
+import { fetchRecords } from './api.js?v=20261230.4';
+import { player, requestReidentification } from './players.js?v=20261230.4';
+import { show } from './navigation.js?v=20261230.4';
+import { periodLabel, keys } from './periods.js?v=20261230.4';
+import { MISSION_VERSION, TIMEZONE, isRestrictedPlayer } from './config.js?v=20261230.4';
+import { SCORE_VERSION } from './scoring.js?v=20261230.4';
 
 const TTL = 60000;
 const cache = new Map();
@@ -71,7 +71,7 @@ function drawRecords(out, period) {
             const date = new Date(r.date);
             const day = date.toLocaleDateString('es-ES', { timeZone:TIMEZONE, day:'numeric', month:'long', year:'numeric' });
             const time = date.toLocaleTimeString('es-ES', { timeZone:TIMEZONE, hour:'2-digit', minute:'2-digit', hour12:false });
-            addLine('small', `${day} · ${time}`, 'record-date');
+            addLine('small', `${day} - ${time}`, 'record-date');
         }
     } else {
         addLine('p', '¡Juega tu primera partida!');

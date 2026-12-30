@@ -1,11 +1,11 @@
 // Entrenamiento Básico: cada bloque es una partida independiente.
 // Los bloques cortos exigen una pasada perfecta; el final admite una incidencia.
-import { $ } from './dom.js?v=20261230.3';
-import { isRestrictedPlayer } from './config.js?v=20261230.3';
-import { state, completeSession } from './storage.js?v=20261230.3';
-import { show } from './navigation.js?v=20261230.3';
-import { focusAnswer } from './viewport.js?v=20261230.3';
-import { openTricks } from './tricks.js?v=20261230.3';
+import { $ } from './dom.js?v=20261230.4';
+import { isRestrictedPlayer } from './config.js?v=20261230.4';
+import { state, completeSession } from './storage.js?v=20261230.4';
+import { show } from './navigation.js?v=20261230.4';
+import { focusAnswer } from './viewport.js?v=20261230.4';
+import { openTricks } from './tricks.js?v=20261230.4';
 
 const BLOCKS = [1,2,3];
 const blockName = block => block === 1 ? 'Del 1 al 5' : block === 2 ? 'Del 6 al 10' : 'Tabla completa';
@@ -29,6 +29,9 @@ export function shuffledFactors(factors) {
     return result;
 }
 
+// El progreso solo vive durante esta selección de tabla. No se guarda.
+const emptyProgress = () => ({1:[null,null,null],2:[null,null,null],3:[null]});
+let progress = emptyProgress();
 let table = null, block = null, phases = [], marks = [], order = [], phaseIndex = 0, stepIndex = 0;
 let phaseIssue = null, incidents = 0, reviewing = false, awaitingRetry = false, locked = false;
 let lastAnswer = "", helpTimer, nextTimer, helpAt = 0;
@@ -55,34 +58,80 @@ export function stopBasic() {
 }
 function configure(resetSelection = false) {
     if (!allowed()) return;
-    if (resetSelection) { table = null; block = null; }
+    if (resetSelection) { table = null; block = null; progress = emptyProgress(); }
     $('basicTables').querySelectorAll('button').forEach(button =>
         button.setAttribute('aria-pressed',String(Number(button.value) === table)));
-    $('basicBlocks').querySelectorAll('button').forEach(button =>
-        button.setAttribute('aria-pressed',String(Number(button.value) === block)));
-    $('basicStart').disabled = table === null || block === null;
-    $('basicTricks').disabled = table === null;
     show('basic-setup');
 }
+function selectBlock(selected) {
+    if (!allowed() || !BLOCKS.includes(selected) || table===null) return;
+    // Evitar reiniciar por error el bloque que ya se está resolviendo.
+    // Reiniciar sigue disponible de forma explícita.
+    if (basicActive && selected===block && !awaitingRetry) return;
+    block=selected;
+    start();
+}
 function renderMarks(target, current = null) {
-    const container = $(target);
-    container.setAttribute('data-phase-count',String(phases.length));
-    container.replaceChildren(...phases.map((phase,i)=>{
-        const mark=marks[i];
-        const node=document.createElement('div');
-        node.className='basic-phase'+(mark?' is-'+mark:'')+(i===current?' is-current':'');
-        node.setAttribute('role','listitem');
-        node.setAttribute('aria-label',phase.label+': '+
-            (mark==='ok'?'superada':mark==='failed'?'fallo':mark==='helped'?'con ayuda':'pendiente')+
-            (i===current?', en curso':''));
-        if(i===current)node.setAttribute('aria-current','step');
-        const name=document.createElement('span');
-        name.textContent=phase.label;
-        const icon=document.createElement('strong');
-        icon.textContent=mark==='ok'?'✓':mark==='failed'?'✗':mark==='helped'?'!':'·';
-        node.append(name,icon);
-        return node;
+    const container=$(target);
+    container.replaceChildren(...BLOCKS.map(n=>{
+        const blockPhases=buildBasicPhases(n);
+        const blockMarks=progress[n];
+        const completed=blockMarks.every(mark=>mark==='ok');
+        const active=basicActive&&n===block;
+        const group=document.createElement('div');
+        group.className='basic-block-group';
+        const button=document.createElement('button');
+        button.type='button';
+        button.value=String(n);
+        button.className='basic-block-button'+(completed?' is-ok':'')+(active?' is-current':'');
+        button.setAttribute('aria-label',(n===3?'Final':'Bloque '+n)+', '+blockName(n)+(completed?', superado':''));
+        button.setAttribute('aria-pressed',String(active));
+        button.onclick=()=>selectBlock(n);
+        const title=document.createElement('strong');
+        title.textContent=n===3?'Final':'Bloque '+n;
+        const range=document.createElement('small');
+        range.textContent=n===1?'×1 al ×5':n===2?'×6 al ×10':'×1 al ×10';
+        button.append(title,range);
+        const steps=document.createElement('div');
+        steps.className='basic-block-steps'+(n===3?' single':'');
+        steps.setAttribute('role','list');
+        blockPhases.forEach((phase,i)=>{
+            const mark=blockMarks[i];
+            const selected=active&&i===current;
+            const node=document.createElement('div');
+            node.className='basic-phase'+(mark?' is-'+mark:'')+(selected?' is-current':'');
+            node.setAttribute('role','listitem');
+            node.setAttribute('aria-label',phase.label+': '+
+                (mark==='ok'?'superada':mark==='failed'?'fallo':mark==='helped'?'con ayuda':'pendiente')+
+                (selected?', en curso':''));
+            node.title=phase.label;
+            if(selected)node.setAttribute('aria-current','step');
+            const number=document.createElement('span');
+            number.textContent=n===3?'Repaso':i+1;
+            const icon=document.createElement('strong');
+            icon.textContent=mark==='ok'?'✓':mark==='failed'?'✗':mark==='helped'?'!':'–';
+            node.append(number,icon);
+            steps.append(node);
+        });
+        group.append(button,steps);
+        return group;
     }));
+}
+function overview(resetProgress = false) {
+    if (!allowed() || table===null) return;
+    stopBasic();
+    if(resetProgress) progress=emptyProgress();
+    block=null;
+    phases=[];
+    marks=[];
+    $('basicTableDescription').textContent='Tabla del '+table;
+    $('basicChooseBlock').hidden=false;
+    $('basicExercise').hidden=true;
+    $('basicRetry').hidden=true;
+    $('basicPhaseLabel').hidden=true;
+    $('basicRestart').disabled=true;
+    show('basic-game');
+    renderMarks('basicPhases');
 }
 
 function start(review = false) {
@@ -90,12 +139,17 @@ function start(review = false) {
     stopBasic();
     reviewing=review;
     phases=buildBasicPhases(block);
-    marks=phases.map(()=>null);
+    // Cada intento reinicia las subetapas de este bloque, no los demás.
+    progress[block]=phases.map(()=>null);
+    marks=progress[block];
     phaseIndex=incidents=0;
     phaseIssue=null;
     basicActive=true;
     $('basicTableDescription').textContent='Tabla del '+table+' - '+blockName(block)+(reviewing?' - Revisión':'');
     $('basicRetry').hidden=true;
+    $('basicChooseBlock').hidden=true;
+    $('basicPhaseLabel').hidden=false;
+    $('basicRestart').disabled=false;
     $('basicExercise').hidden=false;
     show('basic-game');
     beginPhase();
@@ -142,8 +196,8 @@ function renderSupport(revealCurrent = false) {
 }
 function renderPhaseLabel() {
     const phase=currentPhase();
-    $('basicPhaseLabel').textContent=phase.label+' · '+(stepIndex+1)+'/'+order.length+
-        (block===3?' · Incidencias: '+incidents+'/1':'');
+    $('basicPhaseLabel').textContent=phase.label+' - '+(stepIndex+1)+'/'+order.length+
+        (block===3?' - Incidencias: '+incidents+'/1':'');
 }
 function renderStep() {
     cancelTimers();
@@ -200,8 +254,8 @@ function finish() {
         : 'Has superado el bloque '+blockName(block).toLowerCase()+' sin fallos. ¡Sigue así!';
     $('basicResultCount').textContent=block===3?'Repaso final superado':'3 de 3 fases superadas';
     $('basicNextBlock').hidden=block===3;
-    renderMarks('basicResultPhases');
     show('basic-result');
+    renderMarks('basicResultPhases');
 }
 
 // Un fallo tiene prioridad sobre la ayuda. Cada incidencia consume margen.
@@ -259,17 +313,14 @@ export function initBasicTraining() {
         button.textContent=n;
         button.setAttribute('aria-label','Tabla del '+n);
         button.setAttribute('aria-pressed','false');
-        button.onclick=()=>{if(allowed()){table=n;configure();}};
+        button.onclick=()=>{if(allowed()){table=n;overview(true);}};
         $('basicTables').append(button);
     }
-    $('basicBlocks').querySelectorAll('button').forEach(button=>{
-        button.onclick=()=>{if(allowed()){block=Number(button.value);configure();}};
-    });
     $('basicTraining').onclick=()=>configure(true);
     $('basicBack').onclick=()=>show('training-menu');
-    $('basicStart').onclick=$('basicRestart').onclick=$('basicAgain').onclick=()=>start();
+    $('basicRestart').onclick=$('basicAgain').onclick=()=>start();
     $('basicConfigure').onclick=$('basicResultConfigure').onclick=()=>configure();
-    $('basicTricks').onclick=()=>{if(allowed()&&table!==null)openTricks(table,()=>configure());};
+    $('basicTricks').onclick=()=>{if(allowed()&&table!==null)openTricks(table,()=>overview());};
     $('basicNextBlock').onclick=()=>{if(allowed()&&block<3){block++;start();}};
     $('basicRetryButton').onclick=()=>{if(inGame()&&awaitingRetry)start(true);};
     $('basicHelp').onclick=revealHelp;
