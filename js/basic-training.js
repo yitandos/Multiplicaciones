@@ -1,11 +1,11 @@
 // Entrenamiento Básico: cada bloque es una partida independiente.
 // Los bloques cortos exigen una pasada perfecta; el final admite una incidencia.
-import { $ } from './dom.js?v=20261230.5';
-import { isRestrictedPlayer } from './config.js?v=20261230.5';
-import { state, completeSession } from './storage.js?v=20261230.5';
-import { show } from './navigation.js?v=20261230.5';
-import { focusAnswer } from './viewport.js?v=20261230.5';
-import { openTricks } from './tricks.js?v=20261230.5';
+import { $ } from './dom.js?v=20261230.6';
+import { isRestrictedPlayer } from './config.js?v=20261230.6';
+import { state, completeSession } from './storage.js?v=20261230.6';
+import { show } from './navigation.js?v=20261230.6';
+import { focusAnswer } from './viewport.js?v=20261230.6';
+import { openTricks } from './tricks.js?v=20261230.6';
 
 const BLOCKS = [1,2,3];
 const blockName = block => block === 1 ? 'Del 1 al 5' : block === 2 ? 'Del 6 al 10' : 'Tabla completa';
@@ -14,9 +14,9 @@ export function buildBasicPhases(block) {
     const first = block === 1 ? 1 : 6;
     const factors = Array.from({length:5},(_,i)=>first+i);
     return [
-        {label:'Aprender', factors, support:'visible', random:false},
-        {label:'Recordar', factors, support:'reveal', random:false},
-        {label:'Memorizar', factors, support:'none', random:true}
+        {label:'Memoriza', factors, support:'visible', random:false},
+        {label:'Recuerda', factors, support:'reveal', random:false},
+        {label:'Practica', factors, support:'none', random:true}
     ];
 }
 export function shuffledFactors(factors) {
@@ -73,45 +73,53 @@ function selectBlock(selected) {
 }
 function renderMarks(target, current = null) {
     const container=$(target);
-    container.replaceChildren(...BLOCKS.map(n=>{
-        const blockPhases=buildBasicPhases(n);
-        const blockMarks=progress[n];
-        const completed=blockMarks.every(mark=>mark==='ok');
-        const active=basicActive&&n===block;
-        const group=document.createElement('div');
-        group.className='basic-block-group';
+    // Fila de selección: se conservan los colores de todos los bloques.
+    const selector=document.createElement('div');
+    selector.className='basic-block-selector';
+    selector.setAttribute('role','group');
+    selector.setAttribute('aria-label','Elegir bloque');
+    BLOCKS.forEach(n=>{
+        const completed=progress[n].every(mark=>mark==='ok');
+        const selected=n===block;
         const button=document.createElement('button');
         button.type='button';
         button.value=String(n);
-        button.className='basic-block-button'+(completed?' is-ok':'')+(active?' is-current':'');
+        button.className='basic-block-button'+(completed?' is-ok':'')+(selected?' is-current':'');
         button.setAttribute('aria-label',(n===3?'Final':'Bloque '+n)+', '+blockName(n)+(completed?', superado':''));
-        button.setAttribute('aria-pressed',String(active));
+        button.setAttribute('aria-pressed',String(selected));
         button.onclick=()=>selectBlock(n);
         const title=document.createElement('strong');
         title.textContent=n===3?'Final':'Bloque '+n;
         const range=document.createElement('small');
         range.textContent=n===1?'×1 al ×5':n===2?'×6 al ×10':'×1 al ×10';
         button.append(title,range);
-        const steps=document.createElement('div');
-        steps.className='basic-block-steps'+(n===3?' single':'');
-        steps.setAttribute('role','list');
-        blockPhases.forEach((phase,i)=>{
-            const mark=blockMarks[i];
-            const selected=active&&i===current;
-            const node=document.createElement('div');
-            node.className='basic-phase'+(mark?' is-'+mark:'')+(selected?' is-current':'');
-            node.setAttribute('role','listitem');
-            node.setAttribute('aria-label',phase.label+': '+
-                (mark==='ok'?'superada':mark==='failed'?'fallo':mark==='helped'?'con ayuda':'pendiente')+
-                (selected?', en curso':''));
-            node.title=phase.label;
-            if(selected)node.setAttribute('aria-current','step');
-            node.textContent=n===3?'Repaso':'F'+(i+1);
-            steps.append(node);
-        });
-        group.append(button,steps);
-        return group;
-    }));
+        selector.append(button);
+    });
+    const detail=document.createElement('div');
+    detail.className='basic-block-detail';
+    const heading=document.createElement('h3');
+    heading.className='basic-block-title';
+    heading.textContent=(block===3?'Final':'Bloque '+block)+' - '+blockName(block);
+    detail.append(heading);
+    const steps=document.createElement('div');
+    steps.className='basic-block-steps'+(block===3?' single':'');
+    steps.setAttribute('role','list');
+    steps.setAttribute('aria-label','Fases del bloque seleccionado');
+    buildBasicPhases(block).forEach((phase,i)=>{
+        const mark=progress[block][i];
+        const selected=basicActive&&i===current;
+        const node=document.createElement('div');
+        node.className='basic-phase'+(mark?' is-'+mark:'')+(selected?' is-current':'');
+        node.setAttribute('role','listitem');
+        node.setAttribute('aria-label',phase.label+': '+
+            (mark==='ok'?'superada':mark==='failed'?'fallo':mark==='helped'?'con ayuda':'pendiente')+
+            (selected?', en curso':''));
+        if(selected)node.setAttribute('aria-current','step');
+        node.textContent=phase.label;
+        steps.append(node);
+    });
+    detail.append(steps);
+    container.replaceChildren(selector,detail);
 }
 function start(review = false) {
     if (!allowed() || !Number.isInteger(table) || table<1 || table>10 || !BLOCKS.includes(block)) return;
@@ -124,7 +132,7 @@ function start(review = false) {
     phaseIndex=incidents=0;
     phaseIssue=null;
     basicActive=true;
-    $('basicTableDescription').textContent='Tabla del '+table+' - '+blockName(block)+(reviewing?' - Revisión':'');
+    $('basicTableDescription').textContent='Tabla del '+table+(reviewing?' - Revisión':'');
     $('basicRetry').hidden=true;
     $('basicTricks').disabled=false;
     $('basicExercise').hidden=false;
@@ -150,7 +158,7 @@ function showHelpResult() {
     $('basicHelp').hidden=true;
     $('basicHelpText').textContent=table+' × '+currentFactor()+' = '+table*currentFactor();
 }
-function renderSupport(revealCurrent = false) {
+function renderSupport(answered = null) {
     const phase=currentPhase(),support=$('basicSupport');
     const visible=phase.support!=='none';
     support.hidden=!visible;
@@ -159,9 +167,10 @@ function renderSupport(revealCurrent = false) {
     if (!visible) return;
     phase.factors.forEach((factor,i)=>{
         const row=document.createElement('div');
-        const revealed=phase.support==='visible'||i<stepIndex||(revealCurrent&&i===stepIndex);
+        const revealed=phase.support==='visible'||i<stepIndex||(answered!==null&&i===stepIndex);
         row.className='basic-support-row'+(i===stepIndex?' is-current':'')+
-            (phase.support==='reveal'&&i<stepIndex?' is-revealed':'');
+            (i<stepIndex||(i===stepIndex&&answered===true)?' is-revealed':'')+
+            (i===stepIndex&&answered===false?' is-incorrect':'');
         row.setAttribute('role','listitem');
         const expression=document.createElement('span');
         expression.textContent=table+' × '+factor+' =';
@@ -172,9 +181,10 @@ function renderSupport(revealCurrent = false) {
     });
 }
 function renderPhaseLabel() {
-    const phase=currentPhase();
-    $('basicPhaseLabel').textContent=phase.label+' - '+(stepIndex+1)+'/'+order.length+
-        (block===3?' - Incidencias: '+incidents+'/1':'');
+    // La tabla y los indicadores de fase muestran el avance sin un contador.
+    const label=$('basicPhaseLabel');
+    label.hidden=block!==3;
+    label.textContent=block===3?'Incidencias: '+incidents+' de 1':'';
 }
 function renderStep() {
     cancelTimers();
@@ -209,7 +219,7 @@ function offerRetry() {
     $('basicTricks').disabled=false;
     $('basicRetryMessage').textContent=block===3
         ? 'Has acumulado dos incidencias. Repite la tabla completa desde el principio.'
-        : 'Has cometido un fallo. Reinicia el bloque desde Aprender para volver a intentarlo.';
+        : 'Has cometido un fallo. Reinicia el bloque desde Memoriza para volver a intentarlo.';
 }
 function advance() {
     if (!inGame() || awaitingRetry) return;
@@ -274,7 +284,7 @@ function submit(event) {
         markIssue('failed');
         showHelpResult();
     }
-    renderSupport(true);
+    renderSupport(correct);
     const shown=correct?table*currentFactor():(value.length<=3?value:'?');
     $('basicQuestion').textContent=table+' × '+currentFactor()+' = '+shown+(correct?' ✓':' ✗');
     $('basicQuestion').classList.toggle('ok',correct);

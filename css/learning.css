@@ -251,3 +251,5 @@
 .finger-palm { width:90%; height:24px; margin:0 auto; border:1px solid #d6b79c; border-radius:5px 5px 19px 19px; background:#f6dfc9; }
 .finger-labels { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:8px; }
 .finger-labels strong { padding:5px; font-size:14px; border-radius:7px; }
+
+.trick-item .trick-example + .trick-example { margin-top:4px; }

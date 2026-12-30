@@ -1,7 +1,7 @@
 // Trucos de las tablas: patrones visuales y comprobaciones sencillas.
-import { $ } from './dom.js?v=20261230.5';
-import { show } from './navigation.js?v=20261230.5';
-import { openLookup } from './tables.js?v=20261230.5';
+import { $ } from './dom.js?v=20261230.6';
+import { show } from './navigation.js?v=20261230.6';
+import { openLookup } from './tables.js?v=20261230.6';
 
 // Todas las fichas comparten el mismo título breve, explicación y ejemplo.
 const tricks = [
@@ -13,20 +13,20 @@ const tricks = [
     ],
     [
         ['El doble','Es lo mismo que sumar dos veces el mismo número.','2 × 7 = 7 + 7 = 14'],
-        ['Las unidades','Las unidades siguen siempre este patrón y después se repiten.','0, 2, 4, 6, 8']
+        ['Patrón en las unidades','Las unidades siguen siempre este patrón y después se repiten.','0, 2, 4, 6, 8']
     ],
     [
         ['Suma las cifras','En las multiplicaciones del 1 al 10, suma las cifras del resultado hasta que quede una sola. Debe ser 3, 6 o 9.','3 × 8 = 24 → 2 + 4 = 6']
     ],
     [
-        ['El doble de la tabla del 2','Calcula el resultado de la tabla del 2 y súmalo consigo mismo.','2 × 6 = 12 → 12 + 12 = 24'],
-        ['Las unidades','Las unidades siguen siempre este patrón y después se repiten.','0, 4, 8, 2, 6']
+        ['El doble de la tabla del 2','Calcula el resultado de la tabla del 2 y súmalo consigo mismo.',['2 × 6 = 12 → 12 + 12 = 24','4 × 6 = 24']],
+        ['Patrón en las unidades','Las unidades siguen siempre este patrón y después se repiten.','0, 4, 8, 2, 6']
     ],
     [
-        ['Acaba en 0 o 5','Si multiplicas por un número par, termina en 0. Si es impar, termina en 5.','5 × 6 = 30; 5 × 7 = 35']
+        ['Acaba en 0 o 5','Si multiplicas por un número par, termina en 0. Si es impar, termina en 5.',['Par: 5 × 6 = 30','Impar: 5 × 7 = 35']]
     ],
     [
-        ['El doble de la tabla del 3','Calcula el resultado de la tabla del 3 y súmalo consigo mismo.','3 × 7 = 21 → 21 + 21 = 42'],
+        ['El doble de la tabla del 3','Calcula el resultado de la tabla del 3 y súmalo consigo mismo.',['3 × 7 = 21 → 21 + 21 = 42','6 × 7 = 42']],
         ['Siempre es par','El resultado acaba en 0, 2, 4, 6 u 8.','6 × 4 = 24'],
         ['Suma las cifras','En las multiplicaciones del 1 al 10, suma las cifras hasta que quede una sola. Debe ser 3, 6 o 9.','6 × 8 = 48 → 4 + 8 = 12 → 1 + 2 = 3']
     ],
@@ -34,8 +34,8 @@ const tricks = [
         ['No tiene un truco sencillo','Aprovecha las multiplicaciones que ya conoces cambiando el orden de los números.','7 × 4 = 4 × 7']
     ],
     [
-        ['El doble de la tabla del 4','Calcula el resultado de la tabla del 4 y súmalo consigo mismo.','4 × 6 = 24 → 24 + 24 = 48'],
-        ['Las unidades','Las unidades siguen siempre este patrón y después se repiten.','0, 8, 6, 4, 2']
+        ['El doble de la tabla del 4','Calcula el resultado de la tabla del 4 y súmalo consigo mismo.',['4 × 6 = 24 → 24 + 24 = 48','8 × 6 = 48']],
+        ['Patrón en las unidades','Las unidades siguen siempre este patrón y después se repiten.','0, 8, 6, 4, 2']
     ],
     [
         ['Suma las cifras','En las multiplicaciones del 1 al 10, las cifras del resultado siempre suman 9.','9 × 8 = 72 → 7 + 2 = 9'],
@@ -101,7 +101,8 @@ function render(n) {
         item.append(element('h3','',title),element('p','',text));
         if(visual==='fingers')item.append(renderFingers());
         if(visual==='nine')item.append(renderNineRows());
-        if(example)item.append(element('strong','trick-example',example));
+        if(example)for(const line of Array.isArray(example)?example:[example])
+            item.append(element('strong','trick-example',line));
         return item;
     }));
     $('trickChoices').querySelectorAll('button').forEach(button =>
