@@ -1,9 +1,9 @@
 // Entrenamiento básico: aprendizaje y revisión local para jugadores identificados.
-import { $ } from './dom.js?v=20261229.12';
-import { isRestrictedPlayer } from './config.js?v=20261229.12';
-import { state, completeSession } from './storage.js?v=20261229.12';
-import { show } from './navigation.js?v=20261229.12';
-import { focusAnswer } from './viewport.js?v=20261229.12';
+import { $ } from './dom.js?v=20261230.1';
+import { isRestrictedPlayer } from './config.js?v=20261230.1';
+import { state, completeSession } from './storage.js?v=20261230.1';
+import { show } from './navigation.js?v=20261230.1';
+import { focusAnswer } from './viewport.js?v=20261230.1';
 
 // 9 fases de aprendizaje con tres operaciones cada una y una de repaso
 // completo y secuencial. Cada nueva multiplicación tiene ayuda didáctica.
@@ -21,14 +21,14 @@ export function buildBasicPhases() {
 }
 const phases = buildBasicPhases();
 let table = null, queue = [], marks = [], phaseIndex = 0, stepIndex = 0;
-let phaseFailed = false, reviewing = false, locked = false, lastAnswer = "";
+let phaseIssue = null, reviewing = false, locked = false, lastAnswer = "";
 let helpTimer, nextTimer, helpAt = 0;
 export let basicActive = false;
 const allowed = () => completeSession(state.current) && !isRestrictedPlayer(state.current);
 const currentPhase = () => queue[phaseIndex];
 const currentStep = () => phases[currentPhase()]?.[stepIndex];
 const inGame = () => basicActive && allowed() && !$('basic-game').hidden;
-const remaining = () => marks.flatMap((mark, i) => mark === 'failed' ? [i] : []);
+const remaining = () => marks.flatMap((mark, i) => mark === 'failed' || mark === 'helped' ? [i] : []);
 
 function cancelTimers() {
     clearTimeout(helpTimer);
@@ -58,13 +58,13 @@ function renderMarks(target, current = null) {
         node.className = 'basic-phase' + (mark ? ' is-' + mark : '') + (i === current ? ' is-current' : '');
         node.setAttribute('role','listitem');
         node.setAttribute('aria-label', 'Fase ' + (i + 1) + ': ' +
-            (mark === 'ok' ? 'superada' : mark === 'failed' ? 'pendiente de repaso' : 'pendiente') +
+            (mark === 'ok' ? 'superada' : mark === 'failed' ? 'fallo, pendiente de repaso' : mark === 'helped' ? 'con ayuda, pendiente de repaso' : 'pendiente') +
             (i === current ? ', en curso' : ''));
         if (i === current) node.setAttribute('aria-current','step');
         const number = document.createElement('span');
         number.textContent = i + 1;
         const icon = document.createElement('strong');
-        icon.textContent = mark === 'ok' ? '✓' : mark === 'failed' ? '✗' : '·';
+        icon.textContent = mark === 'ok' ? '✓' : mark === 'failed' ? '✗' : mark === 'helped' ? '!' : '·';
         node.append(number, icon);
         return node;
     }));
@@ -78,7 +78,8 @@ function start(review = false) {
     queue = review ? remaining() : phases.map((_, i) => i);
     if (!queue.length) return;
     phaseIndex = stepIndex = 0;
-    phaseFailed = locked = false;
+    phaseIssue = null;
+    locked = false;
     basicActive = true;
     $('basicTableDescription').textContent = 'Tabla del ' + table + (reviewing ? ' - Revisión' : '');
     show('basic-game');
@@ -126,16 +127,16 @@ function advance() {
     if (!inGame()) return;
     stepIndex++;
     if (stepIndex < phases[currentPhase()].length) { renderStep(); return; }
-    marks[currentPhase()] = phaseFailed ? 'failed' : 'ok';
+    marks[currentPhase()] = phaseIssue || 'ok';
     phaseIndex++;
     stepIndex = 0;
-    phaseFailed = false;
+    phaseIssue = null;
     if (phaseIndex < queue.length) renderStep();
     else finish();
 }
 function finish() {
     // Al terminar cada vuelta, revisar automáticamente solo las fases
-    // pendientes. Las ✓ se conservan; una ✗ se repite hasta superarla.
+    // pendientes por fallos o ayuda solicitada, hasta superarlas sin ayuda.
     if (remaining().length) {
         start(true);
         return;
@@ -148,9 +149,18 @@ function finish() {
     show('basic-result');
 }
 
+// Mostrar inmediatamente la incidencia de esta fase. Un fallo tiene prioridad
+// sobre la ayuda; una fase solo se supera tras una vuelta sin incidencias.
+function markIssue(issue) {
+    if (phaseIssue === 'failed') return;
+    phaseIssue = issue;
+    marks[currentPhase()] = issue;
+    renderMarks('basicPhases', currentPhase());
+}
+
 function revealHelp() {
     if (!inGame() || locked || !helpAt || performance.now() < helpAt || $('basicHelp').hidden) return;
-    phaseFailed = true;
+    markIssue('helped');
     helpAt = 0;
     clearTimeout(helpTimer);
     showHelpResult();
@@ -168,7 +178,7 @@ function submit(event) {
     if (correct) {
         $('basicHelpText').textContent = '';
     } else {
-        phaseFailed = true;
+        markIssue('failed');
         // La corrección usa la misma fila y formato que la ayuda.
         showHelpResult();
     }

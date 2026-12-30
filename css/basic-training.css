@@ -11,6 +11,7 @@
 .basic-phase strong { font-size:15px; line-height:1; }
 .basic-phase.is-current { outline:2px solid #2563eb; outline-offset:0; }
 .basic-phase.is-ok { color:#15803d; background:#dcfce7; border-color:#86efac; }
+.basic-phase.is-helped { color:#92400e; background:#fef3c7; border-color:#fbbf24; }
 .basic-phase.is-failed { color:#b91c1c; background:#fee2e2; border-color:#fca5a5; }
 .basic-status { margin:6px 0; color:#475569; font-size:13px; font-weight:600; line-height:1.25; }
 #basicQuestion { margin:5px 0 10px; font-size:clamp(28px,8.5vw,46px); line-height:1.15; font-weight:800; font-variant-numeric:tabular-nums; }
