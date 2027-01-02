@@ -12,7 +12,17 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 - **💪 Entrenamiento libre:** multiplicaciones sin límite de tiempo, aciertos, fallos y nota de 0 a 10 con un decimal (10 × aciertos / respuestas).
 - **💪 Entrenamientos:** Básico, Avanzado y Libre. Todas las modalidades incluyen un botón Entrenamientos para volver al selector sin pasar por el menú principal. El Básico empieza eligiendo una tabla del 1 al 10, con tres bloques seleccionables: ×1 a ×5, ×6 a ×10 y Prueba (tabla completa). Los bloques cortos tienen tres fases: Memorizar (tabla visible), Recordar (destapa resultados al responder) y Practicar (tabla con resultados ocultos y preguntas en orden aleatorio sin repeticiones). Un fallo muestra inmediatamente la respuesta correcta en la tabla y el aviso con Reintentar bloque, sin quitar la operación ni la tabla. No hay ayuda en los bloques cortos. La Prueba repasa del ×1 al ×10 en orden y admite un fallo y una ayuda independientes; la ayuda aparece tras 4 segundos y solo se puede usar una vez. El segundo fallo obliga a reintentar. Al superar un bloque corto se muestra la celebración y el siguiente bloque pendiente comienza automáticamente tras 5 segundos (también se puede pulsar Siguiente). Al superar la Prueba se muestra la enhorabuena y se puede repetir o pasar al Avanzado con la misma tabla preseleccionada. El progreso del Básico solo vive en la sesión actual.
 - **⚡ Entrenamiento Avanzado:** elige una tabla y responde las 30 operaciones en tres vueltas de diez, cada una con los factores del 1 al 10 en orden aleatorio sin repeticiones. Dispones de 120 segundos en total y puedes cometer hasta dos fallos; el tercero o agotar el tiempo termina el intento. Se muestran el reloj, los fallos y tres barras de progreso con aciertos en verde y fallos en rojo. No modifica Ranking, Records ni el backend.
-- **🏆 Misiones de Tablas:** opción deshabilitada con «Próximamente» junto a «Mi progreso», también pendiente. Misión Especial tiene agrupados sus accesos de Ranking y Mis récords en el menú principal. Está pendiente implementar minijuegos por tabla, trofeos y desbloqueos progresivos.
+- **🏆 Misiones de Tablas (prueba):** disponibles exclusivamente para el perfil de prueba (ID interno 1), junto a **Mi progreso**. De momento, las diez tablas comparten el minijuego La batalla de los monstruos. Para los demás jugadores ambas opciones permanecen deshabilitadas. Los minijuegos específicos de cada tabla y los desbloqueos progresivos siguen pendientes. Misión Especial mantiene sus accesos de Ranking y Mis récords.
+
+### Misiones de Tablas — La batalla de los monstruos
+
+- Elige una tabla del 1 al 10. Derrota diez monstruos con tres vidas. Cada monstruo tiene entre dos y seis puntos de resistencia; el tiempo hasta su ataque se reduce de 24 a 15 segundos.
+- Para vencer al dragón necesitas 40 aciertos: cuatro por cada factor del 1 al 10, en vueltas aleatorias. Cada fallo se vuelve a preguntar más adelante y consume tiempo de respuesta, sin restar una vida directamente.
+- El nivel depende de los monstruos derrotados: Aprendiz (0–3), Guardián (4–5), Héroe (6–7), Maestro (8–9) y Leyenda (10). La puntuación interna de esta prueba coincide con los aciertos; no modifica la fórmula ni el ranking de Misión Especial.
+- Al acabar una batalla puedes recibir una de las medallas de los monstruos derrotados que todavía no tienes. Hay diez diseños originales y tres espacios de colección por tabla (el número indica la tabla). Si ya tienes tres, elige cuál sustituir o conserva las que tienes.
+- El progreso y las medallas se guardan por jugador y tabla mediante la ampliación **API de Misiones de Tablas v1**, preparada e instalada por separado. Los registros pendientes conservan la fecha real de fin; al recuperar conexión se reenvían con el mismo identificador para evitar duplicados. Esta restricción experimental es de interfaz, no una regla adicional de autorización del servidor.
+
+**Importante:** esta publicación no modifica `backend/Codigo.gs` del repositorio ni sustituye la ampliación de Apps Script entregada aparte. No reinstales la copia anterior del backend sobre una instalación que ya tenga Misiones de Tablas. Si no está instalada esta ampliación, la misión puede jugarse, pero su progreso quedará pendiente de confirmación; deben existir las hojas `MisionesTablas` y `PartidasTablas` y `?action=health` debe indicar `tableMissionApiVersion: 1`.
 - **🚀 Misión Especial:** consigue puntos y títulos resolviendo multiplicaciones contrarreloj.
 
 El objetivo es «Dalo todo en 90 segundos». La descripción de la misión está centrada. La misión dura **90 segundos** y comienza con una cuenta atrás de 3 segundos que no consume tiempo de juego. El reloj muestra segundos restantes (90 s a 0 s). Se muestran puntos y aciertos; al finalizar aparecen el título, la barra de niveles, los nuevos récords y puestos agrupados en filas centradas y la tabla detallada de marcas y puestos. Entrenamiento sigue sin límite de tiempo.
@@ -191,6 +201,12 @@ js/basic-training.js   Entrenamiento guiado por fases, ayuda y repaso
 css/basic-training.css Estilos del Entrenamiento Básico
 js/advanced-training.js Entrenamiento por vueltas y contrarreloj
 css/advanced-training.css Estilos del Entrenamiento Avanzado
+js/monster-engine.js   Motor del combate experimental
+js/monster-mission.js  Pantallas, progreso y colecciones de Misiones de Tablas
+js/table-mission-pending.js Cola de partidas pendientes de Misiones de Tablas
+css/monster-mission.css Estilos de combate y colección
+assets/monsters.webp   Ilustraciones originales de los diez monstruos
+assets/monster-medals.webp Ilustraciones originales de las diez medallas
 js/competition.js      Temporización de misión
 js/titles.js           Títulos, colores, iconos y escala gráfica
 js/players.js          Listas, búsqueda, identificación, alta y edición de jugadores
@@ -212,6 +228,8 @@ El backend utiliza exclusivamente las hojas definitivas:
 | `Jugadores` | Identidad, estado, fecha de alta, ID y grupo. |
 | `Records` | Mejores marcas personales por duración y periodo; fuente de datos del ranking. |
 | `Ranking` | Top 20 global por periodo, combinando las mejores marcas de 60 y 90 s. |
+
+La ampliación de Misiones de Tablas entregada por separado incorpora también `MisionesTablas` (mejor marca y colección por tabla) y `PartidasTablas` (histórico). No afecta a las tres hojas anteriores.
 
 Las migraciones de nombres y columnas de hojas anteriores ya no forman parte del backend. La API valida los encabezados de las hojas existentes y no utiliza archivos históricos como datos activos.
 
@@ -268,4 +286,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20261230.7` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20270102.1` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

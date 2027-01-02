@@ -1,5 +1,5 @@
 // api — Multiplicaciones
-import { API } from './config.js?v=20261230.9';
+import { API } from './config.js?v=20270102.1';
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 function endpoint(params) {
@@ -87,4 +87,31 @@ export async function submitResult(data) {
     const confirmed = await receipt(payload.submissionId, [0, 1000, 1800]);
     if (confirmed) return confirmed;
     throw Error('No llegó la confirmación del servidor. ' + (firstError?.message || 'Revisa la conexión y la versión de Apps Script.'));
+}
+
+// Misiones de Tablas: contrato v1 (Apps Script entregado por separado).
+export function fetchTableMissions(playerId, sessionToken) {
+    return post({action:'tableMissions',playerId,sessionToken});
+}
+export function fetchTableMission(playerId, sessionToken, table, includeHistory=false) {
+    return post({action:'tableMission',playerId,sessionToken,table,includeHistory});
+}
+export function tableMissionReceipt(playerId, sessionToken, submissionId) {
+    return post({action:'tableMissionReceipt',playerId,sessionToken,submissionId});
+}
+export async function submitTableMission(data) {
+    try { return await post({...data,action:'submitTableMission'}); }
+    catch(error) {
+        // Si el servidor guardó la partida y se perdió la respuesta, el
+        // acuse privado permite recuperarla sin duplicar la recompensa.
+        try {
+            const out=await tableMissionReceipt(data.playerId,data.sessionToken,data.submissionId);
+            if(out.ok&&out.found&&out.attempt?.submissionId===data.submissionId)
+                return {...out,duplicate:true,isBest:out.mission?.best?.submissionId===data.submissionId};
+        } catch { /* La cola local intentará sincronizar más tarde. */ }
+        throw error;
+    }
+}
+export function resolveTableMedal(playerId,sessionToken,table,submissionId,replaceMedalId) {
+    return post({action:'resolveTableMedal',playerId,sessionToken,table,submissionId,replaceMedalId});
 }

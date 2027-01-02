@@ -1,15 +1,16 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20261230.9';
-import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview } from './config.js?v=20261230.9';
-import { state } from './storage.js?v=20261230.9';
-import { player } from './players.js?v=20261230.9';
-import { setGameViewport, initViewport } from './viewport.js?v=20261230.9';
-import { stop } from './game.js?v=20261230.9';
-import { stopBasic } from './basic-training.js?v=20261230.9';
-import { stopAdvanced } from './advanced-training.js?v=20261230.9';
-import { syncPendingMissions } from './ranking.js?v=20261230.9';
-import { prefetchRecords } from './records.js?v=20261230.9';
-import { refreshScrolls } from './scroll-ui.js?v=20261230.9';
+import { $ } from './dom.js?v=20270102.1';
+import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview } from './config.js?v=20270102.1';
+import { state } from './storage.js?v=20270102.1';
+import { player } from './players.js?v=20270102.1';
+import { setGameViewport, initViewport } from './viewport.js?v=20270102.1';
+import { stop } from './game.js?v=20270102.1';
+import { stopBasic } from './basic-training.js?v=20270102.1';
+import { stopMonster, canUseTableMissions, updateTableMissionAccess, syncPendingTableMissions } from './monster-mission.js?v=20270102.1';
+import { stopAdvanced } from './advanced-training.js?v=20270102.1';
+import { syncPendingMissions } from './ranking.js?v=20270102.1';
+import { prefetchRecords } from './records.js?v=20270102.1';
+import { refreshScrolls } from './scroll-ui.js?v=20270102.1';
 // La intro solo se utiliza en el primer arranque del documento.
 let initialLoading = true;
 // El control permanece completamente oculto durante toda la espera.
@@ -64,9 +65,13 @@ export function show(id) {
     const trainingView = id === 'training-menu' || id.startsWith('basic-') || id.startsWith('advanced-') ||
         ['learning-menu','learning','lookup','tricks'].includes(id);
     if (trainingView && !canGoHome(player())) id = 'players';
+    if (id.startsWith('monster-') && !canUseTableMissions())
+        id = canGoHome(player())?'menu':'players';
+    if (id !== 'monster-game') stopMonster();
+    updateTableMissionAccess();
     if (id !== 'basic-game') stopBasic();
     if (id !== 'advanced-game') stopAdvanced();
-    const playing = id === 'game' || id === 'basic-game' || id === 'advanced-game';
+    const playing = id === 'game' || id === 'basic-game' || id === 'advanced-game' || id === 'monster-game';
     for (const s of document.querySelectorAll('main>section'))
         s.hidden = s.id !== id;
     if (id !== 'loading') initialLoading = false;
@@ -86,7 +91,7 @@ export function show(id) {
     setGameViewport(playing);
     updateReviewTimer(id);
     refreshScrolls();
-    if (id === 'menu' && canGoHome(p)) { prefetchRecords(p); void syncPendingMissions(); }
+    if (id === 'menu' && canGoHome(p)) { prefetchRecords(p); void syncPendingMissions(); if(canUseTableMissions())void syncPendingTableMissions(); }
 }
 
 export function home() {

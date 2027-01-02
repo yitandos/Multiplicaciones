@@ -1,15 +1,15 @@
 // Ranking, resultado y sincronización de misiones pendientes.
-import { $ } from './dom.js?v=20261230.9';
-import { show } from './navigation.js?v=20261230.9';
-import { refreshScroll } from './scroll-ui.js?v=20261230.9';
-import { player, requestReidentification } from './players.js?v=20261230.9';
-import { state } from './storage.js?v=20261230.9';
-import { periods, PERIOD_ORDER, RANK_ORDER, TIMEZONE, GROUPS, MISSION_DURATION, MISSION_VERSION, groupLabel, isRestrictedPlayer } from './config.js?v=20261230.9';
-import { rankPeriodLabel, keys } from './periods.js?v=20261230.9';
-import { SCORE_VERSION, score } from './scoring.js?v=20261230.9';
-import { fetchRankings, submitResult, newSubmissionId } from './api.js?v=20261230.9';
-import { refreshPersonalRecords } from './records.js?v=20261230.9';
-import { keepMission, pendingMissions, removeMission, isVolatile } from './pending.js?v=20261230.9';
+import { $ } from './dom.js?v=20270102.1';
+import { show } from './navigation.js?v=20270102.1';
+import { refreshScroll } from './scroll-ui.js?v=20270102.1';
+import { player, requestReidentification } from './players.js?v=20270102.1';
+import { state } from './storage.js?v=20270102.1';
+import { periods, PERIOD_ORDER, RANK_ORDER, TIMEZONE, GROUPS, MISSION_DURATION, MISSION_VERSION, groupLabel, isRestrictedPlayer } from './config.js?v=20270102.1';
+import { rankPeriodLabel, keys } from './periods.js?v=20270102.1';
+import { SCORE_VERSION, score } from './scoring.js?v=20270102.1';
+import { fetchRankings, submitResult, newSubmissionId } from './api.js?v=20270102.1';
+import { refreshPersonalRecords } from './records.js?v=20270102.1';
+import { keepMission, pendingMissions, removeMission, isVolatile } from './pending.js?v=20270102.1';
 
 let resultId=null, syncing=null;
 const blocked=new Map(); // Token rechazado: no insistir hasta que se identifique otra vez.
