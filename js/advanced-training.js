@@ -1,12 +1,12 @@
 // Entrenamiento Avanzado: tres vueltas independientes y un único reloj.
 // No guarda récords ni modifica la clasificación de Misión Especial.
-import { $ } from './dom.js?v=20270102.4';
-import { isRestrictedPlayer } from './config.js?v=20270102.4';
-import { state, completeSession } from './storage.js?v=20270102.4';
-import { show } from './navigation.js?v=20270102.4';
-import { focusAnswer } from './viewport.js?v=20270102.4';
-import { shuffledFactors } from './basic-training.js?v=20270102.4';
-import { feedback } from './competition.js?v=20270102.4';
+import { $ } from './dom.js?v=20270102.5';
+import { isRestrictedPlayer } from './config.js?v=20270102.5';
+import { state, completeSession } from './storage.js?v=20270102.5';
+import { show } from './navigation.js?v=20270102.5';
+import { focusAnswer } from './viewport.js?v=20270102.5';
+import { shuffledFactors } from './basic-training.js?v=20270102.5';
+import { feedback } from './competition.js?v=20270102.5';
 
 const DURATION=120, MAX_FAILURES=2, LAPS=3;
 const FACTORS=Array.from({length:10},(_,i)=>i+1);

@@ -1,12 +1,12 @@
 // Entrenamiento Básico: cada bloque es una partida independiente.
 // Los bloques cortos exigen una pasada perfecta; el final admite un fallo y una ayuda.
-import { $ } from './dom.js?v=20270102.4';
-import { isRestrictedPlayer } from './config.js?v=20270102.4';
-import { state, completeSession } from './storage.js?v=20270102.4';
-import { show } from './navigation.js?v=20270102.4';
-import { focusAnswer } from './viewport.js?v=20270102.4';
-import { openAdvanced } from './advanced-training.js?v=20270102.4';
-import { openTricks } from './tricks.js?v=20270102.4';
+import { $ } from './dom.js?v=20270102.5';
+import { isRestrictedPlayer } from './config.js?v=20270102.5';
+import { state, completeSession } from './storage.js?v=20270102.5';
+import { show } from './navigation.js?v=20270102.5';
+import { focusAnswer } from './viewport.js?v=20270102.5';
+import { openAdvanced } from './advanced-training.js?v=20270102.5';
+import { openTricks } from './tricks.js?v=20270102.5';
 
 const BLOCKS = [1,2,3];
 const blockName = block => block === 1 ? 'Del 1 al 5' : block === 2 ? 'Del 6 al 10' : 'Prueba';

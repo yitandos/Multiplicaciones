@@ -56,8 +56,8 @@
 .monster-attack-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;line-height:1.2;font-weight:700;text-shadow:0 1px 3px #312144;}
 .monster-attack-label strong{font-variant-numeric:tabular-nums;}
 .monster-arena.urgent{border-color:#f87171;box-shadow:inset 0 0 0 2px #f8717199;}
-.monster-wave-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:7px 0;}
-.monster-wave{min-width:0;position:relative;padding:2px;border-radius:7px;border:1px solid #ddd6fe;background:#f5f3ff;}
+.monster-wave-list{display:flex;justify-content:center;gap:5px;margin:7px 0;}
+.monster-wave{flex:0 1 54px;min-width:0;position:relative;padding:2px;border-radius:7px;border:1px solid #ddd6fe;background:#f5f3ff;}
 .monster-wave .monster-portrait{width:min(100%,36px);margin:auto;opacity:.85;}
 .monster-wave.current{border:2px solid #7c3aed;padding:1px;box-shadow:0 0 0 1px #ddd6fe;}
 .monster-wave.done{background:#dcfce7;border-color:#86efac;}

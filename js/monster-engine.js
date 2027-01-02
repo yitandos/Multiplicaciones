@@ -18,15 +18,15 @@ const boss=(id,hp,attack)=>g(enemy(id,hp,attack,true));
 // 5, 6, 7, 8 y 9 esbirros más su jefe. Cada grupo reúne entre 1 y 4
 // rivales. Los esbirros veteranos pueden necesitar dos aciertos.
 export const ROUNDS=Object.freeze([
-    [g(enemy(1,1,7)),g(enemy(1,1,7)),g(enemy(1,1,6)),g(enemy(1,1,6)),g(enemy(1,1,5.5)),boss(2,2,10)],
-    [g(enemy(1,1,6.5),enemy(2,1,8)),g(enemy(1,1,6)),g(enemy(3,1,6),enemy(2,1,7.5)),g(enemy(3,1,6)),boss(4,3,10)],
+    [g(enemy(1,2,7)),g(enemy(2,2,7)),g(enemy(1,2,6)),g(enemy(2,2,6)),g(enemy(1,2,5.5)),boss(3,3,10)],
+    [g(enemy(1,1,6.5),enemy(2,1,8)),g(enemy(1,2,6)),g(enemy(3,1,6),enemy(2,1,7.5)),g(enemy(3,3,6)),boss(4,3,10)],
     [g(enemy(1,1,5),enemy(2,1,6.5)),g(enemy(3,1,5),enemy(4,1,6)),g(enemy(5,1,4.5),enemy(3,1,5),enemy(2,1,6)),boss(6,4,8)],
     [g(enemy(3,1,5),enemy(4,1,7)),g(enemy(5,1,5),enemy(6,2,9),enemy(2,1,11)),g(enemy(3,1,5),enemy(5,1,7),enemy(7,2,12)),boss(8,5,8)],
     [g(enemy(5,1,4.5),enemy(6,2,8)),g(enemy(4,1,4.5),enemy(7,2,7),enemy(3,1,9)),g(enemy(6,1,4),enemy(8,1,6),enemy(5,1,8),enemy(9,2,10)),boss(10,6,7)]
 ].map(Object.freeze));
 export const TOTAL_HITS=ROUNDS.flat(2).reduce((sum,m)=>sum+m.hp,0);
 export const MAX_LIVES=5;
-export const MONSTER_VERSION=4;
+export const MONSTER_VERSION=5;
 export const UNLOCK_LEVEL=3;
 export const ROUND_REST_MS=3000;
 function shuffle(list,random) {
@@ -38,7 +38,7 @@ function shuffle(list,random) {
     return out;
 }
 export function questionDeck(random=Math.random) {
-    return Array.from({length:TOTAL_HITS/10},()=>shuffle(Array.from({length:10},(_,i)=>i+1),random)).flat();
+    return Array.from({length:Math.ceil(TOTAL_HITS/10)},()=>shuffle(Array.from({length:10},(_,i)=>i+1),random)).flat().slice(0,TOTAL_HITS);
 }
 export function battleLevel(roundsCleared) {return Math.min(5,Math.max(1,roundsCleared));}
 export function chooseMedal(defeatedIds,random=Math.random) {

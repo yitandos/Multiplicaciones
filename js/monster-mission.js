@@ -1,14 +1,14 @@
 // Primera misión experimental: un combate reutilizado para probar las tablas
 // del 1 al 10, visible únicamente al perfil de prueba (ID interno 1).
-import { $ } from './dom.js?v=20270102.4';
-import { isRestrictedPlayer } from './config.js?v=20270102.4';
-import { state, completeSession } from './storage.js?v=20270102.4';
-import { show } from './navigation.js?v=20270102.4';
-import { focusAnswer } from './viewport.js?v=20270102.4';
-import { TITLES } from './titles.js?v=20270102.4';
-import { fetchTableMissions, submitTableMission, resolveTableMedal, newSubmissionId } from './api.js?v=20270102.4';
-import { keepTableMission, pendingTableMissions, removeTableMission } from './table-mission-pending.js?v=20270102.4';
-import { MONSTERS, ROUNDS, TOTAL_HITS, MAX_LIVES, MONSTER_VERSION, UNLOCK_LEVEL, ROUND_REST_MS, MonsterBattle, chooseMedal } from './monster-engine.js?v=20270102.4';
+import { $ } from './dom.js?v=20270102.5';
+import { isRestrictedPlayer } from './config.js?v=20270102.5';
+import { state, completeSession } from './storage.js?v=20270102.5';
+import { show } from './navigation.js?v=20270102.5';
+import { focusAnswer } from './viewport.js?v=20270102.5';
+import { TITLES } from './titles.js?v=20270102.5';
+import { fetchTableMissions, submitTableMission, resolveTableMedal, newSubmissionId } from './api.js?v=20270102.5';
+import { keepTableMission, pendingTableMissions, removeTableMission } from './table-mission-pending.js?v=20270102.5';
+import { MONSTERS, ROUNDS, TOTAL_HITS, MAX_LIVES, MONSTER_VERSION, UNLOCK_LEVEL, ROUND_REST_MS, MonsterBattle, chooseMedal } from './monster-engine.js?v=20270102.5';
 
 const TEST_PLAYER_ID=1;
 const TABLES=Array.from({length:10},(_,i)=>i+1);
@@ -62,7 +62,7 @@ function renderSetup() {
     $('monsterTables').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.value)===selected)));
     const data=mission(selected), record=$('monsterSetupRecord');
     const label=element('div','',data.best
-        ? 'Tu mejor marca: '+data.best.points+'/'+(data.best.missionVersion>=4?TOTAL_HITS:40)+' aciertos - '+TITLES[data.best.level-1].name
+        ? 'Tu mejor marca: '+data.best.points+'/'+(data.best.missionVersion>=5?TOTAL_HITS:data.best.missionVersion===4?60:40)+' aciertos - '+TITLES[data.best.level-1].name
         : known?'Todavía no has jugado esta tabla.':'Consulta tu progreso cuando haya conexión.');
     record.replaceChildren(label,medalCollection(data));
     if(data.best?.level>=UNLOCK_LEVEL)record.append(element('p','monster-mastered','✓ Tabla dominada'));
@@ -80,7 +80,7 @@ function renderProgress() {
         if(data.best){
             const title=TITLES[data.best.level-1];
             info.append(element('strong','',title.icon+' '+title.name),
-                element('span','',data.best.points+'/'+(data.best.missionVersion>=4?TOTAL_HITS:40)+' aciertos - '+data.attempts+' '+(data.attempts===1?'partida':'partidas')));
+                element('span','',data.best.points+'/'+(data.best.missionVersion>=5?TOTAL_HITS:data.best.missionVersion===4?60:40)+' aciertos - '+data.attempts+' '+(data.attempts===1?'partida':'partidas')));
             if(data.best.level>=UNLOCK_LEVEL)info.append(element('span','monster-mastered','✓ Tabla dominada'));
         }else info.append(element('strong','',known?'Sin jugar':'Sin datos'));
         line.append(number,info,medalCollection(data));row.append(line);
@@ -230,15 +230,17 @@ function openProgress() {
 export function stopMonster() {
     active=false;locked=true;clearInterval(clockTimer);clearTimeout(nextTimer);clearTimeout(effectTimer);
 }
-function renderWaves(id,cleared,index=-1) {
-    const waves=ROUNDS.map((round,i)=>{
-        const wave=element('div','monster-wave'+(i<cleared?' done':i===index?' current':''));
-        const art=element('span','monster-portrait'+(i>=cleared?' shadow':''));setSprite(art,round.at(-1)[0].id);
+function renderWaves(id,cleared) {
+    // Solo se representan jefes que el jugador ya ha vencido. Ni arte
+    // ni siluetas de futuras rondas se muestran en este marcador.
+    const waves=ROUNDS.slice(0,cleared).map((round,i)=>{
+        const wave=element('div','monster-wave done');
+        const art=element('span','monster-portrait');setSprite(art,round.at(-1)[0].id);
         wave.append(art,element('span','monster-round-number',String(i+1)));
-        wave.title='Ronda '+(i+1)+(i<cleared?' - superada':'');wave.setAttribute('aria-label',wave.title);
+        wave.title='Ronda '+(i+1)+' - superada';wave.setAttribute('aria-label',wave.title);
         return wave;
     });
-    $(id).replaceChildren(...waves);
+    $(id).replaceChildren(...waves);$(id).hidden=waves.length===0;
 }
 function renderStats() {
     $('monsterLives').textContent='❤️'.repeat(battle.lives)+'🖤'.repeat(MAX_LIVES-battle.lives);
@@ -253,7 +255,7 @@ function toggleFight(fighting) {
 function showRoundPreview() {
     if(!inGame()||battle.status!=='preview')return;
     locked=true;lastAnswer='';$('monsterAnswer').value='';$('monsterAnswer').blur();
-    toggleFight(false);renderStats();renderWaves('monsterWaves',battle.roundsCleared,battle.roundIndex);
+    toggleFight(false);renderStats();renderWaves('monsterWaves',battle.roundsCleared);
     $('monsterInterlude').classList.remove('rest');
     $('monsterInterludeTitle').textContent='Ronda '+(battle.roundIndex+1)+' - ¡Al combate!';
     $('monsterInterludeText').textContent='Derrota a los esbirros para descubrir al jefe.';
@@ -360,7 +362,7 @@ function nextQuestion() {
 function spawn() {
     $('monsterFeedback').textContent=battle.group.length>1?'¡Ataca al primero! Los demás también pueden atacarte.':'¡Ataca antes que él!';
     $('monsterEffect').textContent='';$('monsterArena').classList.remove('urgent');
-    renderStats();renderGroup();renderWaves('monsterWaves',battle.roundsCleared,battle.roundIndex);
+    renderStats();renderGroup();renderWaves('monsterWaves',battle.roundsCleared);
     nextQuestion();tick();
 }
 function start() {
@@ -415,7 +417,7 @@ function submit(event) {
             : '¡Impacto!';
     }else $('monsterFeedback').textContent='¡Casi! Volverás a intentar esta multiplicación.';
     if(out.groupCleared){
-        renderWaves('monsterWaves',battle.roundsCleared,battle.roundIndex);
+        renderWaves('monsterWaves',battle.roundsCleared);
         // Los rivales del siguiente grupo aún no han aparecido.
         nextTimer=setTimeout(()=>{
             if(!inGame())return;
