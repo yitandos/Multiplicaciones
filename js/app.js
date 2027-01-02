@@ -1,16 +1,16 @@
 // app — Multiplicaciones
-import { initNavigation } from './navigation.js?v=20270102.2';
-import { initTables } from './tables.js?v=20270102.2';
-import { initLearning } from './learning.js?v=20270102.2';
-import { initTricks } from './tricks.js?v=20270102.2';
-import { initGame } from './game.js?v=20270102.2';
-import { initBasicTraining } from './basic-training.js?v=20270102.2';
-import { initMonsterMission } from './monster-mission.js?v=20270102.2';
-import { initAdvancedTraining } from './advanced-training.js?v=20270102.2';
-import { initPlayers, openPlayers } from './players.js?v=20270102.2';
-import { initRanking } from './ranking.js?v=20270102.2';
-import { initRecords } from './records.js?v=20270102.2';
-import { initScrollUi } from './scroll-ui.js?v=20270102.2';
+import { initNavigation } from './navigation.js?v=20270102.3';
+import { initTables } from './tables.js?v=20270102.3';
+import { initLearning } from './learning.js?v=20270102.3';
+import { initTricks } from './tricks.js?v=20270102.3';
+import { initGame } from './game.js?v=20270102.3';
+import { initBasicTraining } from './basic-training.js?v=20270102.3';
+import { initMonsterMission } from './monster-mission.js?v=20270102.3';
+import { initAdvancedTraining } from './advanced-training.js?v=20270102.3';
+import { initPlayers, openPlayers } from './players.js?v=20270102.3';
+import { initRanking } from './ranking.js?v=20270102.3';
+import { initRecords } from './records.js?v=20270102.3';
+import { initScrollUi } from './scroll-ui.js?v=20270102.3';
 try {
 initScrollUi();
 initNavigation();

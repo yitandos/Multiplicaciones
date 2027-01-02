@@ -1,14 +1,14 @@
 // Primera misión experimental: un combate reutilizado para probar las tablas
 // del 1 al 10, visible únicamente al perfil de prueba (ID interno 1).
-import { $ } from './dom.js?v=20270102.2';
-import { isRestrictedPlayer } from './config.js?v=20270102.2';
-import { state, completeSession } from './storage.js?v=20270102.2';
-import { show } from './navigation.js?v=20270102.2';
-import { focusAnswer } from './viewport.js?v=20270102.2';
-import { TITLES } from './titles.js?v=20270102.2';
-import { fetchTableMissions, submitTableMission, resolveTableMedal, newSubmissionId } from './api.js?v=20270102.2';
-import { keepTableMission, pendingTableMissions, removeTableMission } from './table-mission-pending.js?v=20270102.2';
-import { MONSTERS, TOTAL_HITS, MAX_LIVES, MONSTER_VERSION, UNLOCK_LEVEL, MonsterBattle, chooseMedal } from './monster-engine.js?v=20270102.2';
+import { $ } from './dom.js?v=20270102.3';
+import { isRestrictedPlayer } from './config.js?v=20270102.3';
+import { state, completeSession } from './storage.js?v=20270102.3';
+import { show } from './navigation.js?v=20270102.3';
+import { focusAnswer } from './viewport.js?v=20270102.3';
+import { TITLES } from './titles.js?v=20270102.3';
+import { fetchTableMissions, submitTableMission, resolveTableMedal, newSubmissionId } from './api.js?v=20270102.3';
+import { keepTableMission, pendingTableMissions, removeTableMission } from './table-mission-pending.js?v=20270102.3';
+import { MONSTERS, ROUNDS, MAX_LIVES, MONSTER_VERSION, UNLOCK_LEVEL, ROUND_REST_MS, MonsterBattle, chooseMedal } from './monster-engine.js?v=20270102.3';
 
 const TEST_PLAYER_ID=1;
 const TABLES=Array.from({length:10},(_,i)=>i+1);
@@ -134,20 +134,32 @@ function renderResult() {
     }
     const data=mission(result.payload.table), status=result.response?.attempt?.medalStatus;
     reward.replaceChildren();reward.hidden=true;
-    if(data.pendingMedal) {
-        const panel=offerPanel(data);reward.replaceChildren(...panel.childNodes);reward.hidden=false;
-        if(resolving)reward.append(element('p','monster-notice','Guardando…'));
-    }else if(result.response&&['earned','replaced'].includes(status)){
-        const id=result.response.attempt.medalId;
-        if(data.medals.includes(id)) {
-            reward.append(element('h3','',status==='replaced'?'¡Medalla cambiada!':'¡Medalla conseguida!'),
-                medal(id,data.table,true),element('strong','',MONSTERS[id-1].name));
-            reward.hidden=false;
-        }
-    }else if(!result.response&&result.payload.medalId){
-        reward.append(element('h3','','Recompensa pendiente de confirmación'),medal(result.payload.medalId,data.table,true),
-            element('span','','La colección se actualizará al guardar.'));
+    const id=result.payload.medalId;
+    const ownOffer=data.pendingMedal?.submissionId===result.payload.submissionId;
+    // Mostrar el resultado real del sorteo en todos los casos, incluida
+    // una medalla repetida o una oferta que no pueda incorporarse aún.
+    if(id&&!ownOffer){
+        const messages={
+            earned:'¡Medalla conseguida!',replaced:'¡Medalla cambiada!',
+            owned:'¡Ya tienes esta medalla!',discarded:'Has conservado tus medallas.',
+            blocked:'Medalla sorteada',pending:'Medalla pendiente'
+        };
+        reward.append(element('h3','',result.response?(messages[status]||'Medalla sorteada'):'Medalla sorteada'),
+            medal(id,data.table,true),element('strong','',MONSTERS[id-1].name));
+        if(!result.response)reward.append(element('p','monster-notice','Pendiente de confirmación. La colección se actualizará al guardar.'));
+        else if(status==='owned')reward.append(element('p','monster-notice','Tu colección no cambia.'));
+        else if(status==='blocked')reward.append(element('p','monster-notice','Resuelve primero la medalla que tienes pendiente.'));
         reward.hidden=false;
+    }else if(!id){
+        reward.append(element('p','monster-notice','Derrota al menos a un monstruo para participar en el sorteo de medallas.'));
+        reward.hidden=false;
+    }
+    if(data.pendingMedal){
+        const panel=offerPanel(data);
+        if(ownOffer)reward.replaceChildren(...panel.childNodes);
+        else reward.append(panel);
+        reward.hidden=false;
+        if(resolving)reward.append(element('p','monster-notice','Guardando…'));
     }
     if(notice&&result.response&&resolving===false&&data.pendingMedal)message.textContent+=' '+notice;
 }
@@ -218,11 +230,12 @@ function openProgress() {
 export function stopMonster() {
     active=false;locked=true;clearInterval(clockTimer);clearTimeout(nextTimer);clearTimeout(effectTimer);
 }
-function renderWaves(id,defeated,index=-1) {
-    const waves=MONSTERS.map((m,i)=>{
-        const wave=element('div','monster-wave'+(i<defeated?' done':i===index?' current':''));
-        const art=element('span','monster-portrait');setSprite(art,i+1);wave.append(art);
-        wave.title=m.name+(i<defeated?' - derrotado':'');wave.setAttribute('aria-label',wave.title);
+function renderWaves(id,cleared,index=-1) {
+    const waves=ROUNDS.map((round,i)=>{
+        const wave=element('div','monster-wave'+(i<cleared?' done':i===index?' current':''));
+        const art=element('span','monster-portrait'+(i>=cleared?' shadow':''));setSprite(art,round.at(-1).id);
+        wave.append(art,element('span','monster-round-number',String(i+1)));
+        wave.title='Ronda '+(i+1)+(i<cleared?' - superada':'');wave.setAttribute('aria-label',wave.title);
         return wave;
     });
     $(id).replaceChildren(...waves);
@@ -230,8 +243,50 @@ function renderWaves(id,defeated,index=-1) {
 function renderStats() {
     $('monsterLives').textContent='❤️'.repeat(battle.lives)+'🖤'.repeat(MAX_LIVES-battle.lives);
     $('monsterLives').setAttribute('aria-label',battle.lives+' vidas');
-    $('monsterNumber').textContent=(battle.index+1)+'/10';
+    $('monsterNumber').textContent=(battle.roundIndex+1)+'/'+ROUNDS.length;
     $('monsterCorrect').textContent=battle.correct;
+}
+function toggleFight(fighting) {
+    for(const id of ['monsterArena','monsterQuestion','monsterForm','monsterFeedback'])$(id).hidden=!fighting;
+    $('monsterInterlude').hidden=fighting;
+}
+function showRoundPreview() {
+    if(!inGame()||battle.status!=='preview')return;
+    locked=true;lastAnswer='';$('monsterAnswer').value='';$('monsterAnswer').blur();
+    toggleFight(false);renderStats();renderWaves('monsterWaves',battle.roundsCleared,battle.roundIndex);
+    $('monsterInterlude').classList.remove('rest');
+    $('monsterInterludeTitle').textContent='Ronda '+(battle.roundIndex+1)+' - ¡Al combate!';
+    $('monsterInterludeText').textContent='Derrota a los esbirros para descubrir al jefe.';
+    const round=ROUNDS[battle.roundIndex];
+    const army=round.map((enemy,i)=>{
+        const card=element('div','monster-soldier'+(enemy.boss?' boss':''));
+        const art=element('span','monster-portrait'+(enemy.boss?' shadow':''));
+        setSprite(art,enemy.id);
+        card.append(art,element('span','monster-soldier-label',enemy.boss?'Jefe misterioso':enemy.name),
+            element('small','','⚔️ '+enemy.hp));
+        card.setAttribute('aria-label',enemy.boss?'Jefe misterioso':enemy.name);
+        return card;
+    });
+    $('monsterArmy').replaceChildren(...army);$('monsterArmy').hidden=false;
+    $('monsterBeginRound').hidden=false;
+}
+function showRest() {
+    if(!inGame()||battle.status!=='between')return;
+    locked=true;lastAnswer='';$('monsterAnswer').value='';$('monsterAnswer').blur();
+    toggleFight(false);renderStats();renderWaves('monsterWaves',battle.roundsCleared);
+    $('monsterInterlude').classList.add('rest');
+    $('monsterInterludeTitle').textContent='¡Ronda '+battle.roundsCleared+' superada!';
+    const title=TITLES[battle.level-1];
+    $('monsterInterludeText').textContent=title.icon+' '+title.name+' - Respira y recupera fuerzas.';
+    $('monsterArmy').hidden=true;$('monsterBeginRound').hidden=true;
+    nextTimer=setTimeout(()=>{
+        if(!inGame()||battle.status!=='between')return;
+        if(battle.next(performance.now()))showRoundPreview();
+    },ROUND_REST_MS);
+}
+function beginRound() {
+    if(!inGame()||!battle.begin(performance.now()))return;
+    toggleFight(true);spawn();
 }
 function renderHealth() {
     const rows=Array.from({length:battle.monster.hp},(_,i)=>element('span',i<battle.hp?'full':''));
@@ -272,16 +327,16 @@ function nextQuestion() {
 }
 function spawn() {
     const art=$('monsterPortrait'), m=battle.monster;
-    $('monsterName').textContent=m.name;
-    setSprite(art,battle.index+1);
+    $('monsterName').textContent=(m.boss?'👑 Jefe - ':'')+m.name;
+    setSprite(art,m.id);
     art.setAttribute('aria-label',m.name);
     art.dataset.animation=m.animation;
-    art.style.setProperty('--fighter-size',(93+7*battle.index)+'px');
+    art.style.setProperty('--fighter-size',((m.boss?125:90)+6*battle.roundIndex)+'px');
     art.classList.remove('defeated','hit','attack');
     $('monsterFeedback').textContent='¡Ataca antes que él!';
     $('monsterEffect').textContent='';
     $('monsterArena').classList.remove('urgent');
-    renderStats();renderHealth();renderWaves('monsterWaves',battle.defeated,battle.index);
+    renderStats();renderHealth();renderWaves('monsterWaves',battle.roundsCleared,battle.roundIndex);
     nextQuestion();tick();
 }
 function start() {
@@ -290,26 +345,26 @@ function start() {
     result=null;
     battle=new MonsterBattle(selected,performance.now());
     $('monsterTableTitle').textContent='Tabla del '+selected;
-    active=true;show('monster-game');spawn();
+    active=true;show('monster-game');showRoundPreview();
     clockTimer=setInterval(tick,80);
 }
 function finishBattle() {
     if(!active)return;
-    const done=battle, win=done.status==='won', current=mission(done.table);
+    const done=battle, win=done.status==='won';
     stopMonster();$('monsterAnswer').blur();
-    const id=chooseMedal(done.defeated,current.medals,current.pendingMedal);
+    const id=chooseMedal(done.defeatedIds);
     const payload={playerId:TEST_PLAYER_ID,table:done.table,submissionId:newSubmissionId(),missionVersion:MONSTER_VERSION,
         points:done.correct,level:done.level,correct:done.correct,errors:done.errors,
-        durationMs:Math.round(Math.max(0,performance.now()-done.startedAt)),finishedAt:Date.now(),medalId:id};
+        durationMs:Math.round(done.combatMs),finishedAt:Date.now(),medalId:id};
     result={payload,response:null,persistent:keepTableMission(payload)};
     $('monsterResultTitle').textContent=win?'🏆 ¡Has vencido al dragón!':'¡Fin de la batalla!';
     $('monsterResultDescription').textContent='Tabla del '+done.table;
     const title=TITLES[done.level-1], rank=$('monsterResultRank');
     rank.textContent='Tu nivel es: '+title.icon+' '+title.name;rank.style.background=title.color;rank.style.color=title.text;
     $('monsterResultCorrect').textContent=done.correct;
-    $('monsterResultDefeated').textContent=done.defeated+'/10';
+    $('monsterResultDefeated').textContent=done.roundsCleared+'/'+ROUNDS.length;
     $('monsterResultLives').textContent=done.lives;
-    renderWaves('monsterResultWaves',done.defeated);
+    renderWaves('monsterResultWaves',done.roundsCleared);
     show('monster-result');renderResult();
     void syncPendingTableMissions();
 }
@@ -335,11 +390,12 @@ function submit(event) {
             : '¡Impacto!';
     }else $('monsterFeedback').textContent='¡Casi! Volverás a intentar esta multiplicación.';
     if(out.defeated){
-        renderWaves('monsterWaves',battle.defeated);
+        renderWaves('monsterWaves',battle.roundsCleared,battle.roundIndex);
         // No hay ataques durante la breve transición entre monstruos.
         nextTimer=setTimeout(()=>{
             if(!inGame())return;
             if(battle.status==='won'){finishBattle();return;}
+            if(out.roundCleared){showRest();return;}
             if(battle.next(performance.now()))spawn();
         },450);
         return;
@@ -355,6 +411,7 @@ export function initMonsterMission() {
     }
     $('tableMissions').onclick=openSetup;$('progressButton').onclick=openProgress;
     $('monsterStart').onclick=$('monsterRetry').onclick=start;
+    $('monsterBeginRound').onclick=beginRound;
     $('monsterSetupProgress').onclick=$('monsterResultProgress').onclick=openProgress;
     $('monsterResultSetup').onclick=$('monsterProgressSetup').onclick=openSetup;
     $('monsterRetrySave').onclick=()=>void syncPendingTableMissions();

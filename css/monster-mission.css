@@ -5,11 +5,11 @@
     background-repeat:no-repeat;background-size:500% 200%;
     background-position:var(--sprite-x,0%) var(--sprite-y,0%);
 }
-.monster-portrait {background-image:url('../assets/monsters.webp');background-color:#e6bcf7;}
-.monster-medal-art {background-image:url('../assets/monster-medals.webp');background-color:#fffaf0;}
+.monster-portrait {background-image:url('../assets/monsters.webp?v=20270102.3');background-color:transparent;}
+.monster-medal-art {background-image:url('../assets/monster-medals.webp?v=20270102.3');background-color:transparent;}
 .monster-cover {display:flex;align-items:end;justify-content:center;isolation:isolate;overflow:hidden;border-radius:15px;
     background:linear-gradient(150deg,#ead1fc,#f1e4ff);padding:4px 8px;gap:0;min-height:100px;}
-.monster-cover .monster-portrait {width:27%;border-radius:16px;mix-blend-mode:multiply;}
+.monster-cover .monster-portrait {width:27%;}
 .monster-cover .monster-portrait:nth-child(2){width:40%;z-index:1;margin-inline:-3%;}
 .monster-setup-facts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:9px 0;}
 .monster-setup-facts span{background:#ede9fe;border-radius:8px;color:#4c1d95;font-size:12px;font-weight:700;padding:8px 1px;white-space:nowrap;}
@@ -29,7 +29,7 @@
     background:radial-gradient(ellipse,#41245b55,transparent 70%);z-index:-1;}
 .monster-name{font-weight:850;font-size:clamp(15px,4.5vw,20px);line-height:1.2;color:#fff;text-shadow:0 1px 5px #312144;}
 .monster-stage{height:clamp(104px,33vw,157px);display:flex;align-items:center;justify-content:center;position:relative;isolation:isolate;}
-.monster-fighter{width:var(--fighter-size,110px);height:auto;max-height:100%;border-radius:15%;mix-blend-mode:multiply;position:relative;
+.monster-fighter{width:var(--fighter-size,110px);height:auto;max-height:100%;position:relative;
     filter:drop-shadow(0 7px 4px #27144333);transform-origin:center 85%;}
 .monster-fighter.hit{animation:monster-hit .25s ease both;}
 .monster-fighter.attack{animation:monster-charge .32s ease both;}
@@ -59,12 +59,14 @@
 .monster-timer{height:9px;background:#30204170;overflow:hidden;border-radius:6px;margin-top:3px;}
 .monster-timer>div{height:100%;width:100%;background:#fbbf24;border-radius:inherit;transition:width .1s linear;}
 .monster-arena.urgent{border-color:#f87171;box-shadow:inset 0 0 0 2px #f8717199;}.monster-arena.urgent .monster-timer>div{background:#ef4444;}
-.monster-wave-list{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:7px 0;}
+.monster-wave-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:7px 0;}
 .monster-wave{min-width:0;position:relative;padding:2px;border-radius:7px;border:1px solid #ddd6fe;background:#f5f3ff;}
-.monster-wave .monster-portrait{width:100%;border-radius:5px;opacity:.5;filter:saturate(.6);}
+.monster-wave .monster-portrait{width:min(100%,36px);margin:auto;opacity:.85;}
 .monster-wave.current{border:2px solid #7c3aed;padding:1px;box-shadow:0 0 0 1px #ddd6fe;}
 .monster-wave.done{background:#dcfce7;border-color:#86efac;}
-.monster-wave.current .monster-portrait,.monster-wave.done .monster-portrait{opacity:1;filter:none;}
+.monster-wave.current .monster-portrait,.monster-wave.done .monster-portrait{opacity:1;}
+.monster-portrait.shadow{filter:brightness(0);opacity:.88;}
+.monster-round-number{position:absolute;left:4px;bottom:2px;font-weight:800;font-size:10px;color:#4c1d95;}
 .monster-wave.done::after{content:'✓';position:absolute;bottom:0;right:0;background:#15803d;color:white;border-radius:50%;font-size:10px;line-height:14px;width:14px;text-align:center;}
 #monsterQuestion{display:flex;align-items:center;justify-content:center;font-size:clamp(29px,8.5vw,48px);font-weight:850;line-height:1.12;margin:7px 0;white-space:nowrap;color:#172554;}
 #monsterQuestion.ok{color:#15803d;}#monsterQuestion.bad{color:#b91c1c;}
@@ -80,9 +82,9 @@
 .monster-reward{border:1px solid #facc15;background:#fffbeb;color:#713f12;border-radius:13px;padding:9px;margin:12px 0;}
 .monster-reward h3{margin:4px 0;font-size:18px;}
 .monster-medals{display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;}
-.monster-coin{position:relative;display:grid;place-items:center;flex:none;width:clamp(44px,14vw,65px);padding:2px;border-radius:50%;background:#fffaf0;box-shadow:0 2px 3px #1e293b20;}
-.monster-coin .monster-medal-art{width:100%;border-radius:50%;}
-.monster-coin.empty{aspect-ratio:1;box-shadow:none;background:#f1f5f9;border:1px dashed #cbd5e1;color:#94a3b8;font-size:20px;}
+.monster-coin{position:relative;display:grid;place-items:center;flex:none;width:clamp(44px,14vw,65px);padding:2px;border-radius:50%;background:transparent;filter:drop-shadow(0 2px 2px #1e293b20);}
+.monster-coin .monster-medal-art{width:100%;}
+.monster-coin.empty{aspect-ratio:1;filter:none;background:#f1f5f9;border:1px dashed #cbd5e1;color:#94a3b8;font-size:20px;}
 .monster-coin.large{width:clamp(86px,26vw,115px);margin:7px auto;}
 .monster-reward-choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;}
 .monster-reward-choice button{display:grid;justify-items:center;gap:4px;margin:0;background:white;color:#713f12;border:1px solid #f3d16a;min-width:0;font-size:11px;padding:5px 1px;line-height:1.15;}
@@ -113,3 +115,23 @@
 .playing.tiny-game .monster-wave-list{margin:3px 0;}
 .playing.tiny-game #monsterAnswer,.playing.tiny-game #monsterCheck{height:36px;}
 @media(prefers-reduced-motion:reduce){.monster-fighter,.monster-effect{animation:none!important;}.monster-timer>div{transition:none;}}
+
+/* Vista de ejército: el jefe domina el fondo, los esbirros delante. */
+.monster-interlude{background:radial-gradient(ellipse at 50% 45%,#eacffe,#d1b3f0 63%,#b5a1df);
+    padding:13px 10px 10px;border:1px solid #a68bcc;border-radius:16px;color:#36235c;overflow:hidden;}
+.monster-interlude h3{margin:0 0 4px;font-size:clamp(20px,5.5vw,25px);font-weight:850;color:#3b206d;}
+.monster-interlude p{margin:0;font-size:13px;line-height:1.35;font-weight:650;}
+.monster-army{display:grid;grid-template-columns:1fr 1.22fr 1fr;align-items:end;gap:3px;margin:5px auto;max-width:460px;min-height:145px;}
+.monster-soldier{display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;gap:2px;z-index:1;}
+.monster-soldier:nth-child(1){grid-column:1;grid-row:1;}
+.monster-soldier:nth-child(2){grid-column:3;grid-row:1;}
+.monster-soldier.boss{grid-column:2;grid-row:1;margin-bottom:16px;z-index:0;}
+.monster-soldier .monster-portrait{width:clamp(54px,24vw,105px);max-width:100%;filter:drop-shadow(0 5px 3px #2b175a48);}
+.monster-soldier.boss .monster-portrait{width:clamp(85px,34vw,145px);max-width:100%;filter:brightness(0) drop-shadow(0 0 6px #8b5cf6);}
+.monster-soldier-label{font-size:clamp(10px,2.9vw,13px);line-height:1.12;font-weight:750;}
+.monster-soldier small{font-weight:700;font-size:11px;color:#5b247c;}
+#monsterBeginRound{margin:5px 0 0;min-height:43px;}
+.monster-interlude.rest{min-height:136px;display:grid;align-content:center;gap:6px;background:linear-gradient(145deg,#dcfce7,#c7f1df);border-color:#86c7ac;color:#166534;}
+.monster-interlude.rest h3{color:#166534;}
+.monster-reward>.monster-reward{background:#fffdf5;border-radius:10px;}
+.playing.compact-game .monster-wave .monster-portrait{width:min(100%,27px);}
