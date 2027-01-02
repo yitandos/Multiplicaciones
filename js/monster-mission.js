@@ -1,14 +1,14 @@
 // Primera misión experimental: un combate reutilizado para probar las tablas
 // del 1 al 10, visible únicamente al perfil de prueba (ID interno 1).
-import { $ } from './dom.js?v=20270102.1';
-import { isRestrictedPlayer } from './config.js?v=20270102.1';
-import { state, completeSession } from './storage.js?v=20270102.1';
-import { show } from './navigation.js?v=20270102.1';
-import { focusAnswer } from './viewport.js?v=20270102.1';
-import { TITLES } from './titles.js?v=20270102.1';
-import { fetchTableMissions, submitTableMission, resolveTableMedal, newSubmissionId } from './api.js?v=20270102.1';
-import { keepTableMission, pendingTableMissions, removeTableMission } from './table-mission-pending.js?v=20270102.1';
-import { MONSTERS, TOTAL_HITS, MAX_LIVES, MONSTER_VERSION, MonsterBattle, chooseMedal } from './monster-engine.js?v=20270102.1';
+import { $ } from './dom.js?v=20270102.2';
+import { isRestrictedPlayer } from './config.js?v=20270102.2';
+import { state, completeSession } from './storage.js?v=20270102.2';
+import { show } from './navigation.js?v=20270102.2';
+import { focusAnswer } from './viewport.js?v=20270102.2';
+import { TITLES } from './titles.js?v=20270102.2';
+import { fetchTableMissions, submitTableMission, resolveTableMedal, newSubmissionId } from './api.js?v=20270102.2';
+import { keepTableMission, pendingTableMissions, removeTableMission } from './table-mission-pending.js?v=20270102.2';
+import { MONSTERS, TOTAL_HITS, MAX_LIVES, MONSTER_VERSION, UNLOCK_LEVEL, MonsterBattle, chooseMedal } from './monster-engine.js?v=20270102.2';
 
 const TEST_PLAYER_ID=1;
 const TABLES=Array.from({length:10},(_,i)=>i+1);
@@ -43,8 +43,7 @@ function medal(id,table,large=false) {
     if(!id){coin.classList.add('empty');coin.textContent='–';coin.setAttribute('aria-label','Medalla por conseguir');return coin;}
     const art=element('span','monster-medal-art');
     setSprite(art,id);art.setAttribute('aria-hidden','true');
-    const badge=element('span','monster-coin-table',String(table));
-    coin.append(art,badge);
+    coin.append(art);
     coin.title=MONSTERS[id-1].name+' – Tabla del '+table;
     coin.setAttribute('role','img');
     coin.setAttribute('aria-label',coin.title);
@@ -66,6 +65,7 @@ function renderSetup() {
         ? 'Tu mejor marca: '+data.best.points+'/40 aciertos - '+TITLES[data.best.level-1].name
         : known?'Todavía no has jugado esta tabla.':'Consulta tu progreso cuando haya conexión.');
     record.replaceChildren(label,medalCollection(data));
+    if(data.best?.level>=UNLOCK_LEVEL)record.append(element('p','monster-mastered','✓ Tabla dominada'));
     if(data.pendingMedal)record.append(element('p','monster-notice','Tienes una medalla pendiente. Puedes resolverla en Mi progreso.'));
     renderNotice('monsterSetupStatus');
 }
@@ -81,13 +81,13 @@ function renderProgress() {
             const title=TITLES[data.best.level-1];
             info.append(element('strong','',title.icon+' '+title.name),
                 element('span','',data.best.points+'/40 aciertos - '+data.attempts+' '+(data.attempts===1?'partida':'partidas')));
+            if(data.best.level>=UNLOCK_LEVEL)info.append(element('span','monster-mastered','✓ Tabla dominada'));
         }else info.append(element('strong','',known?'Sin jugar':'Sin datos'));
         line.append(number,info,medalCollection(data));row.append(line);
         if(data.pendingMedal)row.append(offerPanel(data));
         return row;
     });
     $('monsterProgressList').replaceChildren(...rows);
-    $('monsterProgressRefresh').disabled=Boolean(loading||syncing);
 }
 function offerPanel(data) {
     const box=element('div','monster-reward');
@@ -319,6 +319,7 @@ function submit(event) {
     const value=$('monsterAnswer').value.trim();
     if(!/^\d+$/.test(value)||!Number.isSafeInteger(Number(value)))return;
     locked=true;lastAnswer=$('monsterAnswer').value;$('monsterCheck').setAttribute('aria-disabled','true');
+    const previousLevel=battle.level;
     const out=battle.answer(Number(value),performance.now());
     if(out.attacks)attackFeedback();
     if(battle.status==='lost'){finishBattle();return;}
@@ -327,8 +328,11 @@ function submit(event) {
     $('monsterQuestion').classList.toggle('ok',out.ok);$('monsterQuestion').classList.toggle('bad',!out.ok);
     renderStats();renderHealth();
     if(out.ok) {
-        animate(out.defeated?'defeated':'hit',out.defeated?'✦':'⚔️');
-        $('monsterFeedback').textContent=out.defeated?'¡Monstruo derrotado!':'¡Impacto!';
+        animate(out.defeated?'defeated':'hit',out.defeated?(out.recovered?'❤️ +1':'✦'):'⚔️');
+        const promoted=battle.level>previousLevel;
+        $('monsterFeedback').textContent=out.defeated
+            ? (promoted?'¡Nivel '+TITLES[battle.level-1].name+'!':'¡Monstruo derrotado!')+(out.recovered?' +1 vida':'')
+            : '¡Impacto!';
     }else $('monsterFeedback').textContent='¡Casi! Volverás a intentar esta multiplicación.';
     if(out.defeated){
         renderWaves('monsterWaves',battle.defeated);
@@ -353,7 +357,6 @@ export function initMonsterMission() {
     $('monsterStart').onclick=$('monsterRetry').onclick=start;
     $('monsterSetupProgress').onclick=$('monsterResultProgress').onclick=openProgress;
     $('monsterResultSetup').onclick=$('monsterProgressSetup').onclick=openSetup;
-    $('monsterProgressRefresh').onclick=()=>void refreshProgress();
     $('monsterRetrySave').onclick=()=>void syncPendingTableMissions();
     $('monsterForm').addEventListener('submit',submit);
     $('monsterCheck').addEventListener('pointerdown',event=>event.preventDefault());

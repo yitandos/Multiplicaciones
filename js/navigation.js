@@ -1,16 +1,16 @@
 // navigation — Multiplicaciones
-import { $ } from './dom.js?v=20270102.1';
-import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview } from './config.js?v=20270102.1';
-import { state } from './storage.js?v=20270102.1';
-import { player } from './players.js?v=20270102.1';
-import { setGameViewport, initViewport } from './viewport.js?v=20270102.1';
-import { stop } from './game.js?v=20270102.1';
-import { stopBasic } from './basic-training.js?v=20270102.1';
-import { stopMonster, canUseTableMissions, updateTableMissionAccess, syncPendingTableMissions } from './monster-mission.js?v=20270102.1';
-import { stopAdvanced } from './advanced-training.js?v=20270102.1';
-import { syncPendingMissions } from './ranking.js?v=20270102.1';
-import { prefetchRecords } from './records.js?v=20270102.1';
-import { refreshScrolls } from './scroll-ui.js?v=20270102.1';
+import { $ } from './dom.js?v=20270102.2';
+import { GROUPS, isRestrictedPlayer, reviewDelay, acknowledgeReview } from './config.js?v=20270102.2';
+import { state } from './storage.js?v=20270102.2';
+import { player } from './players.js?v=20270102.2';
+import { setGameViewport, initViewport } from './viewport.js?v=20270102.2';
+import { stop } from './game.js?v=20270102.2';
+import { stopBasic } from './basic-training.js?v=20270102.2';
+import { stopMonster, canUseTableMissions, updateTableMissionAccess, syncPendingTableMissions } from './monster-mission.js?v=20270102.2';
+import { stopAdvanced } from './advanced-training.js?v=20270102.2';
+import { syncPendingMissions } from './ranking.js?v=20270102.2';
+import { prefetchRecords } from './records.js?v=20270102.2';
+import { refreshScrolls } from './scroll-ui.js?v=20270102.2';
 // La intro solo se utiliza en el primer arranque del documento.
 let initialLoading = true;
 // El control permanece completamente oculto durante toda la espera.

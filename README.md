@@ -16,10 +16,10 @@ Juego educativo para aprender y practicar las tablas de multiplicar, mejorar el 
 
 ### Misiones de Tablas — La batalla de los monstruos
 
-- Elige una tabla del 1 al 10. Derrota diez monstruos con tres vidas. Cada monstruo tiene entre dos y seis puntos de resistencia; el tiempo hasta su ataque se reduce de 24 a 15 segundos.
+- Elige una tabla del 1 al 10. Derrota diez monstruos con cinco vidas; al derrotar cada monstruo recuperas una vida hasta un máximo de cinco. Los intervalos entre ataques son 12, 10, 14, 11, 12, 10, 10, 8, 9 y 7 segundos, con resistencias de 2, 2, 3, 3, 4, 4, 5, 5, 6 y 6 aciertos, respectivamente.
 - Para vencer al dragón necesitas 40 aciertos: cuatro por cada factor del 1 al 10, en vueltas aleatorias. Cada fallo se vuelve a preguntar más adelante y consume tiempo de respuesta, sin restar una vida directamente.
-- El nivel depende de los monstruos derrotados: Aprendiz (0–3), Guardián (4–5), Héroe (6–7), Maestro (8–9) y Leyenda (10). La puntuación interna de esta prueba coincide con los aciertos; no modifica la fórmula ni el ranking de Misión Especial.
-- Al acabar una batalla puedes recibir una de las medallas de los monstruos derrotados que todavía no tienes. Hay diez diseños originales y tres espacios de colección por tabla (el número indica la tabla). Si ya tienes tres, elige cuál sustituir o conserva las que tienes.
+- El nivel depende de los monstruos derrotados: Aprendiz (0–3), Guardián (4–5), Héroe (6–7), Maestro (8–9) y Leyenda (10). A partir de Héroe (seis monstruos y al menos 18 aciertos) se considera dominada la tabla; será el requisito para desbloquear la siguiente. En el perfil experimental todas siguen disponibles para probarlas. La puntuación interna de esta prueba coincide con los aciertos; no modifica la fórmula ni el ranking de Misión Especial.
+- Al acabar una batalla se sortea una medalla de manera uniforme entre todos los monstruos derrotados, salvo si hay una oferta pendiente. Una medalla repetida no concede otra ni provoca un segundo sorteo. Hay diez diseños originales sin número y tres espacios de colección por tabla. Si ya tienes tres, elige cuál sustituir o conserva las que tienes. Mi progreso se actualiza al entrar y al recuperar conexión, sin botón de actualización manual. Las nuevas partidas se registran con missionVersion: 2; no se borran registros ni medallas anteriores.
 - El progreso y las medallas se guardan por jugador y tabla mediante la ampliación **API de Misiones de Tablas v1**, preparada e instalada por separado. Los registros pendientes conservan la fecha real de fin; al recuperar conexión se reenvían con el mismo identificador para evitar duplicados. Esta restricción experimental es de interfaz, no una regla adicional de autorización del servidor.
 
 **Importante:** esta publicación no modifica `backend/Codigo.gs` del repositorio ni sustituye la ampliación de Apps Script entregada aparte. No reinstales la copia anterior del backend sobre una instalación que ya tenga Misiones de Tablas. Si no está instalada esta ampliación, la misión puede jugarse, pero su progreso quedará pendiente de confirmación; deben existir las hojas `MisionesTablas` y `PartidasTablas` y `?action=health` debe indicar `tableMissionApiVersion: 1`.
@@ -286,4 +286,4 @@ Consulta el archivo `LICENSE` del repositorio, si existe.
 
 ### Versión de recursos
 
-`20270102.1` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.
+`20270102.2` para los módulos JavaScript y los estilos. Si se modifica un módulo, actualizar conjuntamente su referencia y las importaciones internas correspondientes.

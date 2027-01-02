@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multiplicaciones</title>
     <link rel="preload" href="./assets/startup-emblem.webp" as="image">
-    <link rel="stylesheet" href="./css/styles.css?v=20270102.1">
-    <link rel="stylesheet" href="./css/responsive.css?v=20270102.1">
-    <link rel="stylesheet" href="./css/learning.css?v=20270102.1">
-    <link rel="stylesheet" href="./css/basic-training.css?v=20270102.1">
-    <link rel="stylesheet" href="./css/advanced-training.css?v=20270102.1">
-    <link rel="stylesheet" href="./css/monster-mission.css?v=20270102.1">
+    <link rel="stylesheet" href="./css/styles.css?v=20270102.2">
+    <link rel="stylesheet" href="./css/responsive.css?v=20270102.2">
+    <link rel="stylesheet" href="./css/learning.css?v=20270102.2">
+    <link rel="stylesheet" href="./css/basic-training.css?v=20270102.2">
+    <link rel="stylesheet" href="./css/advanced-training.css?v=20270102.2">
+    <link rel="stylesheet" href="./css/monster-mission.css?v=20270102.2">
 </head>
 <body class="startup-view">
     <!-- Página única: navigation.js muestra únicamente la sección activa. -->
@@ -517,14 +517,14 @@
         <section id="monster-setup" hidden>
             <div class="screen-description">
                 <h2>⚔️ La batalla de los monstruos</h2>
-                <p>Derrota a diez monstruos antes de que te quiten las tres vidas.</p>
+                <p>Derrota a diez monstruos. Recupera una vida con cada victoria.</p>
             </div>
             <div class="monster-cover" aria-hidden="true">
                 <span class="monster-portrait" style="--sprite-x:0%;--sprite-y:0%"></span>
                 <span class="monster-portrait" style="--sprite-x:100%;--sprite-y:100%"></span>
                 <span class="monster-portrait" style="--sprite-x:25%;--sprite-y:100%"></span>
             </div>
-            <div class="monster-setup-facts"><span>❤️ 3 vidas</span><span>⚔️ 10 monstruos</span><span>✦ 40 aciertos</span></div>
+            <div class="monster-setup-facts"><span>❤️ 5 vidas</span><span>⚔️ 10 monstruos</span><span>✦ 40 aciertos</span></div>
             <p><strong>Elige una tabla</strong></p>
             <div id="monsterTables" class="choices" role="group" aria-label="Elegir tabla"></div>
             <div id="monsterSetupRecord" class="monster-record"></div>
@@ -539,7 +539,7 @@
                 <p id="monsterTableTitle">Tabla del 2</p>
             </div>
             <div class="monster-stats">
-                <div><strong id="monsterLives" aria-label="3 vidas">❤️❤️❤️</strong><small>Vidas</small></div>
+                <div><strong id="monsterLives" aria-label="5 vidas">❤️❤️❤️❤️❤️</strong><small>Vidas</small></div>
                 <div><strong id="monsterNumber">1/10</strong><small>Monstruo</small></div>
                 <div><strong id="monsterCorrect">0</strong><small>Aciertos</small></div>
             </div>
@@ -550,7 +550,7 @@
                     <div class="monster-effect" id="monsterEffect" aria-hidden="true"></div>
                 </div>
                 <div class="monster-health" id="monsterHealth" role="img" aria-label="Resistencia"></div>
-                <div class="monster-attack-label"><span>⚠️ Próximo ataque</span><strong id="monsterSeconds">24 s</strong></div>
+                <div class="monster-attack-label"><span>⚠️ Próximo ataque</span><strong id="monsterSeconds">12 s</strong></div>
                 <div class="monster-timer"><div id="monsterTime"></div></div>
             </div>
             <div class="monster-wave-list" id="monsterWaves" aria-label="Monstruos derrotados"></div>
@@ -593,10 +593,7 @@
             </div>
             <p id="monsterProgressStatus" class="monster-notice" role="status" hidden></p>
             <div id="monsterProgressList" class="monster-progress-list"></div>
-            <div class="monster-result-actions">
-                <button id="monsterProgressSetup" type="button" class="monster-primary">Misiones de Tablas</button>
-                <button id="monsterProgressRefresh" type="button" class="secondary">Actualizar</button>
-            </div>
+            <button id="monsterProgressSetup" type="button" class="monster-primary">Misiones de Tablas</button>
         </section>
 
         <!-- CONFIGURACIÓN COMPARTIDA: entrenamiento y misión especial. -->
@@ -723,7 +720,7 @@
             }
         });
     </script>
-    <script type="module" src="./js/app.js?v=20270102.1"
+    <script type="module" src="./js/app.js?v=20270102.2"
             onerror="window.gameStartupError('No se pudieron cargar los módulos JavaScript')"></script>
     <noscript>Activa JavaScript para jugar.</noscript>
 </body>
