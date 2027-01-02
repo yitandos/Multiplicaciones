@@ -1,5 +1,5 @@
 // api — Multiplicaciones
-import { API } from './config.js?v=20270102.3';
+import { API } from './config.js?v=20270102.4';
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 function endpoint(params) {

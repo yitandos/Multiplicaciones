@@ -1,15 +1,15 @@
 // Jugadores — lista, identificación, sesiones locales y edición del perfil.
-import { $ } from './dom.js?v=20270102.3';
-import { GROUPS, groupLabel, isRestrictedPlayer } from './config.js?v=20270102.3';
-import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20270102.3';
-import { show, unlockReview } from './navigation.js?v=20270102.3';
-import { refreshScroll } from './scroll-ui.js?v=20270102.3';
-import { active, stop } from './game.js?v=20270102.3';
-import { basicActive, stopBasic } from './basic-training.js?v=20270102.3';
+import { $ } from './dom.js?v=20270102.4';
+import { GROUPS, groupLabel, isRestrictedPlayer } from './config.js?v=20270102.4';
+import { state, persist, storageOK, rememberPlayer, forgetPlayer, legacyPlayerId, resolveLegacyPlayer, cachedPlayers, completeSession, syncPublicProfiles } from './storage.js?v=20270102.4';
+import { show, unlockReview } from './navigation.js?v=20270102.4';
+import { refreshScroll } from './scroll-ui.js?v=20270102.4';
+import { active, stop } from './game.js?v=20270102.4';
+import { basicActive, stopBasic } from './basic-training.js?v=20270102.4';
 import {
     fetchPlayers, createPlayer, loginPlayer, resumePlayer, changePlayerGroup,
     assignAccessId, migrateLegacyPlayer, updatePlayerProfile
-} from './api.js?v=20270102.3';
+} from './api.js?v=20270102.4';
 
 let players = [], busy = false, loading = false, profileSupported = true;
 let listLoaded = false, refreshToken = 0;

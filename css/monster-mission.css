@@ -28,17 +28,16 @@
 .monster-arena::before{content:'';position:absolute;inset:auto 10% 27px;height:50%;border-radius:50%;transform:rotateX(58deg);
     background:radial-gradient(ellipse,#41245b55,transparent 70%);z-index:-1;}
 .monster-name{font-weight:850;font-size:clamp(15px,4.5vw,20px);line-height:1.2;color:#fff;text-shadow:0 1px 5px #312144;}
-.monster-stage{height:clamp(104px,33vw,157px);display:flex;align-items:center;justify-content:center;position:relative;isolation:isolate;}
-.monster-fighter{width:var(--fighter-size,110px);height:auto;max-height:100%;position:relative;
+.monster-group-fighter{width:100%;height:auto;position:relative;
     filter:drop-shadow(0 7px 4px #27144333);transform-origin:center 85%;}
-.monster-fighter.hit{animation:monster-hit .25s ease both;}
-.monster-fighter.attack{animation:monster-charge .32s ease both;}
-.monster-fighter.attack[data-animation="wiggle"]{animation:monster-wiggle .35s ease both;}
-.monster-fighter.attack[data-animation="jump"]{animation:monster-jump .36s ease both;}
-.monster-fighter.attack[data-animation="float"],.monster-fighter.attack[data-animation="swoop"]{animation:monster-swoop .4s ease both;}
-.monster-fighter.attack[data-animation="sting"]{animation:monster-sting .38s ease both;}
-.monster-fighter.attack[data-animation="slam"],.monster-fighter.attack[data-animation="dragon"]{animation:monster-slam .4s ease both;}
-.monster-fighter.defeated{animation:monster-defeat .45s ease both;}
+.monster-group-fighter.hit{animation:monster-hit .25s ease both;}
+.monster-group-fighter.attack{animation:monster-charge .32s ease both;}
+.monster-group-fighter.attack[data-animation="wiggle"]{animation:monster-wiggle .35s ease both;}
+.monster-group-fighter.attack[data-animation="jump"]{animation:monster-jump .36s ease both;}
+.monster-group-fighter.attack[data-animation="float"],.monster-group-fighter.attack[data-animation="swoop"]{animation:monster-swoop .4s ease both;}
+.monster-group-fighter.attack[data-animation="sting"]{animation:monster-sting .38s ease both;}
+.monster-group-fighter.attack[data-animation="slam"],.monster-group-fighter.attack[data-animation="dragon"]{animation:monster-slam .4s ease both;}
+.monster-group-fighter.defeated{animation:monster-defeat .45s ease both;}
 @keyframes monster-hit{0%,100%{transform:none}40%{transform:translateX(10px) rotate(8deg) scale(.93);filter:brightness(1.5)}}
 @keyframes monster-charge{0%,100%{transform:none}55%{transform:scale(1.16) translateY(6px)}}
 @keyframes monster-wiggle{0%,100%{transform:none}25%,75%{transform:rotate(-9deg)}50%{transform:rotate(9deg) scale(1.12)}}
@@ -56,9 +55,7 @@
 .monster-health span.full{background:linear-gradient(#fb7185,#dc2626);border-color:#fecaca88;box-shadow:0 1px 2px #33253a;}
 .monster-attack-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;line-height:1.2;font-weight:700;text-shadow:0 1px 3px #312144;}
 .monster-attack-label strong{font-variant-numeric:tabular-nums;}
-.monster-timer{height:9px;background:#30204170;overflow:hidden;border-radius:6px;margin-top:3px;}
-.monster-timer>div{height:100%;width:100%;background:#fbbf24;border-radius:inherit;transition:width .1s linear;}
-.monster-arena.urgent{border-color:#f87171;box-shadow:inset 0 0 0 2px #f8717199;}.monster-arena.urgent .monster-timer>div{background:#ef4444;}
+.monster-arena.urgent{border-color:#f87171;box-shadow:inset 0 0 0 2px #f8717199;}
 .monster-wave-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:7px 0;}
 .monster-wave{min-width:0;position:relative;padding:2px;border-radius:7px;border:1px solid #ddd6fe;background:#f5f3ff;}
 .monster-wave .monster-portrait{width:min(100%,36px);margin:auto;opacity:.85;}
@@ -104,34 +101,48 @@
 .playing.compact-game .monster-stats{margin:4px 0;}
 .playing.compact-game .monster-stats>div{padding:3px 1px;gap:0;}
 .playing.compact-game .monster-arena{padding:5px 10px 6px;}
-.playing.compact-game .monster-stage{height:87px;}
-.playing.compact-game .monster-fighter{max-width:87px;}
+
 .playing.compact-game .monster-health{margin:2px auto 3px;}
 .playing.compact-game .monster-wave-list{margin:5px 0;}
 .playing.compact-game #monsterQuestion{margin:4px 0;font-size:clamp(26px,8vw,40px);}
 .playing.compact-game #monsterAnswer,.playing.compact-game #monsterCheck{height:43px;}
-.playing.tiny-game .monster-stage{height:66px;}
-.playing.tiny-game .monster-fighter{max-width:66px;}
+
 .playing.tiny-game .monster-wave-list{margin:3px 0;}
 .playing.tiny-game #monsterAnswer,.playing.tiny-game #monsterCheck{height:36px;}
-@media(prefers-reduced-motion:reduce){.monster-fighter,.monster-effect{animation:none!important;}.monster-timer>div{transition:none;}}
+@media(prefers-reduced-motion:reduce){.monster-group-fighter,.monster-effect{animation:none!important;}}
 
 /* Vista de ejército: el jefe domina el fondo, los esbirros delante. */
 .monster-interlude{background:radial-gradient(ellipse at 50% 45%,#eacffe,#d1b3f0 63%,#b5a1df);
     padding:13px 10px 10px;border:1px solid #a68bcc;border-radius:16px;color:#36235c;overflow:hidden;}
 .monster-interlude h3{margin:0 0 4px;font-size:clamp(20px,5.5vw,25px);font-weight:850;color:#3b206d;}
 .monster-interlude p{margin:0;font-size:13px;line-height:1.35;font-weight:650;}
-.monster-army{display:grid;grid-template-columns:1fr 1.22fr 1fr;align-items:end;gap:3px;margin:5px auto;max-width:460px;min-height:145px;}
-.monster-soldier{display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;gap:2px;z-index:1;}
-.monster-soldier:nth-child(1){grid-column:1;grid-row:1;}
-.monster-soldier:nth-child(2){grid-column:3;grid-row:1;}
-.monster-soldier.boss{grid-column:2;grid-row:1;margin-bottom:16px;z-index:0;}
-.monster-soldier .monster-portrait{width:clamp(54px,24vw,105px);max-width:100%;filter:drop-shadow(0 5px 3px #2b175a48);}
-.monster-soldier.boss .monster-portrait{width:clamp(85px,34vw,145px);max-width:100%;filter:brightness(0) drop-shadow(0 0 6px #8b5cf6);}
-.monster-soldier-label{font-size:clamp(10px,2.9vw,13px);line-height:1.12;font-weight:750;}
-.monster-soldier small{font-weight:700;font-size:11px;color:#5b247c;}
+.monster-army{display:flex;flex-direction:column;align-items:center;gap:2px;margin:5px auto;max-width:460px;}
 #monsterBeginRound{margin:5px 0 0;min-height:43px;}
 .monster-interlude.rest{min-height:136px;display:grid;align-content:center;gap:6px;background:linear-gradient(145deg,#dcfce7,#c7f1df);border-color:#86c7ac;color:#166534;}
 .monster-interlude.rest h3{color:#166534;}
 .monster-reward>.monster-reward{background:#fffdf5;border-radius:10px;}
 .playing.compact-game .monster-wave .monster-portrait{width:min(100%,27px);}
+
+/* Grupos con orden fijo: el objetivo activo tiene un borde dorado. */
+.monster-group{display:grid;grid-template-columns:repeat(var(--members,1),minmax(0,1fr));align-items:end;justify-content:center;gap:4px;margin:4px auto;max-width:460px;}
+.monster-group-card{position:relative;min-width:0;border:2px solid #ffffff36;border-radius:12px;padding:3px;background:#41276822;transition:border-color .15s,background .15s;}
+.monster-group-card.target{border-color:#facc15;background:#ffed9445;box-shadow:0 0 0 1px #fde04766;}
+.monster-group-card.target::before{content:'▼';position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:12px;color:#ffe46e;text-shadow:0 1px 3px #442e05;z-index:2;}
+.monster-group-card.done{opacity:.5;border-color:#86efac;}
+.monster-group-card.done::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:30px;text-shadow:0 1px 4px #166534;pointer-events:none;}
+.monster-group-fighter{width:min(100%,120px);margin:auto;aspect-ratio:1;}
+.monster-group.solo .monster-group-card{width:min(100%,180px);margin:auto;}
+.monster-group .monster-health{margin:2px 0;gap:3px;}
+.monster-group .monster-health span{height:7px;}
+.monster-individual-timer{height:6px;border-radius:4px;background:#30204170;overflow:hidden;}
+.monster-individual-timer>div{height:100%;width:100%;background:#fbbf24;transition:width .1s linear;}
+.monster-individual-timer.urgent>div{background:#ef4444;}
+.monster-group-card.done .monster-individual-timer>div{width:0!important;}
+.monster-army-boss{display:grid;justify-items:center;gap:0;line-height:1.15;font-size:12px;}
+.monster-army-boss .monster-portrait{width:clamp(72px,24vw,105px);filter:brightness(0) drop-shadow(0 0 6px #8b5cf6);}
+.monster-formation{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:4px;width:100%;}
+.monster-platoon{display:grid;grid-template-columns:repeat(var(--members),minmax(0,1fr));align-items:end;gap:1px;padding:2px;border-radius:8px;background:#f8edff64;border:1px solid #a68bcc77;}
+.monster-platoon .monster-portrait{width:clamp(29px,11vw,49px);}
+.playing.compact-game .monster-group-fighter{width:min(100%,75px);}
+.playing.tiny-game .monster-group-fighter{width:min(100%,55px);}
+@media(prefers-reduced-motion:reduce){.monster-individual-timer>div{transition:none;}}
